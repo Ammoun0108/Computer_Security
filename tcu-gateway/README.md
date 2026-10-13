@@ -77,13 +77,4 @@ emulator, hardware key storage, full monitoring dashboard, or automotive standar
 conformance. These belong to integration or later work. The cryptographic JSON
 format is a restricted project protocol, not an RFC 9421 or full RFC 8785 implementation.
 
-## Add to your group GitHub repository
 
-Copy this directory into a proposed `member3-tcu/` directory on a feature branch.
-If the group repository already has CI, merge the workflow commands into that
-workflow; update the working directory to `member3-tcu`. Keep existing files.
-Review the field names in `docs/INTEGRATION.md` with your teammates before merging.
-The package has been prepared locally and has not been published to GitHub.
-
-Research and code were developed with AI assistance; review and understand the
-implementation before presenting it, and follow the course's attribution rules.
