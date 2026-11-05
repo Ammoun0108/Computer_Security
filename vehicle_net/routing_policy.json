@@ -1,0 +1,20 @@
+{
+  "default": "deny",
+  "segments": ["telematics", "diagnostic", "body"],
+  "rules": [
+    {
+      "from": "telematics",
+      "to": "body",
+      "arb_id": "0x2A0",
+      "name": "door_command",
+      "note": "Validated lock/unlock from the TCU (Member 3 checks it first)"
+    },
+    {
+      "from": "body",
+      "to": "telematics",
+      "arb_id": "0x2A1",
+      "name": "door_status",
+      "note": "ECU status goes back to the TCU for Member 6's telemetry"
+    }
+  ]
+}

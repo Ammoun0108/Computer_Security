@@ -1,0 +1,6 @@
+class SimClock:
+    def __init__(self, start: float = 0.0) -> None:
+        self._now = start
+
+    def now(self) -> float: ...
+    def advance(self, seconds: float) -> None: ...
