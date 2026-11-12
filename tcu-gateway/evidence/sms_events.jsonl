@@ -1,0 +1,12 @@
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "434501712dab4cbbb3b6702d0b8099ce", "action": "unlock", "source": "sms", "mode": "vulnerable", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***1111", "outcome": "accepted", "reason": "forwarded", "mode": "vulnerable", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "e2f9727af87c4a29bd82acf57331d210", "action": "unlock", "source": "sms", "mode": "vulnerable", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***1111", "outcome": "accepted", "reason": "forwarded", "mode": "vulnerable", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "tcu", "outcome": "rejected", "reason": "invalid_json", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***1111", "outcome": "rejected", "reason": "invalid_json", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "tcu", "outcome": "rejected", "reason": "invalid_json", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***1111", "outcome": "rejected", "reason": "invalid_json", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "sms-demo-1", "action": "unlock", "source": "sms", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***1111", "outcome": "accepted", "reason": "forwarded", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "tcu", "outcome": "rejected", "reason": "duplicate_command", "vehicle_id": "veh01", "command_id": "sms-demo-1", "action": "unlock", "source": "sms", "mode": "secured", "test_id": "sms_spoofing"}
+{"time": 1000, "component": "sms", "sender": "***8888", "outcome": "rejected", "reason": "duplicate_command", "mode": "secured", "test_id": "sms_spoofing"}
