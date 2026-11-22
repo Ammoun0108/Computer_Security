@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connected Vehicle • Security Monitor</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0a101b; color: #e6eef8; }
+    header { background: #101c2d; border-bottom: 1px solid #29384e; padding: 22px max(22px,calc((100vw - 1150px)/2)); }
+    header small { color: #73d6b0; letter-spacing: .15em; text-transform: uppercase; }
+    header h1 { margin: 6px 0; font-size: 26px; }
+    header p { color: #a4b1c8; margin: 0; }
+    main { max-width: 1150px; margin: 26px auto; padding: 0 20px 50px; }
+    .panel { background: #142136; border: 1px solid #293b56; border-radius: 14px; margin-bottom: 22px; padding: 20px; }
+    .login { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+    .login label { color:#b3c6d9; font-size:13px; flex: 1; min-width: 150px; }
+    input { display:block; padding: 11px; width:100%; margin-top:6px; border:1px solid #40536c; border-radius:7px; background:#0b1522; color:#fff; }
+    button { border:0; background:#38b58f; color:#051c1b; padding:12px 18px; border-radius:7px; font-weight:bold; cursor:pointer; }
+    button.secondary { background:#293b56; color:#fff; }
+    .status { color:#bac9db; margin:8px 0; }
+    .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:22px; }
+    .card { background:#142136; border:1px solid #293b56; border-radius:12px; padding:18px; }
+    .card strong { font-size:30px; display:block; margin-top:6px; }
+    .card span { color:#afc1d3; font-size:13px; }
+    h2 { font-size:17px; margin:0 0 15px; }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { text-align:left; color:#9eb5cb; font-weight:600; background:#101b2c; }
+    th, td { padding:12px; border-bottom:1px solid #2a3a50; white-space:nowrap; }
+    td.reason { color:#bad0df; }
+    .accepted { color:#70ddb0; font-weight:600; }
+    .rejected { color:#ffa08d; font-weight:600; }
+    .blank { color:#a7bad2; text-align:center; padding:20px; }
+    @media(max-width:650px) { .cards { grid-template-columns:1fr; } header h1 { font-size:21px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <small>Member 6 • Security telemetry</small>
+    <h1>Connected Vehicle Security Monitor</h1>
+    <p>Shared security events and verified before/after test results</p>
+  </header>
+  <main>
+    <section class="panel">
+      <form id="login" class="login">
+        <label>Demo monitoring account<input name="username" value="alaina" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit">Log in to monitor</button>
+        <button type="button" class="secondary" id="refresh">Refresh</button>
+        <button type="button" class="secondary" id="logout">Log out</button>
+      </form>
+      <p class="status" id="message" role="status">Log in to see local events. Credentials are not saved.</p>
+    </section>
+    <section class="cards">
+      <div class="card"><span>Recorded events</span><strong id="total">—</strong></div>
+      <div class="card"><span>Rejected events</span><strong id="rejected">—</strong></div>
+      <div class="card"><span>Test result rows found</span><strong id="rows">—</strong></div>
+    </section>
+    <section class="panel"><h2>Last verified vehicle status</h2><div class="scroll"><table><thead><tr><th>Vehicle</th><th>Door</th><th>Battery</th><th>Speed</th><th>Sequence</th><th>Timestamp</th></tr></thead><tbody id="vehicles"><tr><td colspan="6" class="blank">Log in to see verified telemetry</td></tr></tbody></table></div></section>
+    <section class="panel"><h2>Security events</h2><div class="scroll"><table><thead><tr><th>Time</th><th>Component</th><th>Test</th><th>Vehicle</th><th>Action</th><th>Outcome</th><th>Reason</th></tr></thead><tbody id="events"><tr><td colspan="7" class="blank">No events loaded</td></tr></tbody></table></div></section>
+    <section class="panel"><h2>Consolidated test evidence</h2><div class="scroll"><table><thead><tr><th>Test</th><th>Attack</th><th>Member</th><th>Mode</th><th>Observed</th><th>Result</th></tr></thead><tbody id="results"><tr><td colspan="6" class="blank">Run member suites to generate evidence</td></tr></tbody></table></div></section>
+  </main>
+  <script>
+    let token = null; // in memory only; never persisted in the browser
+    const $ = id => document.getElementById(id);
+    const td = (tr, text, css) => { const cell = document.createElement('td'); cell.textContent = String(text ?? ''); if (css) cell.className = css; tr.appendChild(cell); };
+    const blank = (tbody, col, message) => { tbody.replaceChildren(); const tr = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = col; cell.className = 'blank'; cell.textContent = message; tr.appendChild(cell); tbody.appendChild(tr); };
+    async function getJson(path) {
+      const r = await fetch(path, {headers: {'Authorization': 'Bearer ' + token}});
+      if (!r.ok) throw new Error('Request failed: HTTP ' + r.status);
+      return r.json();
+    }
+    async function load() {
+      if (!token) { $('message').textContent='Log in first'; return; }
+      try {
+        const [eventData, resultData, statusData] = await Promise.all([getJson('/monitor/events'), getJson('/monitor/results'), getJson('/monitor/status')]);
+        $('total').textContent = eventData.total;
+        $('rejected').textContent = eventData.events.filter(e => e.outcome === 'rejected').length;
+        $('rows').textContent = resultData.rows.length;
+        $('vehicles').replaceChildren();
+        for (const [id, state] of Object.entries(statusData.vehicles)) {
+          const tr=document.createElement('tr');
+          td(tr, id); td(tr, state?.door ?? 'unavailable');
+          td(tr, state?.battery == null ? '—' : state.battery + '%');
+          td(tr, state?.speed_kph == null ? '—' : state.speed_kph + ' km/h');
+          td(tr, state?.sequence ?? '—'); td(tr, state?.timestamp ?? '—');
+          $('vehicles').appendChild(tr);
+        }
+        $('events').replaceChildren();
+        for (const e of eventData.events) {
+          const tr = document.createElement('tr');
+          td(tr, Number(e.time).toFixed(1)); td(tr, e.component); td(tr, e.test_id); td(tr, e.vehicle_id);
+          td(tr, e.action); td(tr, e.outcome, e.outcome === 'rejected' ? 'rejected' : 'accepted'); td(tr, e.reason, 'reason');
+          $('events').appendChild(tr);
+        }
+        if (!eventData.events.length) blank($('events'), 7, 'No security events yet');
+        $('results').replaceChildren();
+        for (const r of resultData.rows) {
+          const tr = document.createElement('tr');
+          td(tr, r.test_id); td(tr, r.attack); td(tr, r.owner); td(tr, r.mode); td(tr, r.observed_outcome); td(tr, r.pass_fail);
+          $('results').appendChild(tr);
+        }
+        if (!resultData.rows.length) blank($('results'), 6, 'No member*.csv result files yet');
+        $('message').textContent = 'Monitoring active — data from this local server instance';
+      } catch (e) { $('message').textContent = e.message; }
+    }
+    $('login').addEventListener('submit', async e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      try {
+        const r = await fetch('/login', {method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify({username:fd.get('username'), password:fd.get('password')})});
+        if (!r.ok) throw new Error('Login rejected');
+        token = (await r.json()).token; e.target.elements.password.value=''; await load();
+      } catch (e) { $('message').textContent = e.message; }
+    });
+    $('refresh').addEventListener('click', load);
+    $('logout').addEventListener('click', async () => {
+      if (token) await fetch('/logout', {method:'POST', headers:{'Authorization':'Bearer '+token}}).catch(() => {});
+      token=null; $('message').textContent='Logged out';
+      $('total').textContent=$('rejected').textContent=$('rows').textContent='—';
+      blank($('vehicles'), 6, 'Log in to see verified telemetry'); blank($('events'), 7, 'Log in to see security events'); blank($('results'), 6, 'Log in to see results');
+    });
+    setInterval(() => { if (token) load(); }, 5000);
+  </script>
+</body>
+</html>

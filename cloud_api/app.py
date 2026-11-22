@@ -11,6 +11,11 @@ except ImportError:
     from .gateway_stub import Gateway, Store, SimulatedECU, make_command
 
 from .sessions import SessionStore
+from monitoring.dashboard import EventJournal
+from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidator
+from monitoring.telemetry_adapter import TelemetryTestAdapter
+from monitoring.vehicle_bridge import VehicleTelemetryBridge
+from monitoring.results_table import collect_results
 
 USERS = {'alaina': 'alaina-pass', 'chris': 'chris-pass'}  # test fixtures only
 OWNERS = {'veh01': 'alaina', 'veh02': 'chris'}
@@ -19,16 +24,28 @@ OWNERS = {'veh01': 'alaina', 'veh02': 'chris'}
 def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
     app = Flask(__name__, static_folder='static')
     keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}  # per-vehicle secrets
-    ecu, events = SimulatedECU(), []
-    # The gateway always runs secured, so the session check is the only variable under test.
+    journal = EventJournal()
+    # Independent per-vehicle, telemetry-only keys; never sent to the client.
+    telemetry_keys = {vid: secrets.token_bytes(32) for vid in OWNERS}
+    validator = TelemetryValidator(telemetry_keys, secure=secure, clock=clock, sink=journal)
+    adapter = TelemetryTestAdapter(validator)
+    publishers = {vid: TelemetryPublisher(vid, key, clock=clock)
+                  for vid, key in telemetry_keys.items()}
+    # Real Member 5 ECU/CAN network is the command sink and telemetry source.
+    ecu = VehicleTelemetryBridge(OWNERS, secure=secure, clock=clock, sink=journal,
+                                 publishers=publishers, adapter=adapter)
+    # Member 3 command replay checks are always on here: session-only vulnerable
+    # tests can still isolate their own specific security boundary.
     gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
-                 secure=True, event_sink=events.append)
+                 secure=True, event_sink=journal.append)
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
-    app.config.update(ECU=ecu, EVENTS=events, SESSIONS=sessions)
+    app.config.update(ECU=ecu, EVENTS=journal, SESSIONS=sessions,
+                      TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
+                      TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
 
     def log(outcome, reason, vid=None, action=None):
         # Security event in the shared format. Never log tokens or secrets.
-        events.append(dict(time=int(clock()), component='cloud_api',
+        journal.append(dict(time=int(clock()), component='cloud_api',
                            test_id=request.headers.get('X-Test-Id', 'session'),
                            vehicle_id=vid, action=action, outcome=outcome, reason=reason))
 
@@ -72,7 +89,11 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
         if secure and not owned(user, vid):
             log('rejected', 'not_owner', vid)
             return jsonify(error='forbidden'), 403
-        return jsonify(vehicle_id=vid, door=ecu.states.get(vid, 'locked'))
+        state = validator.last_verified(vid)
+        if state is None:
+            log('rejected', 'telemetry_unavailable', vid, 'status')
+            return jsonify(error='telemetry_unavailable'), 503
+        return jsonify(state)
 
     @app.post('/vehicle/<vid>/command')
     def command(vid):
@@ -91,6 +112,40 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
         r = gw.handle(make_command(vid, key, int(clock()), action=action))
         log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
         return jsonify(accepted=r.accepted, reason=r.reason), (200 if r.accepted else 409)
+
+    @app.get('/monitor')
+    def monitor_page():
+        # Page is public, but the event and results APIs below require login.
+        return send_from_directory(str(Path(__file__).resolve().parent.parent / 'monitoring' / 'static'), 'dashboard.html')
+
+    def monitor_auth():
+        user, _, err = auth()
+        if err:
+            return err
+        if user != 'alaina':  # lab-only monitoring administrator
+            return jsonify(error='forbidden'), 403
+        return None
+
+    @app.get('/monitor/events')
+    def monitor_events():
+        err = monitor_auth()
+        if err:
+            return err
+        return jsonify(events=journal.snapshot(), total=len(journal.events))
+
+    @app.get('/monitor/status')
+    def monitor_status():
+        err = monitor_auth()
+        if err:
+            return err
+        return jsonify(vehicles={vid: validator.last_verified(vid) for vid in OWNERS})
+
+    @app.get('/monitor/results')
+    def monitor_results():
+        err = monitor_auth()
+        if err:
+            return err
+        return jsonify(rows=collect_results())
 
     @app.get('/')
     def index():
