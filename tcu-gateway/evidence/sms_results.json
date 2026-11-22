@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "vulnerable",
+    "step": "forged_unlock",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "vulnerable",
+    "step": "forged_unlock_again",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 2,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "secured",
+    "step": "forged_unlock",
+    "accepted": false,
+    "reason": "invalid_json",
+    "execution_count": 0,
+    "door_state": "locked"
+  },
+  {
+    "mode": "secured",
+    "step": "forged_unlock_again",
+    "accepted": false,
+    "reason": "invalid_json",
+    "execution_count": 0,
+    "door_state": "locked"
+  },
+  {
+    "mode": "secured",
+    "step": "legit_signed_unlock",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "secured",
+    "step": "replay_of_legit",
+    "accepted": false,
+    "reason": "duplicate_command",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  }
+]
