@@ -15,7 +15,7 @@ from testing.stubs import FakeTcu
 @pytest.mark.parametrize("mode", list(SecurityMode))
 def test_scenario(scenario, mode):
     result = run(scenario, mode)
-    state, count = scenario.expected[mode]
+    state, count, expected_label = scenario.expected[mode]
     assert result.door_state == state          # check ECU state,
     assert result.execution_count == count     # not log text
 

@@ -14,7 +14,7 @@ class Scenario:
     start_speed_kph: int
     sender: str                      # "tcu" | "rogue"
     action: int
-    expected: dict                   # {SecurityMode: ("locked"|"unlocked", exec_count)}
+    expected: dict                   # {SecurityMode: ("locked"|"unlocked", exec_count, outcome_label)}
 
 
 @dataclass
@@ -34,8 +34,8 @@ ALL_SCENARIOS: list[Scenario] = [
         sender="rogue",
         action=UNLOCK,
         expected={
-            SecurityMode.VULNERABLE: ("unlocked", 1),
-            SecurityMode.SECURED:    ("locked",   0),
+            SecurityMode.VULNERABLE: ("unlocked", 1, "Executed"),
+            SecurityMode.SECURED:    ("locked",   0, "Gateway DROP"),
         },
     ),
     Scenario(
@@ -44,8 +44,8 @@ ALL_SCENARIOS: list[Scenario] = [
         sender="rogue",
         action=UNLOCK,
         expected={
-            SecurityMode.VULNERABLE: ("unlocked", 1),
-            SecurityMode.SECURED:    ("locked",   0),
+            SecurityMode.VULNERABLE: ("unlocked", 1, "Executed"),
+            SecurityMode.SECURED:    ("locked",   0, "Gateway DROP"),
         },
     ),
     Scenario(
@@ -54,8 +54,8 @@ ALL_SCENARIOS: list[Scenario] = [
         sender="tcu",
         action=UNLOCK,
         expected={
-            SecurityMode.VULNERABLE: ("unlocked", 1),
-            SecurityMode.SECURED:    ("unlocked", 1),
+            SecurityMode.VULNERABLE: ("unlocked", 1, "Executed"),
+            SecurityMode.SECURED:    ("unlocked", 1, "Executed"),
         },
     ),
     Scenario(
@@ -64,8 +64,8 @@ ALL_SCENARIOS: list[Scenario] = [
         sender="tcu",
         action=UNLOCK,
         expected={
-            SecurityMode.VULNERABLE: ("unlocked", 1),
-            SecurityMode.SECURED:    ("locked",   0),
+            SecurityMode.VULNERABLE: ("unlocked", 1, "Executed"),
+            SecurityMode.SECURED:    ("locked",   0, "Interlock reject"),
         },
     ),
 ]

@@ -1,11 +1,12 @@
 import pytest
-from shared.can_frame import CanFrame, DOOR_CMD_ID, DOOR_STATUS_ID
+from shared.can_frame import CanFrame, DOOR_CMD_ID, DOOR_STATUS_ID, speed_frame, door_command, UNLOCK, ORIGIN_CLOUD
 from shared.security_events import ListSink
 from vehicle_net.sim_clock import SimClock
 from vehicle_net.segment import CanSegment
 from vehicle_net.node import CanNode
 from vehicle_net.gateway import CentralGateway, RoutingPolicy
 from attacks.rogue_node import RogueNode
+from vehicle_net.door_ecu import DoorState
 
 
 class _InjectNode(CanNode):
@@ -201,4 +202,33 @@ def test_rogue_unlock_diagnostic_produces_one_rejected_event_and_drop_1(secured_
     assert gw_rejected[0].action == "route_0x2a0"
     assert gw_rejected[0].reason == "no_route"
     assert secured_net.gateway.stats()[("diagnostic", DOOR_CMD_ID, "dropped")] == 1
+
+
+def test_rogue_speed_frame_from_diagnostic_dropped(secured_net, sink):
+    rogue = RogueNode("rogue")
+    rogue.attach(secured_net.segment("diagnostic"))
+    frame = speed_frame(0)
+    rogue.send(frame)
+
+    gw_rejected = [e for e in sink.events if e.component == "gateway" and e.outcome == "rejected" and e.action == "route_0x1f0"]
+    assert len(gw_rejected) == 1
+    assert gw_rejected[0].reason == "no_route"
+    assert secured_net.gateway.stats()[("diagnostic", 0x1F0, "dropped")] == 1
+
+
+def test_replayed_valid_unlock_from_diagnostic_dropped(secured_net, sink):
+    rogue = RogueNode("rogue")
+    rogue.attach(secured_net.segment("diagnostic"))
+
+    valid_cmd = door_command(UNLOCK, ORIGIN_CLOUD)
+    rogue.replay(valid_cmd)
+
+    gw_rejected = [e for e in sink.events if e.component == "gateway" and e.outcome == "rejected" and e.action == "route_0x2a0"]
+    assert len(gw_rejected) == 1
+    assert gw_rejected[0].reason == "no_route"
+    assert secured_net.gateway.stats()[("diagnostic", DOOR_CMD_ID, "dropped")] == 1
+
+    assert secured_net.ecu.state == DoorState.LOCKED
+    assert secured_net.ecu.execution_count == 0
+
 

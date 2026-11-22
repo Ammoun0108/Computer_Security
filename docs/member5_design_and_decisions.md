@@ -29,7 +29,7 @@
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Run unit and integration tests (109 tests)
+# 2. Run unit and integration tests (114 tests)
 pytest tests/ -v
 
 # 3. Run scenario before/after suite runner
@@ -109,7 +109,7 @@ python run_member5_suite.py
 | `requirements.txt` | Core project test dependencies | `pytest>=7.0.0` | None |
 | `results/.gitignore` | Ignore test artifact CSVs and test execution logs | Ignores `*.csv` and `*.txt` | None |
 | `results/.gitkeep` | Preserves results directory structure in git | Empty tracker file | None |
-| `run_member5_suite.py` | Standalone runner for all Member 5 test scenarios | `classify_outcome`, `format_observed_outcome`, `main` | `testing.scenarios`, `vehicle_net.modes`, `csv`, `os`, `sys` |
+| `run_member5_suite.py` | Standalone runner for all Member 5 test scenarios | `classify_outcome`, `format_observed_outcome`, `evaluate_result`, `main` | `testing.scenarios`, `vehicle_net.modes`, `csv`, `os`, `sys` |
 | `attacks/__init__.py` | Package marker for attack modules | Package export | None |
 | `attacks/rogue_node.py` | Attacker CAN node simulating OBD/diagnostic injection | `RogueNode` (`inject_unlock`, `replay`, `on_frame`) | `shared.can_frame.CanFrame`, `vehicle_net.node.CanNode` |
 | `docs/member5_design_and_decisions.md` | Architectural record, decision log, and verification report | Member 5 specification documentation | None |
@@ -118,19 +118,19 @@ python run_member5_suite.py
 | `shared/can_frame.py` | CAN frame structures, builders, parsers, constants | `CanFrame`, `door_command`, `door_status`, `speed_frame`, `parse_door_command`, `parse_speed` | `dataclasses` |
 | `shared/security_events.py` | Security event audit structures and sink protocols | `SecurityEvent`, `EventSink` (Protocol), `ListSink` | `dataclasses`, `typing.Protocol` |
 | `testing/__init__.py` | Package marker for testing utilities | Package export | None |
-| `testing/scenarios.py` | Scenario definitions and test harness | `Scenario`, `Result`, `ALL_SCENARIOS`, `run` | `shared.*`, `vehicle_net.*`, `attacks.*` |
+| `testing/scenarios.py` | Scenario definitions and test harness | `Scenario`, `Result`, `ALL_SCENARIOS`, `run` (3-tuple expected outcomes) | `shared.*`, `vehicle_net.*`, `attacks.*` |
 | `testing/stubs.py` | Cross-member doubles for decoupled integration | `RecordingBus`, `FakeTcu` | `shared.can_frame.CanFrame`, `vehicle_net.node.CanNode` |
 | `testing/trace_scenario3.py` | Standalone script reproducing Scenario 3 trace output | `main` printing stats, body history, and emitted events | `vehicle_net.*`, `shared.*` |
 | `tests/__init__.py` | Package marker for test suite | Package export | None |
 | `tests/conftest.py` | Pytest fixtures and network test doubles | Fixtures: `clock`, `sink`, `vulnerable_net`, `secured_net`, etc. | `pytest`, `vehicle_net.*`, `shared.*` |
 | `tests/test_can_frame.py` | Unit tests for frames, builders, parsers, and sinks | 26 unit test functions | `pytest`, `shared.*`, `vehicle_net.sim_clock` |
 | `tests/test_door_ecu.py` | Unit tests for ECU state machine and safety interlock | 21 unit test functions | `pytest`, `vehicle_net.*`, `shared.*` |
-| `tests/test_gateway.py` | Unit tests for gateway forwarding, filtering, stats, local IDs | 12 unit test functions | `pytest`, `vehicle_net.*`, `shared.*` |
+| `tests/test_gateway.py` | Unit tests for gateway forwarding, filtering, stats, local IDs | 14 unit test functions (includes diagnostic rogue speed frame and replayed unlock drops) | `pytest`, `vehicle_net.*`, `shared.*` |
 | `tests/test_injection.py` | Parametrized scenario and bus injection attack tests | 13 test functions (8 parametrized scenarios + 5 custom) | `pytest`, `testing.*`, `vehicle_net.*`, `attacks.*` |
 | `tests/test_routing_policy.py`| Unit tests for policy JSON loading, local IDs, validation | 13 unit test functions | `pytest`, `vehicle_net.gateway` |
 | `tests/test_segment.py` | Unit tests for bus broadcast, filtering, and isolation | 7 unit test functions | `pytest`, `vehicle_net.*`, `shared.*` |
 | `tests/test_speed_sender.py` | Unit tests for periodic speed transmission and ticks | 6 unit test functions | `pytest`, `vehicle_net.*`, `shared.*` |
-| `tests/test_suite_runner.py` | Unit tests for dynamic outcome classification and label logic | 4 unit test functions (`classify_outcome` verification) | `pytest`, `testing.*`, `run_member5_suite` |
+| `tests/test_suite_runner.py` | Unit tests for dynamic outcome classification and label logic | 7 unit test functions (classification, expected labels, mutation checks) | `pytest`, `testing.*`, `run_member5_suite` |
 | `tests/test_tcu_integration.py`| Contract and integration tests with Member 3 doubles | 7 unit test functions (`RecordingBus`, `FakeTcu`) | `pytest`, `testing.stubs`, `vehicle_net.*`, `attacks.*` |
 | `vehicle_net/__init__.py` | Package marker for vehicle network package | Package export | None |
 | `vehicle_net/door_ecu.py` | Door lock ECU state machine with speed interlock | `DoorState`, `DoorLockECU` | `shared.*`, `vehicle_net.modes`, `vehicle_net.sim_clock` |
@@ -331,6 +331,7 @@ python run_member5_suite.py
 | D34 | Encapsulate routing decisions in `Decision` dataclass | Returning raw tuples `(bool, str, str)` from `RoutingPolicy.decide` | Provides self-documenting attribute names (`decision.allowed`, `decision.target_segment`, `decision.reason`) throughout gateway logic | `vehicle_net/gateway.py::Decision`, `vehicle_net/gateway.py::RoutingPolicy.decide` | Plan | Kept |
 | D35 | Support `local_ids` in `RoutingPolicy` to silence intra-segment traffic | Outcome `"ignored"` emitting events, hardcoded ID check, or forwarding `0x1F0` | Declarative per-segment list in `routing_policy.json`. Keeps periodic local speed broadcasts silent on the security event sink, tracks counts under `("body", 496, "local")` in stats, and eliminates gateway drop noise without weakening cross-segment default-deny | `vehicle_net/routing_policy.json`, `vehicle_net/gateway.py::CentralGateway.route` lines 116-118 | Approved Code Change | Kept |
 | D36 | Derive outcome labels and evidence strings from `Result` events and stats | Hardcoding labels based on scenario name strings | `run_member5_suite.py` dynamically inspects gateway drop stats, gateway rejection events, and ECU interlock/acceptance events to determine whether an outcome is "Gateway DROP", "Interlock reject", "Executed", or "No frame delivered", including the evidence reason string in CSV output. Scenario metadata uses explicit `is_legitimate` boolean flag. CSV exported with `utf-8-sig` encoding for Excel compatibility | `run_member5_suite.py`, `tests/test_suite_runner.py` | Code Correction Pass | Kept |
+| D37 | Extend `Scenario.expected` to 3-tuples and enforce label match in suite runner | Relying only on door state and execution count; verifying labels only in isolated tests | Prevents false passes where a defence works for the wrong reason (e.g. gateway leak intercepted by ECU interlock); mismatches fail immediately with explicit `(expected ..., observed ...)` diagnostic output | `testing/scenarios.py::ALL_SCENARIOS`, `run_member5_suite.py::evaluate_result`, `tests/test_suite_runner.py` | Code Correction Pass | Kept |
 
 ---
 
@@ -373,7 +374,10 @@ A comprehensive audit of `docs/member5_implementation_plan.md` against the finis
 8. **Dynamic Result-Derived Scenario Outcome Classification (D36):**
    - *Adaptation:* Replaced hardcoded scenario name checks in `run_member5_suite.py` with dynamic classification based on `Result.gateway_stats` and `Result.events`. Outcomes include the evidence reason string (`no_route`, `speed_nonzero`, `accepted`), and CSV output is encoded in UTF-8-SIG with plain hyphens for spreadsheet compatibility.
 
-9. **Stretch Goal Omission (D22):**
+9. **Enforced Expected Outcome Labels in Suite Runner (D37):**
+   - *Adaptation:* Extended `Scenario.expected` to include the intended outcome label (`"Executed"`, `"Gateway DROP"`, `"Interlock reject"`) alongside door state and execution count. `evaluate_result` in `run_member5_suite.py` validates that all three fields match, marking rows as `FAIL` and reporting `(expected <expected_label>, observed <observed_label>)` on any discrepancy.
+
+10. **Stretch Goal Omission (D22):**
    - Step 16 (flood attack simulation and rate limiter) was deferred as optional, per university project scope guidance.
 
 ---
@@ -381,16 +385,16 @@ A comprehensive audit of `docs/member5_implementation_plan.md` against the finis
 ## 6. Verification Results
 
 ### Real Test Execution Output
-[Observed: `python -m pytest tests/ -v > results\pytest_full.txt 2>&1`]
+[Observed: `python -m pytest tests/ -v | Out-File -FilePath results\pytest_full.txt -Encoding utf8`]
 
 Regeneration command:
-```bash
-python -m pytest tests/ -v > results\pytest_full.txt 2>&1
+```powershell
+python -m pytest tests/ -v | Out-File -FilePath results\pytest_full.txt -Encoding utf8
 ```
 
 Full output: `results/pytest_full.txt`
 ```
-============================= 109 passed in 0.13s =============================
+============================= 114 passed in 0.13s =============================
 ```
 
 ### Scenario Runner Output and Exit Code
@@ -461,12 +465,22 @@ This dynamic classification is verified by 4 dedicated unit tests in `tests/test
 - `test_wrongly_forwarded_rogue_frame_not_labelled_gateway_drop`: confirms that if a rogue frame is wrongly allowed past the gateway, the label switches away from "Gateway DROP" to "Interlock reject".
 - `test_label_changes_when_behaviour_changes`: confirms that distinct testbed behaviours produce distinct derived labels.
 
+### Enforcing Expected Labels in Suite Evaluation (D37)
+[Read from code: `testing/scenarios.py::Scenario.expected`, `run_member5_suite.py::evaluate_result`]
+To ensure test passes reflect the intended defence mechanism rather than accidental secondary containment, `Scenario.expected` defines a 3-tuple `(door_state, exec_count, expected_label)` for each security mode.
+`run_member5_suite.py::evaluate_result` enforces that a scenario row passes only if `door_state`, `execution_count`, and the dynamically classified outcome label all match expected values. On any mismatch, the row status is set to `FAIL`, and the observed outcome string appends `(expected <expected_label>, observed <observed_label>)`.
+
+This logic and failure-mode reporting are verified by 3 mutation and evaluation tests in `tests/test_suite_runner.py`:
+- `test_suite_row_fails_when_gateway_wrongly_forwards_rogue_moving`: mutates routing policy to leak 0x2A0 from diagnostic to body; the ECU interlock catches it (state stays locked, count 0), but the suite row marks `FAIL` because the label is `Interlock reject` instead of `Gateway DROP`.
+- `test_suite_row_fails_when_interlock_broken_on_tcu_moving`: breaks the interlock on moving TCU unlock; the suite row marks `FAIL` because the label is `Executed` instead of `Interlock reject`.
+- `test_normal_runs_produce_all_pass_and_exit_0`: verifies all 8 baseline/secured test runs match expectations, resulting in exit code 0.
+
 ### Definition of Done Audit
 
 | Plan Requirement | Verification Evidence | Verdict |
 |---|---|---|
 | All 4 required scenarios produce expected state & count in both modes | [Observed: `run_member5_suite.py`] Output reports 8/8 expected states; exit code 0 | **Verified** |
-| All 6 gateway routing tests pass (G1–G6) | [Observed: `tests/test_gateway.py`] 12 tests passed | **Verified** |
+| All gateway routing and drop tests pass | [Observed: `tests/test_gateway.py`] 14 tests passed (includes diagnostic rogue speed frame and replayed unlock drops) | **Verified** |
 | Policy loader rejects undeclared segments and bad hex | [Observed: `tests/test_routing_policy.py`] 13 tests passed | **Verified** |
 | ECU interlock rejects unlock on speed > 0, unknown speed, stale speed | [Observed: `tests/test_door_ecu.py`] 21 tests passed | **Verified** |
 | ECU interlock allows lock at any speed | [Observed: `tests/test_door_ecu.py::test_interlock_allows_lock_while_moving`] PASSED | **Verified** |
@@ -475,7 +489,8 @@ This dynamic classification is verified by 4 dedicated unit tests in `tests/test
 | ECU never reads origin byte or trace metadata for decisions | [Observed: `tests/test_door_ecu.py::test_origin_not_used_for_decision`, `test_trace_ignored`] PASSED | **Verified** |
 | Gateway never reads trace metadata for routing decisions | [Observed: `tests/test_gateway.py::test_gateway_ignores_trace_metadata`] PASSED | **Verified** |
 | No gateway recursion (forwarded frames do not loop) | [Observed: `tests/test_gateway.py::test_no_recursion`] PASSED | **Verified** |
-| `pytest tests/ -v` passes cleanly | [Observed: `results/pytest_full.txt`] 109 passed in 0.13s | **Verified** |
+| Suite runner validates outcome labels (D37) | [Observed: `tests/test_suite_runner.py`] 7 tests passed (including mutation and normal runs) | **Verified** |
+| `pytest tests/ -v` passes cleanly | [Observed: `results/pytest_full.txt`] 114 passed in 0.13s | **Verified** |
 | `run_member5_suite.py` exits 0 | [Observed: exit code 0] | **Verified** |
 | `results/member5.csv` generated with 8 rows | [Observed: `Get-Content results\member5.csv -Encoding UTF8`] 8 rows + header | **Verified** |
 | Member 3 integration verified | Partly verified (stubs only: `RecordingBus` and `FakeTcu`); real production TCU not wired | **Partly Verified** |

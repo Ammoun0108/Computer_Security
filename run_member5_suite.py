@@ -1,7 +1,7 @@
 import csv
 import sys
 import os
-from testing.scenarios import ALL_SCENARIOS, Result, run
+from testing.scenarios import ALL_SCENARIOS, Scenario, Result, run
 from vehicle_net.modes import SecurityMode
 from shared.can_frame import DOOR_CMD_ID
 
@@ -85,6 +85,42 @@ def format_observed_outcome(result: Result) -> str:
     return f"{label} ({reason}); Door: {result.door_state.upper()}; exec count: {result.execution_count}"
 
 
+def evaluate_result(scenario: Scenario, mode: SecurityMode, result: Result) -> tuple[str, str, bool]:
+    """Evaluate a scenario run result against expected state, count, and outcome label.
+
+    Returns (status, outcome_desc, is_pass).
+    """
+    expected_state, expected_count, expected_label = scenario.expected[mode]
+    label, reason = classify_outcome(result)
+
+    state_matches = (result.door_state == expected_state)
+    count_matches = (result.execution_count == expected_count)
+    label_matches = (label == expected_label)
+
+    matches_expected = state_matches and count_matches and label_matches
+
+    base_desc = format_observed_outcome(result)
+    if not label_matches:
+        outcome_desc = f"{base_desc} (expected {expected_label}, observed {label})"
+    else:
+        outcome_desc = base_desc
+
+    meta = SCENARIO_METADATA.get(scenario.name, {})
+    is_legitimate = meta.get("is_legitimate", False)
+
+    if not matches_expected:
+        status = "FAIL"
+        is_pass = False
+    else:
+        is_pass = True
+        if mode == SecurityMode.VULNERABLE:
+            status = "-" if is_legitimate else "(baseline)"
+        else:
+            status = "PASS"
+
+    return status, outcome_desc, is_pass
+
+
 def main() -> None:
     """For each scenario and mode: run, compare to expected,
     write before/after rows to results/member5.csv, exit nonzero on mismatch."""
@@ -110,24 +146,12 @@ def main() -> None:
 
         for mode in (SecurityMode.VULNERABLE, SecurityMode.SECURED):
             result = run(scenario, mode)
-            expected_state, expected_count = scenario.expected[mode]
+            status, outcome_desc, is_pass = evaluate_result(scenario, mode, result)
 
-            matches_expected = (
-                result.door_state == expected_state and
-                result.execution_count == expected_count
-            )
-
-            if not matches_expected:
+            if not is_pass:
                 all_passed = False
-                status = "FAIL"
-            else:
-                if mode == SecurityMode.VULNERABLE:
-                    status = "-" if meta.get("is_legitimate", False) else "(baseline)"
-                else:
-                    status = "PASS"
 
             input_desc = meta["input_vuln"] if mode == SecurityMode.VULNERABLE else meta["input_sec"]
-            outcome_desc = format_observed_outcome(result)
 
             row = {
                 "test_id": meta["test_id"],
