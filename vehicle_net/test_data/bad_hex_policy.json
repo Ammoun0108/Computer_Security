@@ -1,0 +1,11 @@
+{
+  "default": "deny",
+  "segments": ["telematics", "body"],
+  "rules": [
+    {
+      "from": "telematics",
+      "to": "body",
+      "arb_id": "ZZZZ"
+    }
+  ]
+}
