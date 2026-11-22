@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driver App</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #222; display: flex; justify-content: center; padding: 20px; }
+  #phone { width: 340px; min-height: 560px; background: #fff; border-radius: 32px; padding: 24px; box-sizing: border-box; }
+  input, button { width: 100%; padding: 12px; margin: 6px 0; font-size: 16px; box-sizing: border-box; }
+  .hide { display: none; }
+  #msg { min-height: 24px; color: #b00; margin-top: 10px; }
+  #door { font-size: 28px; margin: 16px 0; }
+</style>
+
+<div id="phone">
+  <h2>My Vehicle</h2>
+
+  <div id="loginView">
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="doLogin()">Log in</button>
+  </div>
+
+  <div id="mainView" class="hide">
+    <div>Vehicle: <b>veh01</b></div>
+    <div id="door">Door: …</div>
+    <button onclick="sendCmd('unlock')">Unlock</button>
+    <button onclick="sendCmd('lock')">Lock</button>
+    <button onclick="refresh()">Refresh status</button>
+    <button onclick="doLogout()">Log out</button>
+  </div>
+
+  <div id="msg"></div>
+</div>
+
+
+<script>
+  let token = null;          // kept in memory only, never in storage or logs
+  const VEHICLE = 'veh01';
+  const $ = id => document.getElementById(id);
+  const say = t => { $('msg').textContent = t; };
+  const showMain = on => {
+    $('loginView').classList.toggle('hide', on);
+    $('mainView').classList.toggle('hide', !on);
+  };
+
+  async function api(path, method = 'GET', body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && token) {            // session rejected: back to login
+      token = null; showMain(false);
+      say('Session ended (' + j.error + '). Please log in again.');
+    }
+    return { r, j };
+  }
+
+  async function doLogin() {
+    const { r, j } = await api('/login', 'POST', { username: $('user').value, password: $('pass').value });
+    if (r.ok) { token = j.token; showMain(true); say(''); refresh(); }
+    else say('Login failed');
+  }
+
+  async function refresh() {
+    const { r, j } = await api('/vehicle/' + VEHICLE + '/status');
+    if (r.ok) $('door').textContent = 'Door: ' + j.door;
+  }
+
+  async function sendCmd(action) {
+    const { r, j } = await api('/vehicle/' + VEHICLE + '/command', 'POST', { action });
+    if (r.ok) { say(''); refresh(); }
+    else if (r.status !== 401) say('Rejected: ' + (j.reason || j.error));
+  }
+
+  async function doLogout() {
+    await api('/logout', 'POST');
+    token = null; showMain(false); say('Logged out');
+  }
+  setInterval(() => { if (token) refresh(); }, 2000);</script>
