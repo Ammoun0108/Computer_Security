@@ -22,5 +22,8 @@ class ListSink:
     def __init__(self) -> None:
         self.events: list[SecurityEvent] = []
 
-    def emit(self, event: SecurityEvent) -> None: ...
-    def by_outcome(self, outcome: str) -> list[SecurityEvent]: ...
+    def emit(self, event: SecurityEvent) -> None:
+        self.events.append(event)
+
+    def by_outcome(self, outcome: str) -> list[SecurityEvent]:
+        return [e for e in self.events if e.outcome == outcome]
