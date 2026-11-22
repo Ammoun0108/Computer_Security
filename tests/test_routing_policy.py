@@ -1,3 +1,4 @@
+import json
 import pytest
 from vehicle_net.gateway import RoutingPolicy
 
@@ -60,3 +61,60 @@ def test_decide_unknown_id_denied():
     assert d.allowed is False
     assert d.target_segment is None
     assert d.reason == "no_route"
+
+
+def test_load_local_ids_valid(tmp_path):
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps({
+        "default": "deny",
+        "segments": ["body", "telematics"],
+        "local_ids": {
+            "body": ["0x1F0"]
+        },
+        "rules": []
+    }))
+    p = RoutingPolicy.load(str(policy_path))
+    dec = p.decide(0x1F0, "body")
+    assert dec.allowed is False
+    assert dec.target_segment is None
+    assert dec.reason == "local_traffic"
+
+
+def test_load_local_ids_undeclared_segment_fails(tmp_path):
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps({
+        "default": "deny",
+        "segments": ["body"],
+        "local_ids": {
+            "unknown_seg": ["0x1F0"]
+        },
+        "rules": []
+    }))
+    with pytest.raises(ValueError, match="undeclared segment"):
+        RoutingPolicy.load(str(policy_path))
+
+
+def test_load_local_ids_bad_hex_fails(tmp_path):
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps({
+        "default": "deny",
+        "segments": ["body"],
+        "local_ids": {
+            "body": ["not_hex_id"]
+        },
+        "rules": []
+    }))
+    with pytest.raises(ValueError, match="Invalid arb_id in local_ids"):
+        RoutingPolicy.load(str(policy_path))
+
+
+def test_load_local_ids_not_dict_fails(tmp_path):
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps({
+        "default": "deny",
+        "segments": ["body"],
+        "local_ids": ["0x1F0"],
+        "rules": []
+    }))
+    with pytest.raises(ValueError, match="must be a dict"):
+        RoutingPolicy.load(str(policy_path))

@@ -5,6 +5,7 @@ from vehicle_net.sim_clock import SimClock
 from vehicle_net.segment import CanSegment
 from vehicle_net.node import CanNode
 from vehicle_net.gateway import CentralGateway, RoutingPolicy
+from attacks.rogue_node import RogueNode
 
 
 class _InjectNode(CanNode):
@@ -178,3 +179,26 @@ def test_gateway_ignores_trace_metadata(gateway_setup):
 
     assert len(body.received) == 2
     assert gw.stats()[("telematics", DOOR_CMD_ID, "forwarded")] == 2
+
+
+def test_50_speed_ticks_secured_zero_rejected_gateway_events(secured_net, clock, sink):
+    for _ in range(50):
+        clock.advance(0.101)
+        secured_net.speed_sender.tick()
+
+    gw_rejected = [e for e in sink.events if e.component == "gateway" and e.outcome == "rejected"]
+    assert len(gw_rejected) == 0
+    assert secured_net.gateway.stats()[("body", 0x1F0, "local")] == 50
+
+
+def test_rogue_unlock_diagnostic_produces_one_rejected_event_and_drop_1(secured_net, sink):
+    rogue = RogueNode("rogue")
+    rogue.attach(secured_net.segment("diagnostic"))
+    rogue.inject_unlock()
+
+    gw_rejected = [e for e in sink.events if e.component == "gateway" and e.outcome == "rejected"]
+    assert len(gw_rejected) == 1
+    assert gw_rejected[0].action == "route_0x2a0"
+    assert gw_rejected[0].reason == "no_route"
+    assert secured_net.gateway.stats()[("diagnostic", DOOR_CMD_ID, "dropped")] == 1
+

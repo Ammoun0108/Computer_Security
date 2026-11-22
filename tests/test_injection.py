@@ -88,3 +88,23 @@ def test_legitimate_use_after_all_defences():
 
     assert net.ecu.state == DoorState.UNLOCKED
     assert net.ecu.execution_count == 1
+
+
+def test_rogue_replay_captured_frame():
+    clock = SimClock()
+    sink = ListSink()
+    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    rogue = RogueNode("rogue")
+    rogue.attach(net.segment("flat"))
+
+    cmd = door_command(UNLOCK, ORIGIN_CLOUD)
+    net.segment("flat").broadcast(cmd, sender=None)
+
+    # Rogue captures both the unlock command (0x2A0) and the ECU door status broadcast (0x2A1)
+    captured_cmds = [f for f in rogue.captured if f.arb_id == DOOR_CMD_ID]
+    assert len(captured_cmds) == 1
+
+    rogue.replay(captured_cmds[0])
+    assert net.ecu.state == DoorState.UNLOCKED
+    assert net.ecu.execution_count == 2
+

@@ -1,6 +1,9 @@
 {
   "default": "deny",
   "segments": ["telematics", "diagnostic", "body"],
+  "local_ids": {
+    "body": ["0x1F0"]
+  },
   "rules": [
     {
       "from": "telematics",

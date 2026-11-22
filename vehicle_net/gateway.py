@@ -19,9 +19,11 @@ class Decision:
 
 
 class RoutingPolicy:
-    def __init__(self, rules: dict[tuple[str, int], str], segments: set[str]) -> None:
+    def __init__(self, rules: dict[tuple[str, int], str], segments: set[str],
+                 local_ids: set[tuple[str, int]] | None = None) -> None:
         self._rules = rules
         self._segments = segments
+        self._local_ids = local_ids or set()
 
     @classmethod
     def load(cls, path: str) -> "RoutingPolicy":
@@ -42,13 +44,32 @@ class RoutingPolicy:
                 raise ValueError(f"Invalid arb_id in policy: {raw_id}") from e
             rules[(src, arb_id)] = dst
 
-        return cls(rules, segments)
+        local_ids: set[tuple[str, int]] = set()
+        raw_locals = data.get("local_ids", {})
+        if raw_locals is not None:
+            if not isinstance(raw_locals, dict):
+                raise ValueError("local_ids must be a dict mapping segment to id list")
+            for seg, ids in raw_locals.items():
+                if seg not in segments:
+                    raise ValueError(f"local_ids references undeclared segment: {seg}")
+                if not isinstance(ids, list):
+                    raise ValueError(f"local_ids for segment {seg} must be a list")
+                for raw_id in ids:
+                    try:
+                        arb_id = int(raw_id, 16) if isinstance(raw_id, str) else int(raw_id)
+                    except Exception as e:
+                        raise ValueError(f"Invalid arb_id in local_ids: {raw_id}") from e
+                    local_ids.add((seg, arb_id))
+
+        return cls(rules, segments, local_ids)
 
     def decide(self, arb_id: int, from_segment: str) -> Decision:
         """Default deny: unknown (segment, ID) pairs are dropped."""
         key = (from_segment, arb_id)
         if key in self._rules:
             return Decision(allowed=True, target_segment=self._rules[key], reason="allowed")
+        if key in self._local_ids:
+            return Decision(allowed=False, target_segment=None, reason="local_traffic")
         return Decision(allowed=False, target_segment=None, reason="no_route")
 
 
@@ -79,7 +100,7 @@ class CentralGateway:
             self._ports[seg_name] = port
 
     def route(self, frame: CanFrame, from_segment: str) -> None:
-        """Ask policy; forward to target segment or drop and emit event."""
+        """Ask policy; forward to target segment, track local traffic, or drop and emit event."""
         decision = self._policy.decide(frame.arb_id, from_segment)
         test_id = frame.trace.get("test_id", "") if isinstance(frame.trace, dict) else ""
         action_str = f"route_{hex(frame.arb_id)}"
@@ -98,6 +119,8 @@ class CentralGateway:
                 outcome="accepted",
                 reason=decision.reason,
             ))
+        elif decision.reason == "local_traffic":
+            self._stats[(from_segment, frame.arb_id, "local")] += 1
         else:
             self._stats[(from_segment, frame.arb_id, "dropped")] += 1
             self._sink.emit(SecurityEvent(
@@ -111,5 +134,5 @@ class CentralGateway:
             ))
 
     def stats(self) -> Counter:
-        """Counts keyed by (from_segment, arb_id, 'forwarded' | 'dropped')."""
+        """Counts keyed by (from_segment, arb_id, 'forwarded' | 'dropped' | 'local')."""
         return Counter(self._stats)
