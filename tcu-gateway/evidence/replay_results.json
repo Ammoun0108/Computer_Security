@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "vulnerable",
+    "submission": "original",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "vulnerable",
+    "submission": "replay",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 2,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "secured",
+    "submission": "original",
+    "accepted": true,
+    "reason": "forwarded",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  },
+  {
+    "mode": "secured",
+    "submission": "replay",
+    "accepted": false,
+    "reason": "duplicate_command",
+    "execution_count": 1,
+    "door_state": "unlocked"
+  }
+]

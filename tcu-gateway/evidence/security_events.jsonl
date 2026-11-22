@@ -1,0 +1,4 @@
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "captured01", "action": "unlock", "source": "cloud", "mode": "vulnerable", "test_id": "capture_replay"}
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "captured01", "action": "unlock", "source": "cloud", "mode": "vulnerable", "test_id": "capture_replay"}
+{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "captured01", "action": "unlock", "source": "cloud", "mode": "secured", "test_id": "capture_replay"}
+{"time": 1000, "component": "tcu", "outcome": "rejected", "reason": "duplicate_command", "vehicle_id": "veh01", "command_id": "captured01", "action": "unlock", "source": "cloud", "mode": "secured", "test_id": "capture_replay"}
