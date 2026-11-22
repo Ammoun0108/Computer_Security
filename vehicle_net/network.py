@@ -1,4 +1,3 @@
-from typing import TYPE_CHECKING
 from shared.can_frame import CanFrame
 from shared.security_events import EventSink
 from .modes import SecurityMode
@@ -6,9 +5,7 @@ from .sim_clock import SimClock
 from .segment import CanSegment
 from .door_ecu import DoorLockECU
 from .speed_sender import SpeedSender
-
-if TYPE_CHECKING:
-    from .gateway import CentralGateway
+from .gateway import CentralGateway, RoutingPolicy
 
 
 class VehicleNetwork:
@@ -19,7 +16,7 @@ class VehicleNetwork:
         self.clock = clock
         self.sink = sink
         self.segments: dict[str, CanSegment] = {}
-        self.gateway: "CentralGateway | None" = None
+        self.gateway: CentralGateway | None = None
         self.ecu: DoorLockECU | None = None
         self.speed_sender: SpeedSender | None = None
 
@@ -45,7 +42,19 @@ class VehicleNetwork:
             net.gateway = None
             return net
         else:
-            # Secured mode implemented in Step 9
+            net.segments = {
+                "telematics": CanSegment("telematics"),
+                "diagnostic": CanSegment("diagnostic"),
+                "body": CanSegment("body"),
+            }
+            policy = RoutingPolicy.load(policy_path)
+            net.gateway = CentralGateway(policy, net.segments, sink, clock, vehicle_id)
+
+            net.speed_sender = SpeedSender(clock)
+            net.speed_sender.attach(net.segments["body"])
+
+            net.ecu = DoorLockECU(vehicle_id, mode, clock, sink)
+            net.ecu.attach(net.segments["body"])
             return net
 
     def segment(self, name: str) -> CanSegment:
