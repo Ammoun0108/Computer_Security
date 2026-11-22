@@ -169,3 +169,99 @@ def test_trace_ignored():
     ecu.on_frame(cmd_with_trace)
     assert ecu.state == DoorState.UNLOCKED
     assert ecu.execution_count == 1
+
+
+def test_interlock_allows_lock_while_moving():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.on_frame(speed_frame(60))
+    allowed, reason = ecu.interlock_allows(LOCK)
+    assert allowed is True
+    assert reason == "lock_always_allowed"
+
+
+def test_interlock_rejects_unlock_speed_nonzero():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.on_frame(speed_frame(60))
+    allowed, reason = ecu.interlock_allows(UNLOCK)
+    assert allowed is False
+    assert reason == "speed_nonzero"
+
+
+def test_interlock_rejects_unlock_speed_unknown():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    allowed, reason = ecu.interlock_allows(UNLOCK)
+    assert allowed is False
+    assert reason == "speed_unknown"
+
+
+def test_interlock_rejects_unlock_speed_stale():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.on_frame(speed_frame(0))
+    clock.advance(1.05)  # past 1.0s window
+    allowed, reason = ecu.interlock_allows(UNLOCK)
+    assert allowed is False
+    assert reason == "speed_stale"
+
+
+def test_interlock_allows_unlock_speed_zero_fresh():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.on_frame(speed_frame(0))
+    clock.advance(0.5)
+    allowed, reason = ecu.interlock_allows(UNLOCK)
+    assert allowed is True
+    assert reason == "accepted"
+
+
+def test_interlock_allows_unlock_speed_zero_at_boundary():
+    clock = SimClock()
+    sink = ListSink()
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.on_frame(speed_frame(0))
+    clock.advance(DoorLockECU.SPEED_MAX_AGE_S)  # exactly at boundary
+    allowed, reason = ecu.interlock_allows(UNLOCK)
+    assert allowed is True
+    assert reason == "accepted"
+
+
+def test_secured_ecu_handles_command_blocked_by_interlock():
+    clock = SimClock()
+    sink = ListSink()
+    seg = CanSegment("body")
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.attach(seg)
+    ecu.on_frame(speed_frame(60))
+
+    ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
+
+    assert ecu.state == DoorState.LOCKED
+    assert ecu.execution_count == 0
+    rejected = sink.by_outcome("rejected")
+    assert len(rejected) == 1
+    assert rejected[0].reason == "speed_nonzero"
+
+
+def test_secured_ecu_handles_command_allowed():
+    clock = SimClock()
+    sink = ListSink()
+    seg = CanSegment("body")
+    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu.attach(seg)
+    ecu.on_frame(speed_frame(0))
+
+    ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
+
+    assert ecu.state == DoorState.UNLOCKED
+    assert ecu.execution_count == 1
+    accepted = sink.by_outcome("accepted")
+    assert len(accepted) == 1
+    assert accepted[0].reason == "accepted"
