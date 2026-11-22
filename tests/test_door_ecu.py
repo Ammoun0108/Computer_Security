@@ -265,3 +265,34 @@ def test_secured_ecu_handles_command_allowed():
     accepted = sink.by_outcome("accepted")
     assert len(accepted) == 1
     assert accepted[0].reason == "accepted"
+
+
+def test_ecu_ignores_trace_metadata():
+    clock = SimClock()
+    sink = ListSink()
+    seg = CanSegment("body")
+    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu.attach(seg)
+
+    cmd = door_command(UNLOCK, ORIGIN_CLOUD, trace={"secret_token": "SHOULD_BE_IGNORED"})
+    ecu.on_frame(cmd)
+
+    assert ecu.state == DoorState.UNLOCKED
+    assert ecu.execution_count == 1
+    # Check that the ECU does not store trace in its internal attributes
+    assert not hasattr(ecu, "trace")
+    assert not hasattr(ecu, "_trace")
+
+
+def test_ecu_repeated_unlock_vulnerable_count():
+    clock = SimClock()
+    sink = ListSink()
+    seg = CanSegment("body")
+    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu.attach(seg)
+
+    for _ in range(3):
+        ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
+
+    assert ecu.state == DoorState.UNLOCKED
+    assert ecu.execution_count == 3

@@ -163,3 +163,18 @@ def test_no_recursion(gateway_setup):
     # Frame is forwarded to body once, not reflected back or looped
     body_history = body_seg.history()
     assert len(body_history) == 1
+
+
+def test_gateway_ignores_trace_metadata(gateway_setup):
+    tele = gateway_setup["tele"]
+    body = gateway_setup["body"]
+    gw = gateway_setup["gw"]
+
+    f_clean = CanFrame(arb_id=DOOR_CMD_ID, data=bytes([0x02, 0x00, 0x01]))
+    f_trace = CanFrame(arb_id=DOOR_CMD_ID, data=bytes([0x02, 0x00, 0x01]), trace={"cmd_id": "999"})
+
+    tele.send(f_clean)
+    tele.send(f_trace)
+
+    assert len(body.received) == 2
+    assert gw.stats()[("telematics", DOOR_CMD_ID, "forwarded")] == 2
