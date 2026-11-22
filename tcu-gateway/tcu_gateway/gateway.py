@@ -1,0 +1,146 @@
+import hmac
+import json
+import sqlite3
+import threading
+import time
+from dataclasses import dataclass
+from .protocol import validate, sign, parse_wire
+
+@dataclass(frozen=True)
+class Result:
+    accepted: bool
+    reason: str
+    frame: dict | None = None
+
+class Store:
+    """Persistent reservation and counter allocation in one SQLite transaction.
+
+    IDs are never pruned in this educational version. Back up this database;
+    restoring an older snapshot weakens replay protection.
+    """
+    def __init__(self, path):
+        self.path = str(path)
+        if self.path == ':memory:':
+            raise ValueError('a persistent database path is required')
+        with self.connect() as db:
+            db.executescript('''
+                CREATE TABLE IF NOT EXISTS processed (
+                    vehicle TEXT NOT NULL, command TEXT NOT NULL,
+                    received INTEGER NOT NULL, PRIMARY KEY(vehicle, command));
+                CREATE TABLE IF NOT EXISTS counters (
+                    vehicle TEXT PRIMARY KEY, value INTEGER NOT NULL);
+            ''')
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=5)
+
+    def reserve(self, vehicle, command, received):
+        db = self.connect()
+        try:
+            db.execute('BEGIN IMMEDIATE')
+            try:
+                db.execute('INSERT INTO processed VALUES (?, ?, ?)', (vehicle, command, received))
+            except sqlite3.IntegrityError:
+                db.rollback()
+                return None
+            row = db.execute('SELECT value FROM counters WHERE vehicle=?', (vehicle,)).fetchone()
+            counter = (row[0] if row else 0) + 1
+            db.execute('INSERT INTO counters VALUES (?, ?) ON CONFLICT(vehicle) DO UPDATE SET value=excluded.value', (vehicle, counter))
+            db.commit()  # Commit before invoking a downstream side effect.
+            return counter
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+class Gateway:
+    def __init__(self, store, keys, sink, clock=time.time, max_age=30, future_skew=5,
+                 event_sink=None, secure=True):
+        # Registry indexed by (vehicle, source, key_id). No algorithm negotiation.
+        if max_age < 0 or future_skew < 0:
+            raise ValueError('freshness bounds must be nonnegative')
+        if any(type(k) is not bytes or len(k) < 32 for k in keys.values()):
+            raise ValueError('keys must contain at least 32 bytes')
+        self.store, self.keys, self.sink = store, dict(keys), sink
+        self.clock, self.max_age, self.future_skew = clock, max_age, future_skew
+        self.event_sink, self.secure = event_sink, secure
+        self._vulnerable_counter = 0
+        self._lock = threading.Lock()
+
+    def _result(self, accepted, reason, m=None, frame=None):
+        event = dict(time=int(self.clock()), component='tcu', outcome='accepted' if accepted else 'rejected', reason=reason)
+        if m:
+            event.update({k:m[k] for k in ('vehicle_id', 'command_id', 'action', 'source')})
+        # Observability failure must never undo a reservation or trigger resend.
+        if self.event_sink:
+            try:
+                self.event_sink(event)
+            except Exception:
+                pass
+        return Result(accepted, reason, frame)
+
+    def handle_wire(self, raw, ingress='cloud'):
+        try:
+            return self.handle(parse_wire(raw), ingress)
+        except ValueError as e:
+            return self._result(False, str(e))
+
+    def handle(self, message, ingress='cloud'):
+        try:
+            validate(message)
+        except ValueError as e:
+            return self._result(False, str(e))
+        m = dict(message)
+        if ingress not in ('cloud', 'sms'):
+            return self._result(False, 'invalid_ingress', m)
+        now = int(self.clock())
+        if self.secure:
+            key = self.keys.get((m['vehicle_id'], m['source'], m['key_id']))
+            if key is None:
+                return self._result(False, 'unknown_key', m)
+            if not hmac.compare_digest(sign(m, key), m['hmac']):
+                return self._result(False, 'bad_hmac', m)
+            if m['source'] != ingress:
+                return self._result(False, 'source_mismatch', m)
+            age = now - m['timestamp']
+            if age > self.max_age:
+                return self._result(False, 'expired', m)
+            if age < -self.future_skew:
+                return self._result(False, 'future_timestamp', m)
+            try:
+                counter = self.store.reserve(m['vehicle_id'], m['command_id'], now)
+            except sqlite3.Error:
+                return self._result(False, 'store_unavailable', m)
+            if counter is None:
+                return self._result(False, 'duplicate_command', m)
+        else:
+            # Explicit local lab baseline only; never selected by message fields.
+            with self._lock:
+                self._vulnerable_counter += 1
+                counter = self._vulnerable_counter
+        frame = dict(vehicle_id=m['vehicle_id'], command_id=m['command_id'],
+                     action=m['action'], counter=counter,
+                     can_id=0x101, data_hex='01' if m['action']=='unlock' else '00')
+        try:
+            self.sink(frame)
+        except Exception:
+            return self._result(False, 'delivery_uncertain', m, frame)
+        return self._result(True, 'forwarded', m, frame)
+
+class SimulatedECU:
+    """Member 5 integration stub; intentionally no CAN authentication claim."""
+    def __init__(self):
+        self.frames = []
+        self.states = {}
+        self.lock = threading.Lock()
+
+    def __call__(self, frame):
+        with self.lock:
+            self.frames.append(dict(frame))
+            self.states[frame['vehicle_id']] = 'unlocked' if frame['action']=='unlock' else 'locked'
+
+    @property
+    def execution_count(self):
+        with self.lock:
+            return len(self.frames)

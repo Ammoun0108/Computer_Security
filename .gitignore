@@ -2,3 +2,6 @@
 __pycache__/
 *.sqlite
 evidence/
+*.py[cod]
+.pytest_cache/
+results/*.csv

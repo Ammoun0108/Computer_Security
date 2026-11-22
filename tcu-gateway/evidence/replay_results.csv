@@ -1,0 +1,5 @@
+mode,submission,accepted,reason,execution_count,door_state
+vulnerable,original,True,forwarded,1,unlocked
+vulnerable,replay,True,forwarded,2,unlocked
+secured,original,True,forwarded,1,unlocked
+secured,replay,False,duplicate_command,1,unlocked
