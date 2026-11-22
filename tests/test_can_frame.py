@@ -149,3 +149,22 @@ def test_list_sink_by_outcome():
     sink.emit(e2)
     assert sink.by_outcome("accepted") == [e1]
     assert sink.by_outcome("rejected") == [e2]
+
+
+from vehicle_net.sim_clock import SimClock
+
+def test_clock_starts_at_zero():
+    clock = SimClock()
+    assert clock.now() == 0.0
+
+def test_clock_advance():
+    clock = SimClock()
+    clock.advance(1.5)
+    assert clock.now() == 1.5
+    clock.advance(0.5)
+    assert clock.now() == 2.0
+
+def test_clock_negative_advance_raises():
+    clock = SimClock()
+    with pytest.raises(ValueError):
+        clock.advance(-1)
