@@ -1,8 +1,8 @@
 ﻿.\.venv\Scripts\python.exe : test_64_concurrent_replays_across_two_instances 
 (test_gateway.GatewayTests.test_64_concurrent_replays_across_two_instances) ... ok
-At line:3 char:1
-+ .\.venv\Scripts\python.exe -m unittest discover -s tcu-gateway/tests  ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+At line:1 char:430
++ ... txt -Force; .\.venv\Scripts\python.exe -m unittest discover -s tcu-ga ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_64_concurr...stances) ... ok:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
@@ -60,6 +60,6 @@ test_spoofed_trusted_number_unlocks (test_sms.VulnerableSMS.test_spoofed_trusted
 test_unknown_number_rejected (test_sms.VulnerableSMS.test_unknown_number_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.503s
+Ran 45 tests in 0.535s
 
 OK

@@ -1,0 +1,163 @@
+﻿======================================================================
+MEMBER 1: Driver App Session Authentication & Token Lifecycle Suite
+======================================================================
+[1.1] - (legitimate)         Vulnerable -> N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1) [-]
+[1.1] - (legitimate)         Secured    -> N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1) [PASS]
+[1.2] Forged bearer token    Vulnerable -> TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0) [(baseline)]
+[1.2] Forged bearer token    Secured    -> TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0) [PASS]
+[1.3] Expired token          Vulnerable -> N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1) [(baseline)]
+[1.3] Expired token          Secured    -> TokenAuth (token_expired; HTTP 401; Door: LOCKED; exec count: 0) [PASS]
+[1.4] Revoked token command  Vulnerable -> N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1) [(baseline)]
+[1.4] Revoked token command  Secured    -> TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0) [PASS]
+[1.5] Revoked token status   Vulnerable -> N/A (Allowed) (http_200; HTTP 200; Door: LOCKED; exec count: 0) [(baseline)]
+[1.5] Revoked token status   Secured    -> TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0) [PASS]
+======================================================================
+Results written to results/member1.csv
+Overall suite result: ALL PASSED
+======================================================================
+======================================================================
+MEMBER 2: Cloud API Authorization (IDOR) & Rate Limiting Suite
+======================================================================
+[2.1] - (legitimate)           Vulnerable -> N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1) [-]
+[2.1] - (legitimate)           Secured    -> N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1) [PASS]
+[2.2] IDOR status read         Vulnerable -> N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0) [(baseline)]
+[2.2] IDOR status read         Secured    -> Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0) [PASS]
+[2.3] - (owner veh02)          Vulnerable -> N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1) [-]
+[2.3] - (owner veh02)          Secured    -> N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1) [PASS]
+[2.4] IDOR door unlock         Vulnerable -> N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1) [(baseline)]
+[2.4] IDOR door unlock         Secured    -> Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0) [PASS]
+[2.5] API abuse burst          Vulnerable -> N/A (Allowed) (http_200; 200x50 429x0)           [(baseline)]
+[2.5] API abuse burst          Secured    -> Rate Limiter (rate_limited; 200x10 429x40)       [PASS]
+[2.6] - (rate-limit isolation) Vulnerable -> N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1) [-]
+[2.6] - (rate-limit isolation) Secured    -> N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1) [PASS]
+======================================================================
+Results written to results/member2.csv
+Overall suite result: ALL PASSED
+======================================================================
+======================================================================
+MEMBER 3: TCU Command Gateway Authentication & Replay Store Suite
+======================================================================
+[3.1] - (legitimate)           Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [-]
+[3.1] - (legitimate)           Secured    -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [PASS]
+[3.2] Cloud command replay     Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2) [(baseline)]
+[3.2] Cloud command replay     Secured    -> TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1) [PASS]
+[3.3] Forged HMAC command      Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [(baseline)]
+[3.3] Forged HMAC command      Secured    -> TCU Validator (bad_hmac; Door: LOCKED; exec count: 0) [PASS]
+[3.4] Expired timestamp        Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [(baseline)]
+[3.4] Expired timestamp        Secured    -> TCU Validator (expired; Door: LOCKED; exec count: 0) [PASS]
+[3.5] Ingress source mismatch  Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [(baseline)]
+[3.5] Ingress source mismatch  Secured    -> TCU Validator (source_mismatch; Door: LOCKED; exec count: 0) [PASS]
+======================================================================
+Results written to results/member3.csv
+Overall suite result: ALL PASSED
+======================================================================
+======================================================================
+MEMBER 4: SMS Command Entry Path & Spoofing Resistance Suite
+======================================================================
+[4.1] - (legitimate)             Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [-]
+[4.1] - (legitimate)             Secured    -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [PASS]
+[4.2] SMS spoof (unstructured)   Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [(baseline)]
+[4.2] SMS spoof (unstructured)   Secured    -> SMS Parser (invalid_json; Door: LOCKED; exec count: 0) [PASS]
+[4.3] SMS spoof (bad HMAC key)   Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1) [(baseline)]
+[4.3] SMS spoof (bad HMAC key)   Secured    -> TCU Validator (bad_hmac; Door: LOCKED; exec count: 0) [PASS]
+[4.4] SMS replay                 Vulnerable -> N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2) [(baseline)]
+[4.4] SMS replay                 Secured    -> TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1) [PASS]
+======================================================================
+Results written to results/member4.csv
+Overall suite result: ALL PASSED
+======================================================================
+======================================================================
+MEMBER 5: CAN Network Segmentation & Door Lock ECU Suite
+======================================================================
+[5.1] CAN injection (parked)   Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.1] CAN injection (parked)   Secured    -> Gateway DROP (no_route); Door: LOCKED; exec count: 0 [PASS]
+[5.2] CAN injection (moving)   Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.2] CAN injection (moving)   Secured    -> Gateway DROP (no_route); Door: LOCKED; exec count: 0 [PASS]
+[5.3] - (legitimate)           Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [-]
+[5.3] - (legitimate)           Secured    -> Executed (accepted); Door: UNLOCKED; exec count: 1 [PASS]
+[5.4] Interlock test           Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.4] Interlock test           Secured    -> Interlock reject (speed_nonzero); Door: LOCKED; exec count: 0 [PASS]
+======================================================================
+Results written to results\member5.csv
+Overall suite result: ALL PASSED
+======================================================================
+======================================================================
+MEMBER 6: Signed Telemetry Validator & Freshness Suite
+======================================================================
+[6.1] - (legitimate)               Vulnerable -> N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked) [-]
+[6.1] - (legitimate)               Secured    -> N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked) [PASS]
+[6.2] Telemetry payload tamper     Vulnerable -> N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked) [(baseline)]
+[6.2] Telemetry payload tamper     Secured    -> Telemetry Validator (bad_hmac; cloud=locked; ecu=locked) [PASS]
+[6.3] Telemetry replay (stale seq) Vulnerable -> N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked) [(baseline)]
+[6.3] Telemetry replay (stale seq) Secured    -> Telemetry Validator (stale_sequence; cloud=locked; ecu=locked) [PASS]
+[6.4] Expired telemetry            Vulnerable -> N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked) [(baseline)]
+[6.4] Expired telemetry            Secured    -> Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked) [PASS]
+======================================================================
+Results written to results/member6.csv and results/member6_events.jsonl
+Overall suite result: ALL PASSED
+======================================================================
+
+============================================================================================
+CONSOLIDATED RESULTS SUMMARY (ALL MEMBERS)
+============================================================================================
+Owner ID    Mode        Attack                       Status      Observed Outcome
+--------------------------------------------------------------------------------------------
+M1    1.1   Secured     - (legitimate)               PASS        N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1)
+M1    1.1   Vulnerable  - (legitimate)               -           N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1)
+M1    1.2   Secured     Forged bearer token          PASS        TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0)
+M1    1.2   Vulnerable  Forged bearer token          (baseline)  TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0)
+M1    1.3   Secured     Expired token                PASS        TokenAuth (token_expired; HTTP 401; Door: LOCKED; exec count: 0)
+M1    1.3   Vulnerable  Expired token                (baseline)  N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1)
+M1    1.4   Secured     Revoked token command        PASS        TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0)
+M1    1.4   Vulnerable  Revoked token command        (baseline)  N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1)
+M1    1.5   Secured     Revoked token status         PASS        TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0)
+M1    1.5   Vulnerable  Revoked token status         (baseline)  N/A (Allowed) (http_200; HTTP 200; Door: LOCKED; exec count: 0)
+M2    2.1   Secured     - (legitimate)               PASS        N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1)
+M2    2.1   Vulnerable  - (legitimate)               -           N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1)
+M2    2.2   Secured     IDOR status read             PASS        Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0)
+M2    2.2   Vulnerable  IDOR status read             (baseline)  N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0)
+M2    2.3   Secured     - (owner veh02)              PASS        N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1)
+M2    2.3   Vulnerable  - (owner veh02)              -           N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1)
+M2    2.4   Secured     IDOR door unlock             PASS        Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0)
+M2    2.4   Vulnerable  IDOR door unlock             (baseline)  N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1)
+M2    2.5   Secured     API abuse burst              PASS        Rate Limiter (rate_limited; 200x10 429x40)
+M2    2.5   Vulnerable  API abuse burst              (baseline)  N/A (Allowed) (http_200; 200x50 429x0)
+M2    2.6   Secured     - (rate-limit isolation)     PASS        N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1)
+M2    2.6   Vulnerable  - (rate-limit isolation)     -           N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1)
+M3    3.1   Secured     - (legitimate)               PASS        N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M3    3.1   Vulnerable  - (legitimate)               -           N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M3    3.2   Secured     Cloud command replay         PASS        TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1)
+M3    3.2   Vulnerable  Cloud command replay         (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2)
+M3    3.3   Secured     Forged HMAC command          PASS        TCU Validator (bad_hmac; Door: LOCKED; exec count: 0)
+M3    3.3   Vulnerable  Forged HMAC command          (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M3    3.4   Secured     Expired timestamp            PASS        TCU Validator (expired; Door: LOCKED; exec count: 0)
+M3    3.4   Vulnerable  Expired timestamp            (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M3    3.5   Secured     Ingress source mismatch      PASS        TCU Validator (source_mismatch; Door: LOCKED; exec count: 0)
+M3    3.5   Vulnerable  Ingress source mismatch      (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M4    4.1   Secured     - (legitimate)               PASS        N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M4    4.1   Vulnerable  - (legitimate)               -           N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M4    4.2   Secured     SMS spoof (unstructured)     PASS        SMS Parser (invalid_json; Door: LOCKED; exec count: 0)
+M4    4.2   Vulnerable  SMS spoof (unstructured)     (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M4    4.3   Secured     SMS spoof (bad HMAC key)     PASS        TCU Validator (bad_hmac; Door: LOCKED; exec count: 0)
+M4    4.3   Vulnerable  SMS spoof (bad HMAC key)     (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1)
+M4    4.4   Secured     SMS replay                   PASS        TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1)
+M4    4.4   Vulnerable  SMS replay                   (baseline)  N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2)
+M5    5.1   Secured     CAN injection (parked)       PASS        Gateway DROP (no_route); Door: LOCKED; exec count: 0
+M5    5.1   Vulnerable  CAN injection (parked)       (baseline)  Executed (accepted); Door: UNLOCKED; exec count: 1
+M5    5.2   Secured     CAN injection (moving)       PASS        Gateway DROP (no_route); Door: LOCKED; exec count: 0
+M5    5.2   Vulnerable  CAN injection (moving)       (baseline)  Executed (accepted); Door: UNLOCKED; exec count: 1
+M5    5.3   Secured     - (legitimate)               PASS        Executed (accepted); Door: UNLOCKED; exec count: 1
+M5    5.3   Vulnerable  - (legitimate)               -           Executed (accepted); Door: UNLOCKED; exec count: 1
+M5    5.4   Secured     Interlock test               PASS        Interlock reject (speed_nonzero); Door: LOCKED; exec count: 0
+M5    5.4   Vulnerable  Interlock test               (baseline)  Executed (accepted); Door: UNLOCKED; exec count: 1
+M6    6.1   Secured     - (legitimate)               PASS        N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked)
+M6    6.1   Vulnerable  - (legitimate)               -           N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked)
+M6    6.2   Secured     Telemetry payload tamper     PASS        Telemetry Validator (bad_hmac; cloud=locked; ecu=locked)
+M6    6.2   Vulnerable  Telemetry payload tamper     (baseline)  N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked)
+M6    6.3   Secured     Telemetry replay (stale seq  PASS        Telemetry Validator (stale_sequence; cloud=locked; ecu=locked)
+M6    6.3   Vulnerable  Telemetry replay (stale seq  (baseline)  N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked)
+M6    6.4   Secured     Expired telemetry            PASS        Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked)
+M6    6.4   Vulnerable  Expired telemetry            (baseline)  N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked)
+============================================================================================
+Consolidated CSV: C:\Users\hualm\Documents\Computer_Security\results\consolidated.csv (56 rows; 0 FAIL)
+Overall integrated suite result: ALL PASSED

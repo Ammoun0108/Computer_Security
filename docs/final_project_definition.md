@@ -10,100 +10,105 @@ This document describes what a successful finished project looks like: the repos
 ## Repository Layout
 
 ```
-connected-vehicle-testbed/
-├── README.md                        # Setup and run instructions
-├── requirements.txt                 # Python dependencies (or equivalent)
-├── run_all.py                       # Runs the full test suite in both modes
+Computer_Security/
+├── README.md                        # Unified setup, run_server.py, and test commands
+├── pyproject.toml                   # Editable packaging mapping tcu_gateway -> tcu-gateway/tcu_gateway
+├── requirements.txt                 # Pinned Python dependencies (Flask==3.1.3, pytest==9.2.0, setuptools)
+├── config.py                        # TestbedConfig unified vulnerable/secured configuration
+├── run_server.py                    # Unified local Flask server (--mode vulnerable|secured)
+├── run_all.py                       # Runs Member 1..6 suites -> results/consolidated.csv
+├── run_member1_suite.py             # Member 1 token auth & lifecycle suite -> results/member1.csv
+├── run_member2_suite.py             # Member 2 IDOR & rate-limiter suite -> results/member2.csv
+├── run_member3_suite.py             # Member 3 TCU HMAC & replay suite -> results/member3.csv
+├── run_member4_suite.py             # Member 4 SMS spoof & replay suite -> results/member4.csv
+├── run_member5_suite.py             # Member 5 CAN segmentation & interlock suite -> results/member5.csv
+├── run_member6_suite.py             # Member 6 telemetry tamper & freshness suite -> results/member6.csv
 │
-├── app/                             # Member 1: Driver application
-│   ├── ui.py                        # Phone-style interface
-│   ├── session.py                   # Client-side session/token handling
-│   └── tests/
+├── cloud_api/                       # Members 1 & 2: Driver App UI, sessions, rate limiter, & Cloud API
+│   ├── app.py                       # /login, /logout, /vehicles, /vehicle/<vid>/*, /sms/send, /monitor*
+│   ├── sessions.py                  # Server-side SessionStore (TTL + revocation)
+│   ├── rate_limiter.py              # Per-user sliding-window RateLimiter (10 req/60s on /vehicle/*)
+│   └── static/index.html            # Phone-style multi-vehicle UI with IDOR override input
 │
-├── cloud/                           # Member 2: Cloud API
-│   ├── api.py                       # Login, status, command endpoints
-│   ├── auth.py                      # Token validation, ownership checks
-│   ├── rate_limiter.py              # Per-user rate limiting
-│   ├── data/                        # User and vehicle fixtures
-│   └── tests/
+├── api/                             # Deprecated Express prototype (see api/DEPRECATED.md per D-INT-1)
+│   └── DEPRECATED.md
 │
-├── tcu/                             # Member 3: TCU gateway
-│   ├── gateway.py                   # Command intake, HMAC verify, replay detection
-│   ├── frame_builder.py             # Builds CanFrame and calls tcu_send
-│   └── tests/
-│
-├── sms/                             # Member 4: SMS emulator
-│   ├── emulator.py                  # SMS input and sender metadata
-│   ├── parser.py                    # Text → command schema
-│   └── tests/
+├── tcu-gateway/                     # Members 3 & 4: TCU command validator & SMS adapter
+│   ├── tcu_gateway/
+│   │   ├── gateway.py               # Gateway, SQLite replay Store, HMAC-SHA256, freshness, _verify_hmac seam
+│   │   ├── protocol.py              # Command schema, canonical JSON signing, wire parser
+│   │   ├── sms.py                   # SMSAdapter, SMSEmulator, legacy fallback
+│   │   └── demo.py                  # Standalone TCU smoke demo
+│   ├── docs/INTEGRATION.md          # M3 -> M6 VehicleTelemetryBridge interface contract
+│   └── tests/                       # 45 unit tests (python -m unittest discover -s tcu-gateway/tests -v)
 │
 ├── shared/                          # Shared code (Members 5+3, 5+6)
-│   ├── can_frame.py                 # CanFrame dataclass, builders, parsers, constants
-│   └── security_events.py           # SecurityEvent, EventSink protocol, ListSink
+│   ├── can_frame.py                 # CanFrame dataclass, door_command (0x2A0), door_status (0x2A1), speed (0x1F0)
+│   └── security_events.py           # 7-field SecurityEvent, EventSink protocol, ListSink
 │
-├── vehicle_net/                     # Member 5: CAN network and ECU
-│   ├── sim_clock.py                 # Deterministic simulation clock
+├── vehicle_net/                     # Member 5: Segmented CAN network, CentralGateway, & DoorLockECU
+│   ├── sim_clock.py                 # Deterministic SimClock
 │   ├── node.py                      # CanNode base class
 │   ├── segment.py                   # CanSegment (broadcast, history)
 │   ├── network.py                   # VehicleNetwork.build, tcu_send
 │   ├── gateway.py                   # RoutingPolicy, Decision, CentralGateway, GatewayPort
-│   ├── door_ecu.py                  # DoorState, DoorLockECU, interlock, execution_count
-│   ├── speed_sender.py              # Speed frame broadcaster
+│   ├── door_ecu.py                  # DoorState, DoorLockECU, speed interlock, execution_count
+│   ├── speed_sender.py              # SpeedSender broadcasting 0x1F0 frames on body segment
 │   ├── modes.py                     # SecurityMode enum
-│   └── routing_policy.json          # Gateway forwarding rules (default deny)
+│   └── routing_policy.json          # Default-deny CAN gateway forwarding allowlist
 │
-├── attacks/                         # Attack scripts
-│   ├── expired_token.py             # Member 1
-│   ├── idor.py                      # Member 2
-│   ├── replay.py                    # Member 3
-│   ├── sms_spoof.py                 # Member 4
-│   ├── rogue_node.py                # Member 5
-│   └── telemetry_tamper.py          # Member 6
+├── attacks/                         # Standalone per-attack CLI demonstrators (--mode vulnerable|secured|both)
+│   ├── _cli.py                      # Shared CLI reporting wrapper
+│   ├── expired_token.py             # Member 1 (1.3, 1.4)
+│   ├── idor.py                      # Member 2 (2.2, 2.4)
+│   ├── api_abuse.py                 # Member 2 (2.5)
+│   ├── replay.py                    # Member 3 (3.2)
+│   ├── sms_spoof.py                 # Member 4 (4.2, 4.3)
+│   ├── rogue_node.py                # Member 5 RogueNode helper
+│   ├── can_injection.py             # Member 5 (5.1, 5.2, 5.4)
+│   └── telemetry_tamper.py          # Member 6 (6.2, 6.3)
 │
-├── testing/                         # Test infrastructure
+├── testing/                         # Shared test infrastructure & lab fixtures
+│   ├── lab_fixtures.py              # Centralized lab-only accounts, vehicle ownership, & trusted SMS numbers
+│   ├── clock_utils.py               # epoch_sim_clock() reusing SimClock
+│   ├── suite_utils.py               # Evidence-derived stopping-layer classification & CSV writers
 │   ├── stubs.py                     # RecordingBus, FakeTcu
-│   └── scenarios.py                 # Scenario, Result, ALL_SCENARIOS, run
+│   └── scenarios.py                 # Scenario, Result, ALL_SCENARIOS, run (veh01)
 │
-├── tests/                           # Member 5 unit/integration tests
-│   ├── test_segment.py
-│   ├── test_gateway.py
-│   ├── test_door_ecu.py
-│   ├── test_injection.py
-│   └── test_tcu_integration.py
+├── monitoring/                      # Member 6: Telemetry integrity, EventJournal, & Bridge
+│   ├── vehicle_bridge.py            # VehicleTelemetryBridge: M3 -> M5 tcu_send handoff + 0x2A1 bridge
+│   ├── dashboard.py                 # EventJournal (7-field SecurityEvent sanitizer)
+│   ├── static/dashboard.html        # /monitor web UI
+│   ├── telemetry_validator.py       # TelemetryPublisher & TelemetryValidator (HMAC + sequence + freshness)
+│   ├── telemetry_adapter.py         # TelemetryTestAdapter (alter_next, replay_next)
+│   └── results_table.py             # Consolidated CSV aggregator (collect_results, write_consolidated)
 │
-├── monitoring/                      # Member 6: Dashboard and results
-│   ├── dashboard.py                 # Event dashboard
-│   ├── telemetry_validator.py       # HMAC + sequence check
-│   └── results_table.py             # Consolidated before/after table
-│
-├── run_member5_suite.py             # Member 5 scenario runner
-└── docs/
-    ├── architecture.png             # Architecture diagram
-    ├── member_tasks.md              # This task guide
-    └── final_project_definition.md  # This document
+├── tests/                           # Unified pytest suite (unit, API, E2E, single-layer mutations, attack CLIs)
+├── results/                         # Generated member1..6.csv, consolidated.csv, member6_events.jsonl, logs
+└── docs/                            # Design, tasks, integration plan, and execution logs
 ```
-
-> [!NOTE]
-> The exact directory names and file splits are proposals. The team should confirm in Stage 1. The structure above assumes Python; if the team chooses a different language, the layout will adapt accordingly.
 
 ### Setup and Run
 
-```bash
-# 1. Clone and install
-git clone <repo-url>
-cd connected-vehicle-testbed
-pip install -r requirements.txt    # or: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+```powershell
+# 1. Create virtual environment, install dependencies & editable package
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\pip install --no-build-isolation -e .
 
-# 2. Run the full test suite (both vulnerable and secured modes)
-python run_all.py
+# 2. Run automated test suites
+.\.venv\Scripts\python.exe -m pytest tests/ -v
+.\.venv\Scripts\python.exe -m unittest discover -s tcu-gateway/tests -v
+
+# 3. Run the consolidated before-and-after evaluation across all six members
+.\.venv\Scripts\python.exe run_all.py
+
+# 4. Run the interactive local web server (secured vs vulnerable)
+.\.venv\Scripts\python.exe run_server.py --mode secured
+.\.venv\Scripts\python.exe run_server.py --mode vulnerable --ttl 10
 ```
 
-`run_all.py` should:
-1. Start the cloud API server (locally).
-2. Run each member's test suite in vulnerable mode, recording results.
-3. Run each member's test suite in secured mode, recording results.
-4. Output the consolidated before-and-after results table.
-5. Exit nonzero if any expected outcome does not match.
+`run_all.py` runs `run_member1_suite.py` through `run_member6_suite.py` in isolated fresh per-row state using `SimClock`, consolidates `results/member1.csv`..`results/member6.csv` into `results/consolidated.csv`, prints the summary table, and exits nonzero on any failed row or layer mismatch.
 
 ---
 
@@ -121,31 +126,31 @@ sequenceDiagram
     participant GW as Central Gateway (M5)
     participant ECU as Door Lock ECU (M5)
 
-    App->>Cloud: POST /command/V001 {action: unlock, token, HMAC, cmd_id, timestamp}
-    Cloud->>Cloud: Validate token, check ownership, check rate limit
-    Cloud->>TCU: Forward command
-    TCU->>TCU: Verify HMAC, check timestamp window, check cmd_id not seen
-    TCU->>GW: tcu_send(CanFrame(0x2A0, [0x02, 0x00, 0x01]))
+    App->>Cloud: POST /vehicle/veh01/command {action: unlock} + Bearer token
+    Cloud->>Cloud: Validate token, rate limit, ownership; sign & capture at CommandTap
+    Cloud->>TCU: Gateway.handle(cmd, ingress="cloud")
+    TCU->>TCU: Verify HMAC, check timestamp window, reserve (veh01, command_id) in Store
+    TCU->>GW: VehicleTelemetryBridge -> VehicleNetwork.tcu_send(CanFrame(0x2A0, [0x02, 0x00, 0x01]))
     Note over GW: Source: telematics segment<br/>Rule: telematics→body for 0x2A0 → FORWARD
     GW->>ECU: Deliver frame on body segment
     ECU->>ECU: Check interlock: speed=0 → allow
     ECU->>ECU: Execute unlock. DoorState → UNLOCKED. execution_count += 1
     ECU-->>GW: Broadcast door_status (0x2A1) on body segment
     Note over GW: Rule: body→telematics for 0x2A1 → FORWARD
-    GW-->>TCU: Deliver status frame
-    TCU-->>Cloud: Report new door state
-    Cloud-->>App: 200 OK {door_state: unlocked}
+    GW-->>TCU: TelemetryPublisher signs record -> TelemetryValidator verifies
+    TCU-->>Cloud: Response returned (accepted, door, execution_count)
+    Cloud-->>App: 200 OK {accepted: true, door: "unlocked", execution_count: 1}
 ```
 
-**What the user sees:** The app shows "Unlocked" after a brief round trip. The status view updates to reflect the new door state.
+**What the user sees:** The app shows `Door: unlocked`, speed, and simulated battery after refresh.
 
 ### Status flow
 
-The phone app calls `GET /status/V001`. The cloud API returns the last verified door state and optional battery level (validated by Member 6's telemetry module). The app displays it.
+The phone app calls `GET /vehicles` after login, then polls `GET /vehicle/veh01/status` (`GET /vehicle/veh02/status` for `chris`). The cloud API returns the last verified telemetry state (`door`, `speed_kph`, `battery`, `sequence`, `timestamp`) validated by Member 6's `TelemetryValidator`.
 
 ### SMS alternate path
 
-An authorized user sends a structured SMS (with HMAC). The SMS emulator (Member 4) parses it and forwards it to the TCU (Member 3). From there, the flow is identical: HMAC check → `tcu_send` → gateway → ECU → status return.
+An authorized sender delivers a structured signed JSON SMS via `POST /sms/send` (`SMSEmulator` -> `SMSAdapter` -> shared `tcu_gateway.Gateway`). From `Gateway`, the flow shares replay deduplication (`Store`) and calls `VehicleTelemetryBridge` -> `tcu_send` (`ORIGIN_SMS = 0x02`) -> CAN gateway -> `DoorLockECU` -> `0x2A1` telemetry.
 
 ---
 
@@ -270,23 +275,25 @@ This is the recommended order of steps for the live demonstration or recorded wa
 
 ### Part 1: Normal Operation (3–5 minutes)
 
-1. **Start the system.** Run `python run_all.py --mode demo` or start services manually. Show the architecture diagram.
-2. **Login.** Open the phone app (Member 1). Log in as User A. Show the status view — door is locked.
-3. **Unlock via cloud.** Press the unlock button. Show the command flowing through: app → cloud API → TCU → gateway (FORWARD) → ECU → door unlocks. Show the status update returning to the app.
-4. **Lock via cloud.** Press lock. Door locks. Show execution count incrementing by 1 each time.
-5. **Unlock via SMS.** Send a valid SMS unlock command. Show it taking the same path through the TCU and resulting in the same ECU state change.
-6. **Show dashboard.** Open the monitoring dashboard (Member 6). Show security events from all components — all accepted, no rejections.
+1. **Start the system.** Run `.\.venv\Scripts\python.exe run_server.py --mode secured` and open `http://127.0.0.1:5001/`.
+2. **Login.** Open the phone app (`cloud_api/static/index.html`). Log in as `alaina` (`testing/lab_fixtures.py`). Confirm `veh01` loads from `/vehicles` and shows `Door: locked`.
+3. **Unlock via cloud.** Click Unlock. Confirm flow: app -> Cloud API (`RateLimiter`, ownership) -> `tcu_gateway.Gateway` -> `VehicleTelemetryBridge` -> `CentralGateway` (`0x2A0` FORWARD) -> `DoorLockECU` -> `unlocked`, telemetry `seq` increments.
+4. **Lock via cloud.** Click Lock. Confirm `Door: locked`.
+5. **Unlock via SMS.** Send a signed SMS via `POST /sms/send` (or demonstrate via `run_member4_suite.py` `4.1`), confirming `ORIGIN_SMS` (`0x02`) on CAN and updated ECU/telemetry state.
+6. **Show dashboard.** Open `http://127.0.0.1:5001/monitor` (authenticated as `alaina`). Show 7-field `SecurityEvent` entries across `cloud_api`, `tcu`, `gateway`, `door_ecu`, and `telemetry_validator`.
 
-### Part 2: Attacks in Vulnerable Mode (5–7 minutes)
+### Part 2: Attacks in Vulnerable Mode & CLI Demos (5–7 minutes)
 
-7. **Switch to vulnerable mode.** Show that the same system runs without countermeasures.
-8. **Expired token (M1).** Log out. Resubmit the token. Door unlocks — attack succeeds.
-9. **IDOR (M2).** Log in as User A. Change vehicle ID to User B's. Status returned, door unlocked — attack succeeds.
-10. **Replay (M3).** Capture a command. Resubmit it. Execution count goes from 1 to 2 — attack succeeds.
-11. **SMS spoof (M4).** Send an SMS with a forged number. Door unlocks — attack succeeds.
-12. **CAN injection (M5).** Rogue node on the flat bus injects `0x2A0`. Door unlocks — attack succeeds.
-13. **Telemetry tamper (M6).** Modify a telemetry record in transit. Dashboard shows wrong state — attack succeeds.
-14. **Show the results table.** All attacks succeeded; this is the vulnerable baseline.
+7. **Switch to vulnerable mode.** Restart `.\.venv\Scripts\python.exe run_server.py --mode vulnerable --ttl 10` (or run standalone `attacks/*.py --mode vulnerable` scripts).
+8. **Run attack demonstrators (Vulnerable vs Secured side by side):**
+   - `.\.venv\Scripts\python.exe attacks\expired_token.py` (M1: expired/revoked token)
+   - `.\.venv\Scripts\python.exe attacks\idor.py` (M2: cross-owner `veh02` IDOR)
+   - `.\.venv\Scripts\python.exe attacks\api_abuse.py` (M2: 50-request burst vs 10/min `RateLimiter`)
+   - `.\.venv\Scripts\python.exe attacks\replay.py` (M3: captured `CommandTap` replay)
+   - `.\.venv\Scripts\python.exe attacks\sms_spoof.py` (M4: unstructured `"UNLOCK veh01"` & forged HMAC)
+   - `.\.venv\Scripts\python.exe attacks\can_injection.py` (M5: diagnostic `0x2A0` injection & moving interlock)
+   - `.\.venv\Scripts\python.exe attacks\telemetry_tamper.py` (M6: altered payload & stale sequence)
+9. **Show the consolidated results table.** Run `.\.venv\Scripts\python.exe run_all.py` and inspect `results/consolidated.csv` (56 observed rows, 0 FAIL).
 
 ### Part 3: Secured Mode — Attacks Blocked (5–7 minutes)
 
