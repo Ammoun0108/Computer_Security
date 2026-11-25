@@ -6,6 +6,11 @@ Tracks step-by-step execution on branch `integration`, including plan-vs-code di
 
 *(Recorded during execution whenever actual file lines or symbols differ from `docs/integration_plan.md` before editing.)*
 
+- **Step 2:** `pip install -e .` required `--no-build-isolation` inside `.venv` after pre-installing `setuptools==84.2.1` offline (`results/integration_step2_pip_setuptools.txt`, `results/integration_step2_pip_editable.txt`); `git rm -r --cached -q api/node_modules` untracked the tracked `node_modules` tree.
+- **Step 3:** Added `GATEWAY=gw` to `app.config` in `cloud_api/app.py` so `tests/test_tcu_mode_wiring.py` can directly inspect the real `Gateway.secure` setting without probing private internals.
+- **Step 4:** Defaulted empty `action` values on rejected `Gateway._result` (`'tcu_command'`) and `SMS._done` (`'sms_command'`) events so all 7 standard `SecurityEvent` fields are non-empty.
+- **Step 5:** Retained `tcu-gateway/docs/INTEGRATION.md` aligned on M6 `VehicleTelemetryBridge` `0x2A0` handoff (no CAN MAC), and added `skip_next_speed_broadcast(vehicle_id)` alongside `set_speed(...)` in `monitoring/vehicle_bridge.py` so staleness tests can suppress the current-speed rebroadcast explicitly without sleeping past 1.0s.
+
 ## Approved Branch Deviations (`D-INT-1` – `D-INT-9`)
 
 All `D-INT-1` through `D-INT-9` entries in `docs/integration_plan.md` Section 4 were set to:
@@ -19,4 +24,5 @@ All `D-INT-1` through `D-INT-9` entries in `docs/integration_plan.md` Section 4 
 | Step 1 (`Store.__init__`) | `683a874` | `pytest tests/ -v` (`119 passed, 4 subtests passed in 0.35s`, `PYTHONPATH=".;tcu-gateway"`); `unittest discover -s tcu-gateway/tests -v` (`Ran 45 tests in 0.503s`, `OK`); `tcu_gateway.demo.run` exited 0. |
 | Step 2 (`pyproject.toml`, pins, `node_modules`) | `6bceaf8` | Installed `setuptools-84.2.1` and editable package cleanly; `git ls-files api/node_modules` empty; NO `PYTHONPATH`; `pytest tests/ -v` (`121 passed, 4 subtests passed in 0.44s`); `unittest discover -s tcu-gateway/tests -v` (`Ran 45 tests in 0.771s`, `OK`). |
 | Step 3 (Delete stub, `Gateway.secure`, `lab_fixtures`) | `7de58fe` | Deleted `cloud_api/gateway_stub.py`, propagated `secure=secure` to `Gateway`, moved credentials to `testing/lab_fixtures.py`; `pytest` (`123 passed, 4 subtests passed in 0.46s`), `unittest` (`Ran 45 tests in 0.648s`, `OK`). |
-| Step 4 (7-field events, `_verify_hmac`, `SimClock` helper) | Pending | Added 7-field event emission + `test_id` propagation in `tcu_gateway/gateway.py` & `sms.py`, extracted `_verify_hmac` seam (`D-INT-8`), created `testing/clock_utils.py::epoch_sim_clock`; `pytest` (`127 passed, 4 subtests passed in 0.49s`), `unittest` (`Ran 45 tests in 0.543s`, `OK`). |
+| Step 4 (7-field events, `_verify_hmac`, `SimClock` helper) | `06902ad` | Added 7-field event emission + `test_id` propagation in `tcu_gateway/gateway.py` & `sms.py`, extracted `_verify_hmac` seam (`D-INT-8`), created `testing/clock_utils.py::epoch_sim_clock`; `pytest` (`127 passed, 4 subtests passed in 0.49s`), `unittest` (`Ran 45 tests in 0.543s`, `OK`). |
+| Step 5 (M6 bridge `0x2A0` handoff, rebroadcast, `test_id`) | Pending | Wired `ORIGIN_SMS`/`ORIGIN_CLOUD`, `set_speed`, `skip_next_speed_broadcast`, `test_id` propagation, and current-speed rebroadcast in `monitoring/vehicle_bridge.py`; updated `tcu-gateway/docs/INTEGRATION.md`; `pytest` (`131 passed, 4 subtests passed in 0.53s`), `unittest` (`Ran 45 tests in 0.508s`, `OK`). |

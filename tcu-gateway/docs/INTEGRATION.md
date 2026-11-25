@@ -60,16 +60,9 @@ each request. The demo uses disposable databases only to isolate experiments.
 | 5 Bus and ECU | Accept translated frame; add separate CAN-purpose authentication; validate counters at receiver; define sink success and acknowledgments. |
 | 6 Monitoring | Add trusted test ID around events, store outcomes, correlate by command ID; obtain ECU execution evidence separately. |
 
-## Output to Member 5
+## Output to Member 5 (via Member 6 Bridge)
 
-`vehicle_id`, `command_id`, `action`, `counter`, `can_id`, `data_hex`.
-The proposed standard identifier is 0x101; unlock data is `01` and lock data
-is `00`. These are project choices, not OEM identifiers. The envelope metadata
-does not fit the one-byte data field and is not serialized as one classical
-CAN frame. Member 5 should authenticate the semantic envelope with its own key
-and agree on the eventual frame layout. The gateway never forwards input HMACs
-as CAN tags. Counter gaps are possible after failed delivery; discuss strictly
-increasing acceptance, rather than requiring exactly previous plus one.
+`tcu_gateway.Gateway` emits an internal sink dict containing `vehicle_id`, `command_id`, `action`, `source`, `counter`, `can_id`, `data_hex`, and `trace`. Standalone M3 unit tests retain `can_id=0x101` / `data_hex` on that dict, while live vehicle integration routes through Member 6's `monitoring/vehicle_bridge.py::VehicleTelemetryBridge`. That bridge translates approved commands into Member 5's finalized classical CAN frame (`0x2A0`, 3 bytes `[action, 0x00, origin]`, **no HMAC or counter bytes on CAN**) and invokes `VehicleNetwork.tcu_send(frame)`. Member 5's security relies on segmented CAN buses (`telematics`, `diagnostic`, `body`), central gateway default-deny routing, and the ECU speed interlock (`0x1F0`), with `ecu.execution_count` providing the authoritative execution proof.
 
 Concurrent different commands may reach a non-serial sink out of counter order.
 Serialize per vehicle or use a durable ordered outbox in the integrated system.
