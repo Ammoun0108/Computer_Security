@@ -53,3 +53,36 @@ def test_member2_suite_pass_and_layer_mismatch_fails(tmp_path):
     assert len(failed_25) == 1 and failed_25[0]["pass_fail"] == "FAIL"
     assert "expected Rate Limiter" in failed_25[0]["observed_outcome"]
 
+
+def test_member3_suite_pass_and_layer_mismatch_fails(tmp_path):
+    from run_member3_suite import run_suite
+
+    rows, all_passed = run_suite(results_dir=tmp_path)
+    assert all_passed is True
+    assert len(rows) == 10
+    assert (tmp_path / "member3.csv").exists()
+    for row in rows:
+        assert tuple(row.keys()) == COLUMNS
+        assert row["owner"] == "M3"
+    sec_rows = [r for r in rows if r["mode"] == "Secured"]
+    assert all(r["pass_fail"] == "PASS" for r in sec_rows)
+    assert any("TCU Replay Store" in r["observed_outcome"] for r in sec_rows)
+    assert any("TCU Validator" in r["observed_outcome"] for r in sec_rows)
+
+    # Disable Store.reserve deduplication only -> 3.2 fails expected_layer="TCU Replay Store"
+    counter = {"n": 0}
+
+    def disable_replay_store(app):
+        def fake_reserve(vehicle, command, received):
+            counter["n"] += 1
+            return counter["n"]
+
+        app.config["GATEWAY"].store.reserve = fake_reserve
+
+    bad_rows, bad_passed = run_suite(results_dir=tmp_path / "mutated", app_mutator=disable_replay_store)
+    assert bad_passed is False
+    failed_32 = [r for r in bad_rows if r["test_id"] == "3.2" and r["mode"] == "Secured"]
+    assert len(failed_32) == 1 and failed_32[0]["pass_fail"] == "FAIL"
+    assert "expected TCU Replay Store" in failed_32[0]["observed_outcome"]
+
+
