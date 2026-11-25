@@ -107,6 +107,7 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
                       RATE_LIMITER=limiter, SESSIONS=sessions,
                       SMS_ADAPTER=sms_adapter, SMS_EMULATOR=sms_emulator,
                       SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys,
+                      OWNER_CHECK=lambda user, vid: OWNERS.get(vid) == user,
                       TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
                       TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
 
@@ -126,7 +127,7 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         return user, token, None
 
     def owned(user, vid):
-        return OWNERS.get(vid) == user
+        return app.config['OWNER_CHECK'](user, vid)
 
     def rate_limit_check(user, vid=None, action=None):
         if not limiter.allow(user):
