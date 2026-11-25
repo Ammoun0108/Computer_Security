@@ -1,0 +1,10 @@
+﻿monitoring/telemetry_validator.py:130:        def reject(reason: str) -> ValidationResult:
+monitoring/telemetry_validator.py:132:                ValidationResult(False, reason, self.last_verified(vehicle_id)), vehicle_id, test_id
+monitoring/telemetry_validator.py:136:            return reject("invalid_telemetry_schema")
+monitoring/telemetry_validator.py:138:            return reject("unknown_vehicle")
+monitoring/telemetry_validator.py:145:                return reject("invalid_telemetry_schema")
+monitoring/telemetry_validator.py:147:                return reject("bad_hmac")
+monitoring/telemetry_validator.py:150:                return reject("expired_telemetry")
+monitoring/telemetry_validator.py:152:                return reject("future_telemetry")
+monitoring/telemetry_validator.py:157:                result = ValidationResult(False, "stale_sequence", dict(previous))
+monitoring/telemetry_validator.py:162:                result = ValidationResult(True, "verified" if self.secure else "unchecked_baseline", dict(state))

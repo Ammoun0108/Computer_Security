@@ -1,0 +1,13 @@
+﻿=== VULNERABLE MODE PROBES (with PYTHONPATH=.;tcu-gateway, ttl=1) ===
+VULN_EXPIRED_TOKEN_CMD: {"accepted":true,"reason":"forwarded"}
+VULN_EXPIRED_TOKEN_STATUS: {"battery":85,"door":"unlocked","sequence":2,"speed_kph":0,"timestamp":1795583673,"vehicle_id":"veh01"}
+VULN_LOGOUT: {"ok":true}
+VULN_REVOKED_TOKEN_CMD: {"accepted":true,"reason":"forwarded"}
+VULN_REVOKED_TOKEN_STATUS: {"battery":85,"door":"locked","sequence":3,"speed_kph":0,"timestamp":1795583673,"vehicle_id":"veh01"}
+VULN_IDOR_READ_VEH02: {"battery":85,"door":"locked","sequence":1,"speed_kph":0,"timestamp":1795583670,"vehicle_id":"veh02"}
+VULN_IDOR_CMD_VEH02: {"accepted":true,"reason":"forwarded"}
+VULN_IDOR_STATUS_VEH02_AFTER: {"battery":85,"door":"unlocked","sequence":2,"speed_kph":0,"timestamp":1795583673,"vehicle_id":"veh02"}
+VULN_50_RAPID_CODES: {"200":50}
+=== SECURED MODE IDOR PROBE ===
+SEC_IDOR_READ_VEH02_ERR: 403
+SEC_IDOR_CMD_VEH02_ERR: 403

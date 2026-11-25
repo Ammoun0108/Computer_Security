@@ -1,0 +1,103 @@
+﻿.\.venv\Scripts\python.exe : test_expired_token (tests.test_sessions.SessionTests.test_expired_token) ... <frozen 
+importlib._bootstrap_external>:139: ResourceWarning: unclosed database in <sqlite3.Connection object at 
+0x0000022A280D7C40>
+At line:3 char:1
++ .\.venv\Scripts\python.exe -m unittest tests.test_sessions -v 2>&1 |  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_expired_to...00022A280D7C40>:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_logged_out_token_cannot_read_status (tests.test_sessions.SessionTests.test_logged_out_token_cannot_read_status) 
+... C:\Users\hualm\Documents\Computer_Security\.venv\Lib\site-packages\werkzeug\routing\rules.py:615: ResourceWarning: 
+unclosed database in <sqlite3.Connection object at 0x0000022A28322F20>
+  match = _part_re.match(rule, pos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\Documents\Computer_Security\.venv\Lib\site-packages\werkzeug\routing\rules.py:615: ResourceWarning: 
+unclosed database in <sqlite3.Connection object at 0x0000022A283235B0>
+  match = _part_re.match(rule, pos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_normal_operation (tests.test_sessions.SessionTests.test_normal_operation) ... ERROR
+test_revoked_token (tests.test_sessions.SessionTests.test_revoked_token) ... 
+C:\Users\hualm\Documents\Computer_Security\.venv\Lib\site-packages\werkzeug\routing\rules.py:836: ResourceWarning: 
+unclosed database in <sqlite3.Connection object at 0x0000022A28322F20>
+  code = compile(module, "<werkzeug routing>", "exec")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\Documents\Computer_Security\.venv\Lib\site-packages\werkzeug\routing\rules.py:836: ResourceWarning: 
+unclosed database in <sqlite3.Connection object at 0x0000022A28323970>
+  code = compile(module, "<werkzeug routing>", "exec")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\Documents\Computer_Security\.venv\Lib\site-packages\werkzeug\routing\rules.py:836: ResourceWarning: 
+unclosed database in <sqlite3.Connection object at 0x0000022A284708B0>
+  code = compile(module, "<werkzeug routing>", "exec")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+ERROR: test_expired_token (tests.test_sessions.SessionTests.test_expired_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpel1tj1jp\\True.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpel1tj1jp\\True.sqlite'
+
+======================================================================
+ERROR: test_normal_operation (tests.test_sessions.SessionTests.test_normal_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmprz0ni30j\\True.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmprz0ni30j\\True.sqlite'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.126s
+
+FAILED (errors=2)

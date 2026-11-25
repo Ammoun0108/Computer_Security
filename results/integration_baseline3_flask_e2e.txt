@@ -1,0 +1,9 @@
+﻿GATEWAY_CLASS = tcu_gateway.gateway.Gateway
+LOGIN: 200 {'expires_at': 1795584557, 'token': 'fUEslENFYxh5a5tB6Ijr0uyGe1b0aBlSo1ibJ7z3Z4U'}
+GET /vehicles: 404
+GET /vehicle/veh01/status (before): 200 {'battery': 85, 'door': 'locked', 'sequence': 1, 'speed_kph': 0, 'timestamp': 1795583657, 'vehicle_id': 'veh01'}
+POST /vehicle/veh01/command (unlock): 200 {'accepted': True, 'reason': 'forwarded'}
+GET /vehicle/veh01/status (after): 200 {'battery': 85, 'door': 'unlocked', 'sequence': 2, 'speed_kph': 0, 'timestamp': 1795583657, 'vehicle_id': 'veh01'}
+ECU_STATE: unlocked
+ECU_EXECUTION_COUNT: 1
+GATEWAY_STATS: {('body', 496, 'local'): 1, ('body', 673, 'forwarded'): 1, ('telematics', 672, 'forwarded'): 1}

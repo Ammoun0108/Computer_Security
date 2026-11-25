@@ -1,0 +1,167 @@
+﻿cloud_api/app.py:46:    def log(outcome, reason, vid=None, action=None):
+cloud_api/app.py:50:                           vehicle_id=vid, action=action, outcome=outcome, reason=reason))
+cloud_api/app.py:55:        user, reason = sessions.validate(token)
+cloud_api/app.py:56:        if reason:
+cloud_api/app.py:57:            log('rejected', reason)
+cloud_api/app.py:58:            return None, token, (jsonify(error=reason), 401)
+cloud_api/app.py:69:            log('rejected', 'bad_credentials')
+cloud_api/app.py:70:            return jsonify(error='bad_credentials'), 401
+cloud_api/app.py:72:        log('accepted', 'login')
+cloud_api/app.py:81:        log('accepted', 'logout')
+cloud_api/app.py:90:            log('rejected', 'not_owner', vid)
+cloud_api/app.py:105:            return jsonify(error='invalid_action'), 400
+cloud_api/app.py:107:            log('rejected', 'not_owner', vid, action)
+cloud_api/app.py:111:            return jsonify(error='unknown_vehicle'), 404
+cloud_api/app.py:113:        log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
+cloud_api/app.py:114:        return jsonify(accepted=r.accepted, reason=r.reason), (200 if r.accepted else 409)
+cloud_api/gateway_stub.py:9:    def __init__(self, accepted, reason=None, frame=None):
+cloud_api/gateway_stub.py:10:        self.accepted, self.reason, self.frame = accepted, reason, frame
+cloud_api/gateway_stub.py:44:            return Result(False, 'unknown_key')
+cloud_api/gateway_stub.py:48:            return Result(False, 'bad_hmac')
+cloud_api/gateway_stub.py:51:            return Result(False, 'duplicate_command')
+cloud_api/sessions.py:27:        """Return (user, None) if valid, else (None, reason)."""
+cloud_api/sessions.py:31:            return None, 'invalid_token'
+cloud_api/sessions.py:34:                return None, 'token_revoked'
+cloud_api/sessions.py:36:                return None, 'token_expired'
+monitoring/dashboard.py:8:FIELDS = ("time", "component", "test_id", "vehicle_id", "action", "outcome", "reason")
+monitoring/telemetry_validator.py:39:    reason: str
+monitoring/telemetry_validator.py:118:                    outcome="accepted" if result.accepted else "rejected", reason=result.reason,
+monitoring/telemetry_validator.py:130:        def reject(reason: str) -> ValidationResult:
+monitoring/telemetry_validator.py:132:                ValidationResult(False, reason, self.last_verified(vehicle_id)), vehicle_id, test_id
+run_member5_suite.py:41:    """Derive outcome category and evidence reason from observed Result data.
+run_member5_suite.py:46:    - ECU event rejected with reason speed_nonzero, speed_stale or
+run_member5_suite.py:55:        if e.component == "gateway" and e.outcome == "rejected" and e.reason == "no_route"
+run_member5_suite.py:58:        return "Gateway DROP", gw_reject_events[0].reason
+run_member5_suite.py:60:    # 2. ECU event rejected with speed interlock reasons
+run_member5_suite.py:64:        and e.reason in ("speed_nonzero", "speed_stale", "speed_unknown")
+run_member5_suite.py:67:        return "Interlock reject", ecu_reject_events[0].reason
+run_member5_suite.py:75:        return "Executed", ecu_accept_events[0].reason
+run_member5_suite.py:82:    """Format full observed outcome text with derived label, evidence reason,
+run_member5_suite.py:84:    label, reason = classify_outcome(result)
+run_member5_suite.py:85:    return f"{label} ({reason}); Door: {result.door_state.upper()}; exec count: {result.execution_count}"
+run_member5_suite.py:94:    label, reason = classify_outcome(result)
+shared/security_events.py:13:    reason: str             # never include tokens or secrets
+tcu-gateway/tcu_gateway/demo.py:26:                                    reason=result.reason,execution_count=ecu.execution_count,
+tcu-gateway/tcu_gateway/demo.py:34:    assert results[3]['execution_count']==1 and results[3]['reason']=='duplicate_command'
+tcu-gateway/tcu_gateway/gateway.py:12:    reason: str
+tcu-gateway/tcu_gateway/gateway.py:71:    def _result(self, accepted, reason, m=None, frame=None):
+tcu-gateway/tcu_gateway/gateway.py:72:        event = dict(time=int(self.clock()), component='tcu', outcome='accepted' if accepted else 'rejected', reason=reason)
+tcu-gateway/tcu_gateway/gateway.py:81:        return Result(accepted, reason, frame)
+tcu-gateway/tcu_gateway/gateway.py:96:            return self._result(False, 'invalid_ingress', m)
+tcu-gateway/tcu_gateway/gateway.py:101:                return self._result(False, 'unknown_key', m)
+tcu-gateway/tcu_gateway/gateway.py:103:                return self._result(False, 'bad_hmac', m)
+tcu-gateway/tcu_gateway/gateway.py:105:                return self._result(False, 'source_mismatch', m)
+tcu-gateway/tcu_gateway/gateway.py:108:                return self._result(False, 'expired', m)
+tcu-gateway/tcu_gateway/gateway.py:110:                return self._result(False, 'future_timestamp', m)
+tcu-gateway/tcu_gateway/gateway.py:114:                return self._result(False, 'store_unavailable', m)
+tcu-gateway/tcu_gateway/gateway.py:116:                return self._result(False, 'duplicate_command', m)
+tcu-gateway/tcu_gateway/gateway.py:128:            return self._result(False, 'delivery_uncertain', m, frame)
+tcu-gateway/tcu_gateway/gateway.py:129:        return self._result(True, 'forwarded', m, frame)
+tcu-gateway/tcu_gateway/protocol.py:15:        raise ValueError('invalid_schema')
+tcu-gateway/tcu_gateway/protocol.py:17:        raise ValueError('invalid_version')
+tcu-gateway/tcu_gateway/protocol.py:19:        raise ValueError('invalid_timestamp')
+tcu-gateway/tcu_gateway/protocol.py:22:            raise ValueError('invalid_identifier')
+tcu-gateway/tcu_gateway/protocol.py:24:        raise ValueError('invalid_action')
+tcu-gateway/tcu_gateway/protocol.py:26:        raise ValueError('invalid_source')
+tcu-gateway/tcu_gateway/protocol.py:28:        raise ValueError('invalid_tag_format')
+tcu-gateway/tcu_gateway/protocol.py:50:        raise ValueError('invalid_size')
+tcu-gateway/tcu_gateway/protocol.py:55:                raise ValueError('duplicate_json_key')
+tcu-gateway/tcu_gateway/protocol.py:63:        raise ValueError('invalid_json') from e
+tcu-gateway/tcu_gateway/sms.py:46:                                     outcome='accepted' if result.accepted else 'rejected',
+tcu-gateway/tcu_gateway/sms.py:47:                                     reason=result.reason))
+tcu-gateway/tcu_gateway/sms.py:57:                return self._done(sms, Result(False, 'invalid_json'))
+tcu-gateway/tcu_gateway/sms.py:65:            return Result(False, 'sender_not_trusted')
+tcu-gateway/tcu_gateway/sms.py:68:            return Result(False, 'invalid_sms_format')
+tcu-gateway/tcu_gateway/sms_demo.py:29:                rows.append(dict(mode=mode, step=name, accepted=r.accepted, reason=r.reason,
+tcu-gateway/tcu_gateway/sms_demo.py:46:    assert v['forged_unlock']['accepted'] and v['forged_unlock']['door_state'] == 'unlocked'
+tcu-gateway/tcu_gateway/sms_demo.py:48:    assert not s['forged_unlock']['accepted'] and s['forged_unlock_again']['door_state'] == 'locked'
+tcu-gateway/tcu_gateway/sms_demo.py:50:    assert s['legit_signed_unlock']['accepted'] and s['replay_of_legit']['execution_count'] == 1
+tcu-gateway/tests/test_gateway.py:27:    def reject(self,m,reason,ingress='cloud'):
+tcu-gateway/tests/test_gateway.py:31:        self.assertEqual(r.reason,reason)
+tcu-gateway/tests/test_gateway.py:42:        self.reject(m,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:60:        self.reject(m,'bad_hmac')
+tcu-gateway/tests/test_gateway.py:64:        self.reject(m,'expired')
+tcu-gateway/tests/test_gateway.py:68:        self.reject(m,'future_timestamp')
+tcu-gateway/tests/test_gateway.py:75:        self.reject(make_command('veh03',self.key,1000),'unknown_key')
+tcu-gateway/tests/test_gateway.py:78:        self.reject(self.cmd(key_id='missing'),'unknown_key')
+tcu-gateway/tests/test_gateway.py:83:        self.reject(m,'duplicate_command','sms')
+tcu-gateway/tests/test_gateway.py:87:        self.reject(m,'bad_hmac','sms')
+tcu-gateway/tests/test_gateway.py:90:        self.reject(self.cmd(),'source_mismatch','sms')
+tcu-gateway/tests/test_gateway.py:95:        self.reject(sms,'duplicate_command','sms')
+tcu-gateway/tests/test_gateway.py:104:        self.assertEqual(g.handle(m).reason,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:114:        self.assertEqual(sum(r.reason=='duplicate_command' for r in rs),63)
+tcu-gateway/tests/test_gateway.py:118:        self.reject(bad,'bad_hmac')
+tcu-gateway/tests/test_gateway.py:125:        self.assertEqual(g.handle(m).reason,'delivery_uncertain')
+tcu-gateway/tests/test_gateway.py:126:        self.reject(m,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:131:        m=self.cmd(); self.assertEqual(g.handle(m).reason,'delivery_uncertain')
+tcu-gateway/tests/test_gateway.py:132:        self.reject(m,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:138:        self.reject(self.cmd(),'store_unavailable')
+tcu-gateway/tests/test_gateway.py:144:        self.reject(m,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:148:            self.reject(dict(self.cmd(),timestamp=ts),'invalid_timestamp')
+tcu-gateway/tests/test_gateway.py:151:        m=self.cmd(); self.reject(dict(m,secure=False),'invalid_schema')
+tcu-gateway/tests/test_gateway.py:152:        del m['action']; self.reject(m,'invalid_schema')
+tcu-gateway/tests/test_gateway.py:156:        self.assertEqual(self.g.handle_wire(raw).reason,'duplicate_json_key')
+tcu-gateway/tests/test_gateway.py:177:        self.reject(rotated,'duplicate_command')
+tcu-gateway/tests/test_gateway.py:180:        self.reject(dict(self.cmd(),hmac='0'*64),'bad_hmac')
+tcu-gateway/tests/test_sms.py:39:        self.assertEqual(r.reason, 'sender_not_trusted')
+tcu-gateway/tests/test_sms.py:47:            self.assertEqual(r.reason, 'invalid_json')
+tcu-gateway/tests/test_sms.py:53:        self.assertEqual(r.reason, 'bad_hmac')
+tcu-gateway/tests/test_sms.py:64:        self.assertEqual(self.sms.send(OWNER, make_sms_text('veh01', b'X' * 32, NOW)).reason, 'bad_hmac')
+tcu-gateway/tests/test_sms.py:70:        self.assertEqual(r.reason, 'duplicate_command')
+tcu-gateway/tests/test_sms.py:75:        self.assertEqual(r.reason, 'expired')
+tcu-gateway/tests/test_sms.py:80:        self.assertEqual(r.reason, 'future_timestamp')
+tcu-gateway/tests/test_sms.py:86:        self.assertEqual(r.reason, 'bad_hmac')
+tcu-gateway/tests/test_sms.py:91:        self.assertEqual(self.sms.send(OWNER, text).reason, 'source_mismatch')
+tcu-gateway/tests/test_sms.py:98:        self.assertEqual(r.reason, 'source_mismatch')
+testing/trace_scenario3.py:28:        print(f"time={e.time}, comp={e.component}, action={e.action}, outcome={e.outcome}, reason={e.reason}")
+tests/test_can_frame.py:138:        reason="allowed",
+tests/test_can_frame.py:146:    e1 = SecurityEvent(time=1.0, component="c1", test_id="t1", vehicle_id="v1", action="a1", outcome="accepted", reason="ok")
+tests/test_can_frame.py:147:    e2 = SecurityEvent(time=2.0, component="c2", test_id="t2", vehicle_id="v1", action="a2", outcome="rejected", reason="no")
+tests/test_door_ecu.py:87:    assert rejected[0].reason == "malformed_frame"
+tests/test_door_ecu.py:104:    assert rejected[0].reason == "malformed_frame"
+tests/test_door_ecu.py:179:    allowed, reason = ecu.interlock_allows(LOCK)
+tests/test_door_ecu.py:181:    assert reason == "lock_always_allowed"
+tests/test_door_ecu.py:189:    allowed, reason = ecu.interlock_allows(UNLOCK)
+tests/test_door_ecu.py:191:    assert reason == "speed_nonzero"
+tests/test_door_ecu.py:198:    allowed, reason = ecu.interlock_allows(UNLOCK)
+tests/test_door_ecu.py:200:    assert reason == "speed_unknown"
+tests/test_door_ecu.py:209:    allowed, reason = ecu.interlock_allows(UNLOCK)
+tests/test_door_ecu.py:211:    assert reason == "speed_stale"
+tests/test_door_ecu.py:220:    allowed, reason = ecu.interlock_allows(UNLOCK)
+tests/test_door_ecu.py:222:    assert reason == "accepted"
+tests/test_door_ecu.py:231:    allowed, reason = ecu.interlock_allows(UNLOCK)
+tests/test_door_ecu.py:233:    assert reason == "accepted"
+tests/test_door_ecu.py:250:    assert rejected[0].reason == "speed_nonzero"
+tests/test_door_ecu.py:267:    assert accepted[0].reason == "accepted"
+tests/test_gateway.py:153:    assert accepted[0].reason == "allowed"
+tests/test_gateway.py:155:    assert rejected[0].reason == "no_route"
+tests/test_gateway.py:203:    assert gw_rejected[0].reason == "no_route"
+tests/test_gateway.py:215:    assert gw_rejected[0].reason == "no_route"
+tests/test_gateway.py:228:    assert gw_rejected[0].reason == "no_route"
+tests/test_routing_policy.py:28:    assert d.reason == "allowed"
+tests/test_routing_policy.py:35:    assert d.reason == "allowed"
+tests/test_routing_policy.py:42:    assert d.reason == "no_route"
+tests/test_routing_policy.py:49:    assert d.reason == "no_route"
+tests/test_routing_policy.py:56:    assert d.reason == "no_route"
+tests/test_routing_policy.py:63:    assert d.reason == "no_route"
+tests/test_routing_policy.py:80:    assert dec.reason == "local_traffic"
+tests/test_sessions.py:40:                    self.assertEqual(r.get_json()['error'], 'token_revoked')
+tests/test_sessions.py:52:                    self.assertEqual(r.get_json()['error'], 'token_expired')
+tests/test_suite_runner.py:16:    label, reason = classify_outcome(result)
+tests/test_suite_runner.py:19:    assert reason == "no_route"
+tests/test_suite_runner.py:31:    label, reason = classify_outcome(result)
+tests/test_suite_runner.py:34:    assert reason == "speed_nonzero"
+tests/test_suite_runner.py:79:    label, reason = classify_outcome(result)
+tests/test_suite_runner.py:82:    assert reason == "speed_nonzero"
+vehicle_net/door_ecu.py:82:                reason="malformed_frame",
+vehicle_net/door_ecu.py:86:        allowed, reason = self.interlock_allows(action)
+vehicle_net/door_ecu.py:96:                reason=reason,
+vehicle_net/door_ecu.py:110:            reason="accepted",
+vehicle_net/gateway.py:18:    reason: str
+vehicle_net/gateway.py:70:            return Decision(allowed=True, target_segment=self._rules[key], reason="allowed")
+vehicle_net/gateway.py:72:            return Decision(allowed=False, target_segment=None, reason="local_traffic")
+vehicle_net/gateway.py:73:        return Decision(allowed=False, target_segment=None, reason="no_route")
+vehicle_net/gateway.py:120:                reason=decision.reason,
+vehicle_net/gateway.py:122:        elif decision.reason == "local_traffic":
+vehicle_net/gateway.py:133:                reason=decision.reason,
+vehicle_net/gateway.py:137:        """Counts keyed by (from_segment, arb_id, 'forwarded' | 'dropped' | 'local')."""
