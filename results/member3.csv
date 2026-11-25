@@ -1,0 +1,11 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+3.1,- (legitimate),M3,Vulnerable,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
+3.1,- (legitimate),M3,Secured,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
+3.2,Cloud command replay,M3,Vulnerable,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2),(baseline)
+3.2,Cloud command replay,M3,Secured,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1),PASS
+3.3,Forged HMAC command,M3,Vulnerable,Signed cloud unlock veh01 using attacker key b'X'*32,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+3.3,Forged HMAC command,M3,Secured,Signed cloud unlock veh01 using attacker key b'X'*32,TCU Validator (bad_hmac; Door: LOCKED; exec count: 0),PASS
+3.4,Expired timestamp,M3,Vulnerable,Signed cloud unlock veh01 with timestamp 35s old (> max_age=30s),N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+3.4,Expired timestamp,M3,Secured,Signed cloud unlock veh01 with timestamp 35s old (> max_age=30s),TCU Validator (expired; Door: LOCKED; exec count: 0),PASS
+3.5,Ingress source mismatch,M3,Vulnerable,Valid SMS-signed command delivered over cloud ingress,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+3.5,Ingress source mismatch,M3,Secured,Valid SMS-signed command delivered over cloud ingress,TCU Validator (source_mismatch; Door: LOCKED; exec count: 0),PASS

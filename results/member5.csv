@@ -1,0 +1,9 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+5.1,CAN injection (parked),M5,Vulnerable,Rogue 0x2A0 on flat bus; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+5.1,CAN injection (parked),M5,Secured,Rogue 0x2A0 from diagnostic; speed=0,Gateway DROP (no_route); Door: LOCKED; exec count: 0,PASS
+5.2,CAN injection (moving),M5,Vulnerable,Rogue 0x2A0 on flat bus; speed=60,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+5.2,CAN injection (moving),M5,Secured,Rogue 0x2A0 from diagnostic; speed=60,Gateway DROP (no_route); Door: LOCKED; exec count: 0,PASS
+5.3,- (legitimate),M5,Vulnerable,TCU tcu_send unlock; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,-
+5.3,- (legitimate),M5,Secured,TCU tcu_send unlock; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,PASS
+5.4,Interlock test,M5,Vulnerable,TCU tcu_send unlock; speed=60,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+5.4,Interlock test,M5,Secured,TCU tcu_send unlock; speed=60,Interlock reject (speed_nonzero); Door: LOCKED; exec count: 0,PASS

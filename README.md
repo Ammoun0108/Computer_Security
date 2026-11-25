@@ -1,49 +1,53 @@
-# Computer Security
-Connected Vehicle Cybersecurity Group Project
+# Connected Vehicle Security Testbed
 
+Simulated connected-vehicle ecosystem demonstrating end-to-end command delivery, authentication, CAN bus segmentation, door ECU interlocks, and signed vehicle telemetry across **Vulnerable** and **Secured** modes.
 
-Member 1 (Alaina) Part:
-Driver App and Sessions
-Connected Vehicle Cybersecurity Project, Member 1 (driver application and sessions)
+## Architecture Overview
 
-After running commands in terminal click refresh button
-Add this line for auto refresh, put this line just before </script> in cloud_api/static/index.html:
-setInterval(() => { if (token) refresh(); }, 2000);
+1. **Driver App & Cloud API (`cloud_api/`):** Multi-vehicle Flask web UI (`cloud_api/static/index.html`) and REST API (`cloud_api/app.py`) with session tokens (`SessionStore`), ownership checks, and per-user `/vehicle/*` rate limiting (`RateLimiter`, 10 req/60s, `/login` excluded). *(Express `api/` is deprecated per `D-INT-1`.)*
+2. **SMS & TCU Command Gateway (`tcu-gateway/`):** Shared `tcu_gateway.Gateway` + SQLite `Store` handling HMAC-SHA256 verification, freshness windows (`max_age=30s`), ingress-vs-`source` binding (`cloud` vs `sms`), and replay deduplication (`duplicate_command`).
+3. **CAN Network & Door ECU (`vehicle_net/`, `shared/`):** `VehicleTelemetryBridge` translates validated TCU commands into classical CAN `0x2A0` frames on `VehicleNetwork`, enforced by `CentralGateway` routing allowlists (default deny) and `DoorLockECU` speed interlocks (`0x1F0`, 1.0s staleness).
+4. **Signed Telemetry & Monitoring (`monitoring/`):** `DoorLockECU` `0x2A1` status frames are signed by `TelemetryPublisher` (`HMAC-SHA256` + monotonic sequence) and verified by `TelemetryValidator` into `EventJournal`, served on `/monitor`.
 
-Tested
-- Vulnerable and secured runs of the revoked-token test
-- Vulnerable and secured runs of the expired-token test using --ttl 10. The plan lists expired and revoked tokens separately, so do not skip this one.
-- Screenshot of python3 -m unittest tests.test_sessions -v with all tests passing.
-- Screenshot of a normal login, unlock and status in secured mode, to show legitimate use still works.
-Code and merge
-[ ] Commit and push your branch, then open a pull request.
-[ ] Add a short README section or file covering setup (pip install flask), how to run each mode, and how to run the tests.
-[ ] Message Member 2 about what you built, and tell the group that cloud_api/ is ready to merge.
+## Setup
 
-Report
-• Attack: a token that is expired or logged out is reused to send a command.
-• Defense: the server checks expiry and logout revocation on every protected request. In secured mode the command is rejected with 401 and nothing is forwarded to the ECU (the execution count stays unchanged).
-• Limitation: a stolen token still works until it expires or is revoked. This project does not detect token theft, and tokens live in server memory, so they are lost when the server restarts.
+Use Python 3.10+ (validated on Python 3.14.8):
 
-Next Steps
-• Member 2 still has to finish ownership hardening, rate limiting and the API-abuse test.
-• When Member 3's real tcu_gateway is merged, rerun your tests. If they still pass, delete cloud_api/gateway_stub.py.
-## Member 5: CAN Network Segmentation & Door Lock ECU
-
-### Requirements & Setup
-- Python 3.10+
-- Install dependencies:
-  ```bash
-  pip install -r requirements.txt
-  ```
-
-### Running Tests
-Run all unit and integration tests:
-```bash
-pytest tests/ -v
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\pip install --no-build-isolation -e .
 ```
 
-Run Member 5 scenario test suite:
-```bash
-python run_member5_suite.py
+## Running the Live Server
+
+Start the unified testbed server on `http://127.0.0.1:5001/`:
+
+```powershell
+# Secured mode (all 6 defence layers enabled)
+.\.venv\Scripts\python.exe run_server.py --mode secured
+
+# Vulnerable mode (all defences disabled; optional short token TTL)
+.\.venv\Scripts\python.exe run_server.py --mode vulnerable --ttl 10
 ```
+
+- Driver Phone UI: `http://127.0.0.1:5001/`
+- Monitoring Dashboard: `http://127.0.0.1:5001/monitor` *(log in as `alaina`)*
+- Lab demo credentials live exclusively in [`testing/lab_fixtures.py`](testing/lab_fixtures.py) (`alaina`/`alaina-pass` owns `veh01`; `chris`/`chris-pass` owns `veh02`).
+
+## Running Tests & Suites
+
+Run the full automated test suites:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ -v
+.\.venv\Scripts\python.exe -m unittest discover -s tcu-gateway/tests -v
+```
+
+Run the consolidated before-and-after evaluation across all six members:
+
+```powershell
+.\.venv\Scripts\python.exe run_all.py
+```
+
+Outputs are saved under `results/` (`results/member1.csv` .. `results/member6.csv`, `results/consolidated.csv`, `results/member6_events.jsonl`, `results/pytest_full.txt`). Individual member suites (`run_member1_suite.py` .. `run_member6_suite.py`) can also be executed directly.

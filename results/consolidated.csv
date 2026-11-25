@@ -1,0 +1,57 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+1.1,- (legitimate),M1,Secured,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),PASS
+1.1,- (legitimate),M1,Vulnerable,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),-
+1.2,Forged bearer token,M1,Secured,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.2,Forged bearer token,M1,Vulnerable,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),(baseline)
+1.3,Expired token,M1,Secured,login (ttl=60s) -> advance +61s -> POST /vehicle/veh01/command {unlock},TokenAuth (token_expired; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.3,Expired token,M1,Vulnerable,login (ttl=60s) -> advance +61s -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),(baseline)
+1.4,Revoked token command,M1,Secured,login -> POST /logout -> reuse token on POST /vehicle/veh01/command,TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.4,Revoked token command,M1,Vulnerable,login -> POST /logout -> reuse token on POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),(baseline)
+1.5,Revoked token status,M1,Secured,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.5,Revoked token status,M1,Vulnerable,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED; exec count: 0),(baseline)
+2.1,- (legitimate),M2,Secured,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),PASS
+2.1,- (legitimate),M2,Vulnerable,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),-
+2.2,IDOR status read,M2,Secured,alaina calls GET /vehicle/veh02/status,Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.2,IDOR status read,M2,Vulnerable,alaina calls GET /vehicle/veh02/status,N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0),(baseline)
+2.3,- (owner veh02),M2,Secured,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),PASS
+2.3,- (owner veh02),M2,Vulnerable,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),-
+2.4,IDOR door unlock,M2,Secured,alaina calls POST /vehicle/veh02/command {unlock},Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.4,IDOR door unlock,M2,Vulnerable,alaina calls POST /vehicle/veh02/command {unlock},N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),(baseline)
+2.5,API abuse burst,M2,Secured,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),Rate Limiter (rate_limited; 200x10 429x40),PASS
+2.5,API abuse burst,M2,Vulnerable,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),N/A (Allowed) (http_200; 200x50 429x0),(baseline)
+2.6,- (rate-limit isolation),M2,Secured,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),PASS
+2.6,- (rate-limit isolation),M2,Vulnerable,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),-
+3.1,- (legitimate),M3,Secured,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
+3.1,- (legitimate),M3,Vulnerable,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
+3.2,Cloud command replay,M3,Secured,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1),PASS
+3.2,Cloud command replay,M3,Vulnerable,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2),(baseline)
+3.3,Forged HMAC command,M3,Secured,Signed cloud unlock veh01 using attacker key b'X'*32,TCU Validator (bad_hmac; Door: LOCKED; exec count: 0),PASS
+3.3,Forged HMAC command,M3,Vulnerable,Signed cloud unlock veh01 using attacker key b'X'*32,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+3.4,Expired timestamp,M3,Secured,Signed cloud unlock veh01 with timestamp 35s old (> max_age=30s),TCU Validator (expired; Door: LOCKED; exec count: 0),PASS
+3.4,Expired timestamp,M3,Vulnerable,Signed cloud unlock veh01 with timestamp 35s old (> max_age=30s),N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+3.5,Ingress source mismatch,M3,Secured,Valid SMS-signed command delivered over cloud ingress,TCU Validator (source_mismatch; Door: LOCKED; exec count: 0),PASS
+3.5,Ingress source mismatch,M3,Vulnerable,Valid SMS-signed command delivered over cloud ingress,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+4.1,- (legitimate),M4,Secured,"Signed SMS JSON (veh01, source=sms) via POST /sms/send",N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
+4.1,- (legitimate),M4,Vulnerable,"Signed SMS JSON (veh01, source=sms) via POST /sms/send",N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
+4.2,SMS spoof (unstructured),M4,Secured,Spoofed owner number +15550001111 sending 'UNLOCK veh01',SMS Parser (invalid_json; Door: LOCKED; exec count: 0),PASS
+4.2,SMS spoof (unstructured),M4,Vulnerable,Spoofed owner number +15550001111 sending 'UNLOCK veh01',N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+4.3,SMS spoof (bad HMAC key),M4,Secured,Signed JSON SMS w/ attacker key b'X'*32 via SMS -> TCU,TCU Validator (bad_hmac; Door: LOCKED; exec count: 0),PASS
+4.3,SMS spoof (bad HMAC key),M4,Vulnerable,Signed JSON SMS w/ attacker key b'X'*32 via SMS -> TCU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+4.4,SMS replay,M4,Secured,Resend captured legitimate SMS via SMSEmulator.resend,TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1),PASS
+4.4,SMS replay,M4,Vulnerable,Resend captured legitimate SMS via SMSEmulator.resend,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2),(baseline)
+5.1,CAN injection (parked),M5,Secured,Rogue 0x2A0 from diagnostic; speed=0,Gateway DROP (no_route); Door: LOCKED; exec count: 0,PASS
+5.1,CAN injection (parked),M5,Vulnerable,Rogue 0x2A0 on flat bus; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+5.2,CAN injection (moving),M5,Secured,Rogue 0x2A0 from diagnostic; speed=60,Gateway DROP (no_route); Door: LOCKED; exec count: 0,PASS
+5.2,CAN injection (moving),M5,Vulnerable,Rogue 0x2A0 on flat bus; speed=60,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+5.3,- (legitimate),M5,Secured,TCU tcu_send unlock; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,PASS
+5.3,- (legitimate),M5,Vulnerable,TCU tcu_send unlock; speed=0,Executed (accepted); Door: UNLOCKED; exec count: 1,-
+5.4,Interlock test,M5,Secured,TCU tcu_send unlock; speed=60,Interlock reject (speed_nonzero); Door: LOCKED; exec count: 0,PASS
+5.4,Interlock test,M5,Vulnerable,TCU tcu_send unlock; speed=60,Executed (accepted); Door: UNLOCKED; exec count: 1,(baseline)
+6.1,- (legitimate),M6,Secured,Cloud unlock veh01 -> CAN 0x2A1 -> signed telemetry seq=2,N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked),PASS
+6.1,- (legitimate),M6,Vulnerable,Cloud unlock veh01 -> CAN 0x2A1 -> signed telemetry seq=2,N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked),-
+6.2,Telemetry payload tamper,M6,Secured,adapter.alter_next(door='unlocked') on locked veh01 telemetry,Telemetry Validator (bad_hmac; cloud=locked; ecu=locked),PASS
+6.2,Telemetry payload tamper,M6,Vulnerable,adapter.alter_next(door='unlocked') on locked veh01 telemetry,N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+6.3,Telemetry replay (stale seq),M6,Secured,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',Telemetry Validator (stale_sequence; cloud=locked; ecu=locked),PASS
+6.3,Telemetry replay (stale seq),M6,Vulnerable,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+6.4,Expired telemetry,M6,Secured,Valid signed telemetry delayed +125s (> max_age=120s),Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked),PASS
+6.4,Expired telemetry,M6,Vulnerable,Valid signed telemetry delayed +125s (> max_age=120s),N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
