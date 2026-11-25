@@ -69,10 +69,21 @@ class Gateway:
         self._vulnerable_counter = 0
         self._lock = threading.Lock()
 
-    def _result(self, accepted, reason, m=None, frame=None):
-        event = dict(time=int(self.clock()), component='tcu', outcome='accepted' if accepted else 'rejected', reason=reason)
+    def _verify_hmac(self, message, key):
+        return hmac.compare_digest(sign(message, key), message['hmac'])
+
+    def _result(self, accepted, reason, m=None, frame=None, test_id=''):
+        event = dict(
+            time=int(self.clock()),
+            component='tcu',
+            test_id=test_id,
+            vehicle_id=m['vehicle_id'] if m else '',
+            action=m['action'] if m else 'tcu_command',
+            outcome='accepted' if accepted else 'rejected',
+            reason=reason,
+        )
         if m:
-            event.update({k:m[k] for k in ('vehicle_id', 'command_id', 'action', 'source')})
+            event.update({k: m[k] for k in ('command_id', 'source')})
         # Observability failure must never undo a reservation or trigger resend.
         if self.event_sink:
             try:
@@ -81,53 +92,54 @@ class Gateway:
                 pass
         return Result(accepted, reason, frame)
 
-    def handle_wire(self, raw, ingress='cloud'):
+    def handle_wire(self, raw, ingress='cloud', test_id=''):
         try:
-            return self.handle(parse_wire(raw), ingress)
+            return self.handle(parse_wire(raw), ingress, test_id=test_id)
         except ValueError as e:
-            return self._result(False, str(e))
+            return self._result(False, str(e), test_id=test_id)
 
-    def handle(self, message, ingress='cloud'):
+    def handle(self, message, ingress='cloud', test_id=''):
         try:
             validate(message)
         except ValueError as e:
-            return self._result(False, str(e))
+            return self._result(False, str(e), test_id=test_id)
         m = dict(message)
         if ingress not in ('cloud', 'sms'):
-            return self._result(False, 'invalid_ingress', m)
+            return self._result(False, 'invalid_ingress', m, test_id=test_id)
         now = int(self.clock())
         if self.secure:
             key = self.keys.get((m['vehicle_id'], m['source'], m['key_id']))
             if key is None:
-                return self._result(False, 'unknown_key', m)
-            if not hmac.compare_digest(sign(m, key), m['hmac']):
-                return self._result(False, 'bad_hmac', m)
+                return self._result(False, 'unknown_key', m, test_id=test_id)
+            if not self._verify_hmac(m, key):
+                return self._result(False, 'bad_hmac', m, test_id=test_id)
             if m['source'] != ingress:
-                return self._result(False, 'source_mismatch', m)
+                return self._result(False, 'source_mismatch', m, test_id=test_id)
             age = now - m['timestamp']
             if age > self.max_age:
-                return self._result(False, 'expired', m)
+                return self._result(False, 'expired', m, test_id=test_id)
             if age < -self.future_skew:
-                return self._result(False, 'future_timestamp', m)
+                return self._result(False, 'future_timestamp', m, test_id=test_id)
             try:
                 counter = self.store.reserve(m['vehicle_id'], m['command_id'], now)
             except sqlite3.Error:
-                return self._result(False, 'store_unavailable', m)
+                return self._result(False, 'store_unavailable', m, test_id=test_id)
             if counter is None:
-                return self._result(False, 'duplicate_command', m)
+                return self._result(False, 'duplicate_command', m, test_id=test_id)
         else:
             # Explicit local lab baseline only; never selected by message fields.
             with self._lock:
                 self._vulnerable_counter += 1
                 counter = self._vulnerable_counter
         frame = dict(vehicle_id=m['vehicle_id'], command_id=m['command_id'],
-                     action=m['action'], counter=counter,
-                     can_id=0x101, data_hex='01' if m['action']=='unlock' else '00')
+                     action=m['action'], source=m['source'], counter=counter,
+                     can_id=0x101, data_hex='01' if m['action']=='unlock' else '00',
+                     trace={'command_id': m['command_id'], 'test_id': test_id})
         try:
             self.sink(frame)
         except Exception:
-            return self._result(False, 'delivery_uncertain', m, frame)
-        return self._result(True, 'forwarded', m, frame)
+            return self._result(False, 'delivery_uncertain', m, frame, test_id=test_id)
+        return self._result(True, 'forwarded', m, frame, test_id=test_id)
 
 class SimulatedECU:
     """Member 5 integration stub; intentionally no CAN authentication claim."""
