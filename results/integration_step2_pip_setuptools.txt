@@ -1,0 +1,6 @@
+﻿Collecting setuptools>=61.0
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ---------------------------------------- 876.3/876.3 kB 11.3 MB/s  0:00:00
+Installing collected packages: setuptools
+Successfully installed setuptools-84.2.1
