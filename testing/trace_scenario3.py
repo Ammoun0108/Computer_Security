@@ -13,7 +13,7 @@ from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD
 def main() -> None:
     clock = SimClock(0.0)
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
 
     net.speed_sender.set_speed(0)
     net.speed_sender.broadcast()

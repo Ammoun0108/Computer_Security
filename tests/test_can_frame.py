@@ -132,7 +132,7 @@ def test_list_sink_emit():
         time=1.0,
         component="gateway",
         test_id="test1",
-        vehicle_id="V001",
+        vehicle_id="veh01",
         action="route",
         outcome="accepted",
         reason="allowed",

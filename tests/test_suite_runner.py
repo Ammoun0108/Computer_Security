@@ -57,7 +57,7 @@ def test_wrongly_forwarded_rogue_frame_not_labelled_gateway_drop(tmp_path):
 
     clock = SimClock(0.0)
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink, policy_path=str(bad_policy_path))
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink, policy_path=str(bad_policy_path))
 
     net.speed_sender.set_speed(60)
     net.speed_sender.broadcast()
@@ -134,7 +134,7 @@ def test_suite_row_fails_when_gateway_wrongly_forwards_rogue_moving(tmp_path):
 
     clock = SimClock(0.0)
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink, policy_path=str(bad_policy_path))
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink, policy_path=str(bad_policy_path))
     net.speed_sender.set_speed(60)
     net.speed_sender.broadcast()
     clock.advance(0.05)
@@ -163,7 +163,7 @@ def test_suite_row_fails_when_gateway_wrongly_forwards_rogue_moving(tmp_path):
 def test_suite_row_fails_when_interlock_broken_on_tcu_moving():
     clock = SimClock(0.0)
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
     net.ecu._mode = SecurityMode.VULNERABLE
 
     net.speed_sender.set_speed(60)

@@ -21,7 +21,7 @@ from vehicle_net.door_ecu import DoorState, DoorLockECU
 def test_initial_state_locked():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     assert ecu.state == DoorState.LOCKED
     assert ecu.execution_count == 0
 
@@ -30,7 +30,7 @@ def test_unlock_vulnerable():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     cmd = door_command(UNLOCK, ORIGIN_CLOUD)
@@ -45,7 +45,7 @@ def test_lock_after_unlock_vulnerable():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
@@ -59,7 +59,7 @@ def test_repeated_unlock_increments_count():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
@@ -73,7 +73,7 @@ def test_malformed_frame_rejected():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     # 2 bytes instead of 3
@@ -91,7 +91,7 @@ def test_unknown_action_rejected():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     bad_frame = CanFrame(arb_id=DOOR_CMD_ID, data=bytes([0xFF, 0x00, 0x01]))
@@ -108,7 +108,7 @@ def test_speed_update():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(speed_frame(60))
@@ -119,7 +119,7 @@ def test_ecu_sends_status_after_command():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
@@ -134,7 +134,7 @@ def test_audit_log_has_entry():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
@@ -148,7 +148,7 @@ def test_origin_not_used_for_decision():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     ecu.on_frame(door_command(UNLOCK, ORIGIN_CLOUD))
@@ -162,7 +162,7 @@ def test_trace_ignored():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     cmd_with_trace = door_command(UNLOCK, ORIGIN_CLOUD, trace={"test_id": "T1"})
@@ -174,7 +174,7 @@ def test_trace_ignored():
 def test_interlock_allows_lock_while_moving():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.on_frame(speed_frame(60))
     allowed, reason = ecu.interlock_allows(LOCK)
     assert allowed is True
@@ -184,7 +184,7 @@ def test_interlock_allows_lock_while_moving():
 def test_interlock_rejects_unlock_speed_nonzero():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.on_frame(speed_frame(60))
     allowed, reason = ecu.interlock_allows(UNLOCK)
     assert allowed is False
@@ -194,7 +194,7 @@ def test_interlock_rejects_unlock_speed_nonzero():
 def test_interlock_rejects_unlock_speed_unknown():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     allowed, reason = ecu.interlock_allows(UNLOCK)
     assert allowed is False
     assert reason == "speed_unknown"
@@ -203,7 +203,7 @@ def test_interlock_rejects_unlock_speed_unknown():
 def test_interlock_rejects_unlock_speed_stale():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.on_frame(speed_frame(0))
     clock.advance(1.05)  # past 1.0s window
     allowed, reason = ecu.interlock_allows(UNLOCK)
@@ -214,7 +214,7 @@ def test_interlock_rejects_unlock_speed_stale():
 def test_interlock_allows_unlock_speed_zero_fresh():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.on_frame(speed_frame(0))
     clock.advance(0.5)
     allowed, reason = ecu.interlock_allows(UNLOCK)
@@ -225,7 +225,7 @@ def test_interlock_allows_unlock_speed_zero_fresh():
 def test_interlock_allows_unlock_speed_zero_at_boundary():
     clock = SimClock()
     sink = ListSink()
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.on_frame(speed_frame(0))
     clock.advance(DoorLockECU.SPEED_MAX_AGE_S)  # exactly at boundary
     allowed, reason = ecu.interlock_allows(UNLOCK)
@@ -237,7 +237,7 @@ def test_secured_ecu_handles_command_blocked_by_interlock():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.attach(seg)
     ecu.on_frame(speed_frame(60))
 
@@ -254,7 +254,7 @@ def test_secured_ecu_handles_command_allowed():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.SECURED, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.SECURED, clock, sink)
     ecu.attach(seg)
     ecu.on_frame(speed_frame(0))
 
@@ -271,7 +271,7 @@ def test_ecu_ignores_trace_metadata():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     cmd = door_command(UNLOCK, ORIGIN_CLOUD, trace={"secret_token": "SHOULD_BE_IGNORED"})
@@ -288,7 +288,7 @@ def test_ecu_repeated_unlock_vulnerable_count():
     clock = SimClock()
     sink = ListSink()
     seg = CanSegment("body")
-    ecu = DoorLockECU("V001", SecurityMode.VULNERABLE, clock, sink)
+    ecu = DoorLockECU("veh01", SecurityMode.VULNERABLE, clock, sink)
     ecu.attach(seg)
 
     for _ in range(3):

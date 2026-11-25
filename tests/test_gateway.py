@@ -28,7 +28,7 @@ def gateway_setup():
         "diagnostic": CanSegment("diagnostic"),
         "body": CanSegment("body"),
     }
-    gw = CentralGateway(policy, segments, sink, clock, "V001")
+    gw = CentralGateway(policy, segments, sink, clock, "veh01")
     inject_tele = _InjectNode("inj_tele")
     inject_tele.attach(segments["telematics"])
     inject_diag = _InjectNode("inj_diag")

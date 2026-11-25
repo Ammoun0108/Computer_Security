@@ -17,12 +17,12 @@ def sink():
 
 @pytest.fixture
 def vulnerable_net(clock, sink):
-    return VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    return VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
 
 
 @pytest.fixture
 def secured_net(clock, sink):
-    return VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    return VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
 
 
 def parked(net: VehicleNetwork) -> None:

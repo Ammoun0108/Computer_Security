@@ -75,7 +75,7 @@ def run(scenario: Scenario, mode: SecurityMode) -> Result:
     """Fresh network and clock per run: set speed, tick, send, collect."""
     clock = SimClock(0.0)
     sink = ListSink()
-    net = VehicleNetwork.build("V001", mode, clock, sink)
+    net = VehicleNetwork.build("veh01", mode, clock, sink)
 
     rogue = None
     if scenario.sender == "rogue":
