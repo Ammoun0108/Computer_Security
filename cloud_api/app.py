@@ -6,6 +6,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from tcu_gateway import Gateway, Store, make_command
 
+from .rate_limiter import RateLimiter
 from .sessions import SessionStore
 from monitoring.dashboard import EventJournal
 from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidator
@@ -18,7 +19,8 @@ USERS = LAB_USERS  # lab fixtures only
 OWNERS = LAB_OWNERS
 
 
-def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
+def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
+               rate_limit_max=10, rate_limit_window_s=60.0):
     app = Flask(__name__, static_folder='static')
     keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}  # per-vehicle secrets
     journal = EventJournal()
@@ -34,9 +36,12 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
     gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
                  secure=secure, event_sink=journal.append)
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
-    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, SESSIONS=sessions,
-                      TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
-                      TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
+    limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
+                          clock=clock, secure=secure)
+    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, RATE_LIMITER=limiter,
+                      SESSIONS=sessions, TELEMETRY=validator,
+                      TELEMETRY_ADAPTER=adapter, TELEMETRY_PUBLISHERS=publishers,
+                      VEHICLES=ecu.networks)
 
     def log(outcome, reason, vid=None, action=None):
         # Security event in the shared format. Never log tokens or secrets.
@@ -55,6 +60,12 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
 
     def owned(user, vid):
         return OWNERS.get(vid) == user
+
+    def rate_limit_check(user, vid=None, action=None):
+        if not limiter.allow(user):
+            log('rejected', 'rate_limited', vid, action)
+            return jsonify(error='rate_limited'), 429
+        return None
 
     @app.post('/login')
     def login():
@@ -76,11 +87,21 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
         log('accepted', 'logout')
         return jsonify(ok=True)
 
+    @app.get('/vehicles')
+    def vehicles():
+        user, _, err = auth()
+        if err:
+            return err
+        return jsonify(vehicles=[vid for vid, owner in OWNERS.items() if owner == user])
+
     @app.get('/vehicle/<vid>/status')
     def status(vid):
         user, _, err = auth()
         if err:
             return err
+        rl_err = rate_limit_check(user, vid, 'status')
+        if rl_err:
+            return rl_err
         if secure and not owned(user, vid):
             log('rejected', 'not_owner', vid)
             return jsonify(error='forbidden'), 403
@@ -95,6 +116,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
         user, _, err = auth()
         if err:
             return err
+        rl_err = rate_limit_check(user, vid, 'command')
+        if rl_err:
+            return rl_err
         action = (request.get_json(silent=True) or {}).get('action')
         if action not in ('lock', 'unlock'):
             return jsonify(error='invalid_action'), 400
@@ -106,7 +130,35 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
             return jsonify(error='unknown_vehicle'), 404
         r = gw.handle(make_command(vid, key, int(clock()), action=action))
         log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
-        return jsonify(accepted=r.accepted, reason=r.reason), (200 if r.accepted else 409)
+        net = ecu.networks.get(vid)
+        door = net.ecu.state.value if net and net.ecu else None
+        exec_count = net.ecu.execution_count if net and net.ecu else None
+        return jsonify(
+            accepted=r.accepted,
+            reason=r.reason,
+            door=door,
+            execution_count=exec_count,
+        ), (200 if r.accepted else 409)
+
+    @app.post('/vehicle/<vid>/speed')
+    def set_speed(vid):
+        user, _, err = auth()
+        if err:
+            return err
+        rl_err = rate_limit_check(user, vid, 'set_speed')
+        if rl_err:
+            return rl_err
+        raw_speed = (request.get_json(silent=True) or {}).get('speed_kph')
+        if isinstance(raw_speed, bool) or not isinstance(raw_speed, (int, float)) or raw_speed < 0:
+            return jsonify(error='invalid_speed'), 400
+        if secure and not owned(user, vid):
+            log('rejected', 'not_owner', vid, 'set_speed')
+            return jsonify(error='forbidden'), 403
+        if vid not in ecu.networks:
+            return jsonify(error='unknown_vehicle'), 404
+        kph = int(raw_speed)
+        ecu.set_speed(vid, kph, broadcast=True)
+        return jsonify(vehicle_id=vid, speed_kph=kph), 200
 
     @app.get('/monitor')
     def monitor_page():
