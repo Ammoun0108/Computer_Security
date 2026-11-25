@@ -1,0 +1,18 @@
+# Integration Execution Log
+
+Tracks step-by-step execution on branch `integration`, including plan-vs-code differences discovered before edits and approved branch deviations (`D-INT-1` through `D-INT-9`).
+
+## Plan-vs-Code Differences
+
+*(Recorded during execution whenever actual file lines or symbols differ from `docs/integration_plan.md` before editing.)*
+
+## Approved Branch Deviations (`D-INT-1` – `D-INT-9`)
+
+All `D-INT-1` through `D-INT-9` entries in `docs/integration_plan.md` Section 4 were set to:
+`approved on branch by integration lead; teammate review pending` prior to Step 1.
+
+## Step Execution Record
+
+| Step | Commit | Key Verification Notes |
+|---|---|---|
+| Pre-execution Authorization | Pending | Approved `D-INT-1..9`, added Step 17, initialized `docs/integration_execution_log.md`. |
