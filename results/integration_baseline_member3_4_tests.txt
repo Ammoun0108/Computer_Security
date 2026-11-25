@@ -1,0 +1,1116 @@
+﻿python : test_64_concurrent_replays_across_two_instances 
+(test_gateway.GatewayTests.test_64_concurrent_replays_across_two_instances) ... 
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py:301: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552307C0>
+At line:1 char:391
++ ... u-gateway"; python -m unittest discover -s tcu-gateway/tests -v 2>&1  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_64_concurr...0001C9552307C0>:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  if hasattr(lock, '_release_save'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py:301: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552308B0>
+  if hasattr(lock, '_release_save'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_authenticated_expired (test_gateway.GatewayTests.test_authenticated_expired) ... ERROR
+test_authenticated_future (test_gateway.GatewayTests.test_authenticated_future) ... ERROR
+test_bad_hmac_does_not_poison_id (test_gateway.GatewayTests.test_bad_hmac_does_not_poison_id) ... ERROR
+test_boolean_and_float_timestamps_rejected (test_gateway.GatewayTests.test_boolean_and_float_timestamps_rejected) ... 
+ERROR
+test_cloud_cannot_use_sms_key (test_gateway.GatewayTests.test_cloud_cannot_use_sms_key) ... ERROR
+test_cross_vehicle_ids_independent (test_gateway.GatewayTests.test_cross_vehicle_ids_independent) ... ERROR
+test_dedup_shared_across_sources (test_gateway.GatewayTests.test_dedup_shared_across_sources) ... ERROR
+test_delivery_failure_consumes_id (test_gateway.GatewayTests.test_delivery_failure_consumes_id) ... ERROR
+test_every_authenticated_field_is_bound (test_gateway.GatewayTests.test_every_authenticated_field_is_bound) ... ERROR
+test_extra_and_missing_fields (test_gateway.GatewayTests.test_extra_and_missing_fields) ... ERROR
+test_freshness_boundaries (test_gateway.GatewayTests.test_freshness_boundaries) ... ERROR
+test_invalid_tag (test_gateway.GatewayTests.test_invalid_tag) ... ERROR
+test_json_duplicate_keys (test_gateway.GatewayTests.test_json_duplicate_keys) ... ERROR
+test_log_does_not_contain_tag_or_secret (test_gateway.GatewayTests.test_log_does_not_contain_tag_or_secret) ... ERROR
+test_logging_failure_does_not_resend (test_gateway.GatewayTests.test_logging_failure_does_not_resend) ... ERROR
+test_normal_unlock_then_lock (test_gateway.GatewayTests.test_normal_unlock_then_lock) ... ERROR
+test_rejected_message_does_not_allocate_counter 
+(test_gateway.GatewayTests.test_rejected_message_does_not_allocate_counter) ... ERROR
+test_replay (test_gateway.GatewayTests.test_replay) ... ERROR
+test_restart_preserves_replay_history_and_counter 
+(test_gateway.GatewayTests.test_restart_preserves_replay_history_and_counter) ... ERROR
+test_rotation_does_not_reset_id_history (test_gateway.GatewayTests.test_rotation_does_not_reset_id_history) ... ERROR
+test_side_effect_then_exception_is_not_retried 
+(test_gateway.GatewayTests.test_side_effect_then_exception_is_not_retried) ... ERROR
+test_sms_uses_same_validator (test_gateway.GatewayTests.test_sms_uses_same_validator) ... ERROR
+test_store_failure_fails_closed (test_gateway.GatewayTests.test_store_failure_fails_closed) ... ERROR
+test_transport_source_mismatch (test_gateway.GatewayTests.test_transport_source_mismatch) ... ERROR
+test_unknown_key_id (test_gateway.GatewayTests.test_unknown_key_id) ... ERROR
+test_unknown_vehicle (test_gateway.GatewayTests.test_unknown_vehicle) ... ERROR
+test_vulnerable_replay_executes_twice (test_gateway.GatewayTests.test_vulnerable_replay_executes_twice) ... ERROR
+test_wire_size_and_invalid_encoding (test_gateway.GatewayTests.test_wire_size_and_invalid_encoding) ... ERROR
+test_wire_whitespace_and_order_do_not_change_hmac 
+(test_gateway.GatewayTests.test_wire_whitespace_and_order_do_not_change_hmac) ... ERROR
+test_cloud_signed_command_cannot_use_sms_path (test_sms.SecuredSMS.test_cloud_signed_command_cannot_use_sms_path) ... 
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552317B0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552318A0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955231E40>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955231120>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955231B70>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955230E50>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233880>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955230B80>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232E30>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233B50>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552323E0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232110>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552313F0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552309A0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955230C70>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552333D0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232C50>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552307C0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552308B0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233D30>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233A60>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233790>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955233100>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552331F0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232980>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232A70>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552325C0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552322F0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232020>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C955232200>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552332E0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_event_sink_failure_does_not_change_result (test_sms.SecuredSMS.test_event_sink_failure_does_not_change_result) 
+... C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed 
+database in <sqlite3.Connection object at 0x000001C9552336A0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_events_mask_sender_and_hold_no_secrets (test_sms.SecuredSMS.test_events_mask_sender_and_hold_no_secrets) ... ok
+test_expired_sms_rejected (test_sms.SecuredSMS.test_expired_sms_rejected) ... ok
+test_forged_sender_plain_text_rejected (test_sms.SecuredSMS.test_forged_sender_plain_text_rejected) ... ok
+test_forged_without_key_rejected (test_sms.SecuredSMS.test_forged_without_key_rejected) ... ok
+test_future_sms_rejected (test_sms.SecuredSMS.test_future_sms_rejected) ... ok
+test_malformed_input_rejected (test_sms.SecuredSMS.test_malformed_input_rejected) ... ok
+test_replayed_sms_executes_once (test_sms.SecuredSMS.test_replayed_sms_executes_once) ... ok
+test_sender_number_is_not_authority (test_sms.SecuredSMS.test_sender_number_is_not_authority) ... ok
+test_sms_signed_command_cannot_use_cloud_path (test_sms.SecuredSMS.test_sms_signed_command_cannot_use_cloud_path) ... 
+ok
+test_tampered_action_rejected (test_sms.SecuredSMS.test_tampered_action_rejected) ... 
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552305E0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_valid_signed_command_accepted (test_sms.SecuredSMS.test_valid_signed_command_accepted) ... 
+C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:632: ResourceWarning: unclosed database in 
+<sqlite3.Connection object at 0x000001C9552306D0>
+  function(*args, **kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_spoofed_trusted_number_unlocks (test_sms.VulnerableSMS.test_spoofed_trusted_number_unlocks) ... ok
+test_unknown_number_rejected (test_sms.VulnerableSMS.test_unknown_number_rejected) ... ok
+
+======================================================================
+ERROR: test_authenticated_expired (test_gateway.GatewayTests.test_authenticated_expired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpq2y4rym8\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpq2y4rym8\\state.sqlite'
+
+======================================================================
+ERROR: test_authenticated_future (test_gateway.GatewayTests.test_authenticated_future)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmptsi7w7fh\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmptsi7w7fh\\state.sqlite'
+
+======================================================================
+ERROR: test_bad_hmac_does_not_poison_id (test_gateway.GatewayTests.test_bad_hmac_does_not_poison_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpyczlhzwx\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpyczlhzwx\\state.sqlite'
+
+======================================================================
+ERROR: test_boolean_and_float_timestamps_rejected 
+(test_gateway.GatewayTests.test_boolean_and_float_timestamps_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpgo02ho52\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpgo02ho52\\state.sqlite'
+
+======================================================================
+ERROR: test_cloud_cannot_use_sms_key (test_gateway.GatewayTests.test_cloud_cannot_use_sms_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpvadc8j_z\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpvadc8j_z\\state.sqlite'
+
+======================================================================
+ERROR: test_cross_vehicle_ids_independent (test_gateway.GatewayTests.test_cross_vehicle_ids_independent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpwy8kmw3c\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpwy8kmw3c\\state.sqlite'
+
+======================================================================
+ERROR: test_dedup_shared_across_sources (test_gateway.GatewayTests.test_dedup_shared_across_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpb912dr_z\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpb912dr_z\\state.sqlite'
+
+======================================================================
+ERROR: test_delivery_failure_consumes_id (test_gateway.GatewayTests.test_delivery_failure_consumes_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp3f6c92rv\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp3f6c92rv\\state.sqlite'
+
+======================================================================
+ERROR: test_every_authenticated_field_is_bound (test_gateway.GatewayTests.test_every_authenticated_field_is_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpchce2ggp\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpchce2ggp\\state.sqlite'
+
+======================================================================
+ERROR: test_extra_and_missing_fields (test_gateway.GatewayTests.test_extra_and_missing_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp39zn0ebp\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp39zn0ebp\\state.sqlite'
+
+======================================================================
+ERROR: test_freshness_boundaries (test_gateway.GatewayTests.test_freshness_boundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpso63k1ub\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpso63k1ub\\state.sqlite'
+
+======================================================================
+ERROR: test_invalid_tag (test_gateway.GatewayTests.test_invalid_tag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp1aipdxtt\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp1aipdxtt\\state.sqlite'
+
+======================================================================
+ERROR: test_json_duplicate_keys (test_gateway.GatewayTests.test_json_duplicate_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpnk4lgnim\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpnk4lgnim\\state.sqlite'
+
+======================================================================
+ERROR: test_log_does_not_contain_tag_or_secret (test_gateway.GatewayTests.test_log_does_not_contain_tag_or_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp9vp835ti\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp9vp835ti\\state.sqlite'
+
+======================================================================
+ERROR: test_logging_failure_does_not_resend (test_gateway.GatewayTests.test_logging_failure_does_not_resend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp12ctbqn3\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp12ctbqn3\\state.sqlite'
+
+======================================================================
+ERROR: test_normal_unlock_then_lock (test_gateway.GatewayTests.test_normal_unlock_then_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp8nmencdj\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp8nmencdj\\state.sqlite'
+
+======================================================================
+ERROR: test_rejected_message_does_not_allocate_counter 
+(test_gateway.GatewayTests.test_rejected_message_does_not_allocate_counter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp0fkgran_\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp0fkgran_\\state.sqlite'
+
+======================================================================
+ERROR: test_replay (test_gateway.GatewayTests.test_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpb0zcpil4\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpb0zcpil4\\state.sqlite'
+
+======================================================================
+ERROR: test_restart_preserves_replay_history_and_counter 
+(test_gateway.GatewayTests.test_restart_preserves_replay_history_and_counter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpo4iw0h1z\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpo4iw0h1z\\state.sqlite'
+
+======================================================================
+ERROR: test_rotation_does_not_reset_id_history (test_gateway.GatewayTests.test_rotation_does_not_reset_id_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpz4b74na8\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpz4b74na8\\state.sqlite'
+
+======================================================================
+ERROR: test_side_effect_then_exception_is_not_retried 
+(test_gateway.GatewayTests.test_side_effect_then_exception_is_not_retried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpa5avg2gj\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpa5avg2gj\\state.sqlite'
+
+======================================================================
+ERROR: test_sms_uses_same_validator (test_gateway.GatewayTests.test_sms_uses_same_validator)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpoojljbje\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpoojljbje\\state.sqlite'
+
+======================================================================
+ERROR: test_store_failure_fails_closed (test_gateway.GatewayTests.test_store_failure_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpqs9agcow\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpqs9agcow\\state.sqlite'
+
+======================================================================
+ERROR: test_transport_source_mismatch (test_gateway.GatewayTests.test_transport_source_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpvhtv9yqf\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpvhtv9yqf\\state.sqlite'
+
+======================================================================
+ERROR: test_unknown_key_id (test_gateway.GatewayTests.test_unknown_key_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpcrcpqegv\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpcrcpqegv\\state.sqlite'
+
+======================================================================
+ERROR: test_unknown_vehicle (test_gateway.GatewayTests.test_unknown_vehicle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpcimez6a8\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpcimez6a8\\state.sqlite'
+
+======================================================================
+ERROR: test_vulnerable_replay_executes_twice (test_gateway.GatewayTests.test_vulnerable_replay_executes_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp50us00n8\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmp50us00n8\\state.sqlite'
+
+======================================================================
+ERROR: test_wire_size_and_invalid_encoding (test_gateway.GatewayTests.test_wire_size_and_invalid_encoding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmppwpeuung\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmppwpeuung\\state.sqlite'
+
+======================================================================
+ERROR: test_wire_whitespace_and_order_do_not_change_hmac 
+(test_gateway.GatewayTests.test_wire_whitespace_and_order_do_not_change_hmac)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpfk7owqss\\state.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 976, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 956, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 931, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 
+'C:\\Users\\hualm\\AppData\\Local\\Temp\\tmpfk7owqss\\state.sqlite'
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.734s
+
+FAILED (errors=29)

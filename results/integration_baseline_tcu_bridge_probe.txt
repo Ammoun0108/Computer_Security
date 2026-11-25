@@ -1,0 +1,13 @@
+﻿BEFORE_ECU_STATE: {'veh01': 'locked', 'veh02': 'locked'} EXEC_COUNT: 0
+BEFORE_TELEMETRY_V1: {'vehicle_id': 'veh01', 'sequence': 1, 'timestamp': 1000, 'door': 'locked', 'battery': 85, 'speed_kph': 0}
+GW_RESULT: Result(accepted=True, reason='forwarded', frame={'vehicle_id': 'veh01', 'command_id': '40f593c153744f04bfe05fcec01e5230', 'action': 'unlock', 'counter': 1, 'can_id': 257, 'data_hex': '01'})
+AFTER_ECU_STATE: {'veh01': 'unlocked', 'veh02': 'locked'} EXEC_COUNT: 1
+AFTER_TELEMETRY_V1: {'vehicle_id': 'veh01', 'sequence': 2, 'timestamp': 1000, 'door': 'unlocked', 'battery': 85, 'speed_kph': 0}
+EVENTS_NEWEST_FIRST:
+  {'time': 1000.0, 'component': 'tcu', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'unlock', 'outcome': 'accepted', 'reason': 'forwarded'}
+  {'time': 1000.0, 'component': 'gateway', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'route_0x2a0', 'outcome': 'accepted', 'reason': 'allowed'}
+  {'time': 1000.0, 'component': 'gateway', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'route_0x2a1', 'outcome': 'accepted', 'reason': 'allowed'}
+  {'time': 1000.0, 'component': 'telemetry_validator', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'vehicle_status', 'outcome': 'accepted', 'reason': 'verified'}
+  {'time': 1000.0, 'component': 'door_ecu', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'door_unlock', 'outcome': 'accepted', 'reason': 'accepted'}
+  {'time': 1000.0, 'component': 'telemetry_validator', 'test_id': '', 'vehicle_id': 'veh02', 'action': 'vehicle_status', 'outcome': 'accepted', 'reason': 'verified'}
+  {'time': 1000.0, 'component': 'telemetry_validator', 'test_id': '', 'vehicle_id': 'veh01', 'action': 'vehicle_status', 'outcome': 'accepted', 'reason': 'verified'}

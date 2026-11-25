@@ -1,0 +1,24 @@
+﻿node : ◇ injected env (0) from .env
+At line:1 char:236
++ ... _member2_npm_test.txt -Encoding utf8; node api/server.js 2>&1 | Out-F ...
++                                           ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (◇ injected env (0) from .env:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\hualm\Documents\Computer_Security\api\routes\authRoutes.js:7
+    throw new Error("JWT_SECRET is not defined in the environment variables");
+    ^
+
+Error: JWT_SECRET is not defined in the environment variables
+    at Object.<anonymous> (C:\Users\hualm\Documents\Computer_Security\api\routes\authRoutes.js:7:11)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (C:\Users\hualm\Documents\Computer_Security\api\server.js:7:20)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+
+Node.js v24.21.0
