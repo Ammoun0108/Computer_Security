@@ -114,4 +114,31 @@ def test_member4_suite_pass_and_layer_mismatch_fails(tmp_path):
     assert "expected TCU Validator" in failed_43[0]["observed_outcome"]
 
 
+def test_member6_suite_pass_and_layer_mismatch_fails(tmp_path):
+    from run_member6_suite import run_suite
+
+    rows, all_passed = run_suite(results_dir=tmp_path)
+    assert all_passed is True
+    assert len(rows) == 8
+    assert (tmp_path / "member6.csv").exists()
+    assert (tmp_path / "member6_events.jsonl").exists()
+    for row in rows:
+        assert tuple(row.keys()) == COLUMNS
+        assert row["owner"] == "M6"
+    sec_rows = [r for r in rows if r["mode"] == "Secured"]
+    assert all(r["pass_fail"] == "PASS" for r in sec_rows)
+    assert any("Telemetry Validator" in r["observed_outcome"] for r in sec_rows)
+
+    # Disable TelemetryValidator.secure only -> 6.2 fails expected_layer="Telemetry Validator"
+    def disable_telemetry_validator(app):
+        app.config["TELEMETRY"].secure = False
+
+    bad_rows, bad_passed = run_suite(results_dir=tmp_path / "mutated", app_mutator=disable_telemetry_validator)
+    assert bad_passed is False
+    failed_62 = [r for r in bad_rows if r["test_id"] == "6.2" and r["mode"] == "Secured"]
+    assert len(failed_62) == 1 and failed_62[0]["pass_fail"] == "FAIL"
+    assert "expected Telemetry Validator" in failed_62[0]["observed_outcome"]
+
+
+
 
