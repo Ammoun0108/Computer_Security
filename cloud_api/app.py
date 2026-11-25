@@ -6,6 +6,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 from tcu_gateway import Gateway, Store, make_command
+from tcu_gateway.sms import SMSAdapter, SMSEmulator
 
 from .rate_limiter import RateLimiter
 from .sessions import SessionStore
@@ -14,7 +15,7 @@ from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidato
 from monitoring.telemetry_adapter import TelemetryTestAdapter
 from monitoring.vehicle_bridge import VehicleTelemetryBridge
 from monitoring.results_table import collect_results
-from testing.lab_fixtures import LAB_OWNERS, LAB_USERS
+from testing.lab_fixtures import LAB_OWNERS, LAB_TRUSTED_SMS, LAB_USERS
 
 USERS = LAB_USERS  # lab fixtures only
 OWNERS = LAB_OWNERS
@@ -45,7 +46,9 @@ class CommandTap:
 def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
                rate_limit_max=10, rate_limit_window_s=60.0):
     app = Flask(__name__, static_folder='static')
-    keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}  # per-vehicle secrets
+    cloud_keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}
+    sms_keys = {(v, 'sms', 'v1'): secrets.token_bytes(32) for v in OWNERS}
+    keys = {**cloud_keys, **sms_keys}  # independent per-vehicle/ingress secrets
     journal = EventJournal()
     # Independent per-vehicle, telemetry-only keys; never sent to the client.
     telemetry_keys = {vid: secrets.token_bytes(32) for vid in OWNERS}
@@ -59,11 +62,16 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
     gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
                  secure=secure, event_sink=journal.append)
     tap = CommandTap(gw)
+    sms_adapter = SMSAdapter(gw, trusted_numbers=set(LAB_TRUSTED_SMS.values()),
+                             event_sink=journal.append)
+    sms_emulator = SMSEmulator(sms_adapter)
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
     limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
                           clock=clock, secure=secure)
     app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, COMMAND_TAP=tap,
                       RATE_LIMITER=limiter, SESSIONS=sessions,
+                      SMS_ADAPTER=sms_adapter, SMS_EMULATOR=sms_emulator,
+                      SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys,
                       TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
                       TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
 
@@ -185,6 +193,26 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
         kph = int(raw_speed)
         ecu.set_speed(vid, kph, broadcast=True)
         return jsonify(vehicle_id=vid, speed_kph=kph), 200
+
+    @app.post('/sms/send')
+    def sms_send():
+        b = request.get_json(silent=True) or {}
+        sender, text = b.get('sender'), b.get('text')
+        if not isinstance(sender, str) or not isinstance(text, str):
+            return jsonify(error='invalid_sms_payload'), 400
+        test_id = request.headers.get('X-Test-Id', 'sms')
+        r = sms_emulator.send(sender, text, test_id=test_id)
+        vid = r.frame.get('vehicle_id') if r.frame else None
+        net = ecu.networks.get(vid) if vid else None
+        door = net.ecu.state.value if net and net.ecu else None
+        exec_count = net.ecu.execution_count if net and net.ecu else None
+        code = 200 if r.accepted else (400 if r.reason in ('invalid_json', 'invalid_sms_format') else 403)
+        return jsonify(
+            accepted=r.accepted,
+            reason=r.reason,
+            door=door,
+            execution_count=exec_count,
+        ), code
 
     @app.get('/monitor')
     def monitor_page():
