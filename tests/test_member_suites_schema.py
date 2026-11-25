@@ -86,3 +86,32 @@ def test_member3_suite_pass_and_layer_mismatch_fails(tmp_path):
     assert "expected TCU Replay Store" in failed_32[0]["observed_outcome"]
 
 
+def test_member4_suite_pass_and_layer_mismatch_fails(tmp_path):
+    from run_member4_suite import run_suite
+
+    rows, all_passed = run_suite(results_dir=tmp_path)
+    assert all_passed is True
+    assert len(rows) == 8
+    assert (tmp_path / "member4.csv").exists()
+    for row in rows:
+        assert tuple(row.keys()) == COLUMNS
+        assert row["owner"] == "M4"
+    sec_rows = [r for r in rows if r["mode"] == "Secured"]
+    assert all(r["pass_fail"] == "PASS" for r in sec_rows)
+    row_42 = next(r for r in sec_rows if r["test_id"] == "4.2")
+    row_43 = next(r for r in sec_rows if r["test_id"] == "4.3")
+    assert "SMS Parser" in row_42["observed_outcome"]
+    assert "TCU Validator" in row_43["observed_outcome"]
+
+    # Disable Gateway._verify_hmac only (D-INT-8) -> 4.3 fails expected_layer="TCU Validator"
+    def disable_tcu_hmac(app):
+        app.config["GATEWAY"]._verify_hmac = lambda _m, _k: True
+
+    bad_rows, bad_passed = run_suite(results_dir=tmp_path / "mutated", app_mutator=disable_tcu_hmac)
+    assert bad_passed is False
+    failed_43 = [r for r in bad_rows if r["test_id"] == "4.3" and r["mode"] == "Secured"]
+    assert len(failed_43) == 1 and failed_43[0]["pass_fail"] == "FAIL"
+    assert "expected TCU Validator" in failed_43[0]["observed_outcome"]
+
+
+
