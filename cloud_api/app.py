@@ -1,12 +1,15 @@
 import copy
 import hmac
-import secrets
+import tempfile
 import time
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 from tcu_gateway import Gateway, Store, make_command
 from tcu_gateway.sms import SMSAdapter, SMSEmulator
+
+from config import TestbedConfig
+from vehicle_net.modes import SecurityMode
 
 from .rate_limiter import RateLimiter
 from .sessions import SessionStore
@@ -43,24 +46,55 @@ class CommandTap:
         return self.gateway.handle(payload, ingress=ingress, test_id=test_id)
 
 
-def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
-               rate_limit_max=10, rate_limit_window_s=60.0):
+def create_app(secure=True, ttl=900, clock=time.time, db=None,
+               rate_limit_max=10, rate_limit_window_s=60.0, config: TestbedConfig | None = None):
     app = Flask(__name__, static_folder='static')
-    cloud_keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}
-    sms_keys = {(v, 'sms', 'v1'): secrets.token_bytes(32) for v in OWNERS}
+    if config is None:
+        config = TestbedConfig(
+            mode=SecurityMode.SECURED if secure else SecurityMode.VULNERABLE,
+            token_ttl_s=ttl,
+            rate_limit_max=rate_limit_max,
+            rate_limit_window_s=rate_limit_window_s,
+            db_path=Path(db) if db is not None else None,
+        )
+    else:
+        secure = config.secure
+        ttl = config.token_ttl_s
+        rate_limit_max = config.rate_limit_max
+        rate_limit_window_s = config.rate_limit_window_s
+
+    if db is not None:
+        db_path, tmp_dir = Path(db), None
+    else:
+        db_path, tmp_dir = config.resolve_db_path()
+
+    cloud_keys, sms_keys, telemetry_keys = config.build_keys()
     keys = {**cloud_keys, **sms_keys}  # independent per-vehicle/ingress secrets
     journal = EventJournal()
-    # Independent per-vehicle, telemetry-only keys; never sent to the client.
-    telemetry_keys = {vid: secrets.token_bytes(32) for vid in OWNERS}
-    validator = TelemetryValidator(telemetry_keys, secure=secure, clock=clock, sink=journal)
+    validator = TelemetryValidator(
+        telemetry_keys,
+        secure=secure,
+        clock=clock,
+        sink=journal,
+        max_age_s=config.telemetry_max_age_s,
+        future_skew_s=config.telemetry_future_skew_s,
+    )
     adapter = TelemetryTestAdapter(validator)
     publishers = {vid: TelemetryPublisher(vid, key, clock=clock)
                   for vid, key in telemetry_keys.items()}
     # Real Member 5 ECU/CAN network is the command sink and telemetry source.
     ecu = VehicleTelemetryBridge(OWNERS, secure=secure, clock=clock, sink=journal,
                                  publishers=publishers, adapter=adapter)
-    gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
-                 secure=secure, event_sink=journal.append)
+    gw = Gateway(
+        Store(db_path),
+        keys,
+        ecu,
+        clock=lambda: int(clock()),
+        max_age=config.tcu_max_age_s,
+        future_skew=config.tcu_future_skew_s,
+        secure=secure,
+        event_sink=journal.append,
+    )
     tap = CommandTap(gw)
     sms_adapter = SMSAdapter(gw, trusted_numbers=set(LAB_TRUSTED_SMS.values()),
                              event_sink=journal.append)
@@ -68,7 +102,8 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
     limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
                           clock=clock, secure=secure)
-    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, COMMAND_TAP=tap,
+    app.config.update(CONFIG=config, DB_PATH=db_path, _TEMP_DIR=tmp_dir,
+                      ECU=ecu, EVENTS=journal, GATEWAY=gw, COMMAND_TAP=tap,
                       RATE_LIMITER=limiter, SESSIONS=sessions,
                       SMS_ADAPTER=sms_adapter, SMS_EMULATOR=sms_emulator,
                       SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys,

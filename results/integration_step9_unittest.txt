@@ -1,0 +1,65 @@
+﻿.\.venv\Scripts\python.exe : test_64_concurrent_replays_across_two_instances 
+(test_gateway.GatewayTests.test_64_concurrent_replays_across_two_instances) ... ok
+At line:1 char:268
++ ... STEXITCODE; .\.venv\Scripts\python.exe -m unittest discover -s tcu-ga ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_64_concurr...stances) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_authenticated_expired (test_gateway.GatewayTests.test_authenticated_expired) ... ok
+test_authenticated_future (test_gateway.GatewayTests.test_authenticated_future) ... ok
+test_bad_hmac_does_not_poison_id (test_gateway.GatewayTests.test_bad_hmac_does_not_poison_id) ... ok
+test_boolean_and_float_timestamps_rejected (test_gateway.GatewayTests.test_boolean_and_float_timestamps_rejected) ... 
+ok
+test_cloud_cannot_use_sms_key (test_gateway.GatewayTests.test_cloud_cannot_use_sms_key) ... ok
+test_cross_vehicle_ids_independent (test_gateway.GatewayTests.test_cross_vehicle_ids_independent) ... ok
+test_dedup_shared_across_sources (test_gateway.GatewayTests.test_dedup_shared_across_sources) ... ok
+test_delivery_failure_consumes_id (test_gateway.GatewayTests.test_delivery_failure_consumes_id) ... ok
+test_every_authenticated_field_is_bound (test_gateway.GatewayTests.test_every_authenticated_field_is_bound) ... ok
+test_extra_and_missing_fields (test_gateway.GatewayTests.test_extra_and_missing_fields) ... ok
+test_freshness_boundaries (test_gateway.GatewayTests.test_freshness_boundaries) ... ok
+test_invalid_tag (test_gateway.GatewayTests.test_invalid_tag) ... ok
+test_json_duplicate_keys (test_gateway.GatewayTests.test_json_duplicate_keys) ... ok
+test_log_does_not_contain_tag_or_secret (test_gateway.GatewayTests.test_log_does_not_contain_tag_or_secret) ... ok
+test_logging_failure_does_not_resend (test_gateway.GatewayTests.test_logging_failure_does_not_resend) ... ok
+test_normal_unlock_then_lock (test_gateway.GatewayTests.test_normal_unlock_then_lock) ... ok
+test_rejected_message_does_not_allocate_counter 
+(test_gateway.GatewayTests.test_rejected_message_does_not_allocate_counter) ... ok
+test_replay (test_gateway.GatewayTests.test_replay) ... ok
+test_restart_preserves_replay_history_and_counter 
+(test_gateway.GatewayTests.test_restart_preserves_replay_history_and_counter) ... ok
+test_rotation_does_not_reset_id_history (test_gateway.GatewayTests.test_rotation_does_not_reset_id_history) ... ok
+test_side_effect_then_exception_is_not_retried 
+(test_gateway.GatewayTests.test_side_effect_then_exception_is_not_retried) ... ok
+test_sms_uses_same_validator (test_gateway.GatewayTests.test_sms_uses_same_validator) ... ok
+test_store_failure_fails_closed (test_gateway.GatewayTests.test_store_failure_fails_closed) ... ok
+test_transport_source_mismatch (test_gateway.GatewayTests.test_transport_source_mismatch) ... ok
+test_unknown_key_id (test_gateway.GatewayTests.test_unknown_key_id) ... ok
+test_unknown_vehicle (test_gateway.GatewayTests.test_unknown_vehicle) ... ok
+test_vulnerable_replay_executes_twice (test_gateway.GatewayTests.test_vulnerable_replay_executes_twice) ... ok
+test_wire_size_and_invalid_encoding (test_gateway.GatewayTests.test_wire_size_and_invalid_encoding) ... ok
+test_wire_whitespace_and_order_do_not_change_hmac 
+(test_gateway.GatewayTests.test_wire_whitespace_and_order_do_not_change_hmac) ... ok
+test_cloud_signed_command_cannot_use_sms_path (test_sms.SecuredSMS.test_cloud_signed_command_cannot_use_sms_path) ... 
+ok
+test_event_sink_failure_does_not_change_result (test_sms.SecuredSMS.test_event_sink_failure_does_not_change_result) 
+... ok
+test_events_mask_sender_and_hold_no_secrets (test_sms.SecuredSMS.test_events_mask_sender_and_hold_no_secrets) ... ok
+test_expired_sms_rejected (test_sms.SecuredSMS.test_expired_sms_rejected) ... ok
+test_forged_sender_plain_text_rejected (test_sms.SecuredSMS.test_forged_sender_plain_text_rejected) ... ok
+test_forged_without_key_rejected (test_sms.SecuredSMS.test_forged_without_key_rejected) ... ok
+test_future_sms_rejected (test_sms.SecuredSMS.test_future_sms_rejected) ... ok
+test_malformed_input_rejected (test_sms.SecuredSMS.test_malformed_input_rejected) ... ok
+test_replayed_sms_executes_once (test_sms.SecuredSMS.test_replayed_sms_executes_once) ... ok
+test_sender_number_is_not_authority (test_sms.SecuredSMS.test_sender_number_is_not_authority) ... ok
+test_sms_signed_command_cannot_use_cloud_path (test_sms.SecuredSMS.test_sms_signed_command_cannot_use_cloud_path) ... 
+ok
+test_tampered_action_rejected (test_sms.SecuredSMS.test_tampered_action_rejected) ... ok
+test_valid_signed_command_accepted (test_sms.SecuredSMS.test_valid_signed_command_accepted) ... ok
+test_spoofed_trusted_number_unlocks (test_sms.VulnerableSMS.test_spoofed_trusted_number_unlocks) ... ok
+test_unknown_number_rejected (test_sms.VulnerableSMS.test_unknown_number_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.579s
+
+OK
