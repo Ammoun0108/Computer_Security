@@ -4,11 +4,7 @@ import time
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
-
-try:  # use Member 3's real gateway if it has been merged into the repo
-    from tcu_gateway import Gateway, Store, SimulatedECU, make_command
-except ImportError:
-    from .gateway_stub import Gateway, Store, SimulatedECU, make_command
+from tcu_gateway import Gateway, Store, make_command
 
 from .sessions import SessionStore
 from monitoring.dashboard import EventJournal
@@ -16,9 +12,10 @@ from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidato
 from monitoring.telemetry_adapter import TelemetryTestAdapter
 from monitoring.vehicle_bridge import VehicleTelemetryBridge
 from monitoring.results_table import collect_results
+from testing.lab_fixtures import LAB_OWNERS, LAB_USERS
 
-USERS = {'alaina': 'alaina-pass', 'chris': 'chris-pass'}  # test fixtures only
-OWNERS = {'veh01': 'alaina', 'veh02': 'chris'}
+USERS = LAB_USERS  # lab fixtures only
+OWNERS = LAB_OWNERS
 
 
 def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
@@ -34,12 +31,10 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite'):
     # Real Member 5 ECU/CAN network is the command sink and telemetry source.
     ecu = VehicleTelemetryBridge(OWNERS, secure=secure, clock=clock, sink=journal,
                                  publishers=publishers, adapter=adapter)
-    # Member 3 command replay checks are always on here: session-only vulnerable
-    # tests can still isolate their own specific security boundary.
     gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
-                 secure=True, event_sink=journal.append)
+                 secure=secure, event_sink=journal.append)
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
-    app.config.update(ECU=ecu, EVENTS=journal, SESSIONS=sessions,
+    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, SESSIONS=sessions,
                       TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
                       TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
 

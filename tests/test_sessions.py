@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from cloud_api.app import create_app
+from testing.lab_fixtures import LAB_USERS
 
 
 class SessionTests(unittest.TestCase):
@@ -15,7 +16,7 @@ class SessionTests(unittest.TestCase):
         app = create_app(secure=secure, ttl=60, clock=lambda: self.now,
                          db=str(Path(self.tmp.name) / f'{secure}.sqlite'))
         self.ecu, self.c = app.config['ECU'], app.test_client()
-        r = self.c.post('/login', json=dict(username='alaina', password='alaina-pass'))
+        r = self.c.post('/login', json=dict(username='alaina', password=LAB_USERS['alaina']))
         self.tok = r.get_json()['token']
         self.h = {'Authorization': f'Bearer {self.tok}'}
 
