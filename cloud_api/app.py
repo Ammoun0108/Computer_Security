@@ -1,3 +1,4 @@
+import copy
 import hmac
 import secrets
 import time
@@ -19,6 +20,28 @@ USERS = LAB_USERS  # lab fixtures only
 OWNERS = LAB_OWNERS
 
 
+class CommandTap:
+    """Capture/replay tap between cloud_api::command and Gateway.handle."""
+
+    def __init__(self, gateway: Gateway) -> None:
+        self.gateway = gateway
+        self.last_captured: dict[str, dict] = {}
+        self.captured: list[dict] = []
+
+    def send(self, cmd: dict, ingress: str = 'cloud', test_id: str = ''):
+        snap = copy.deepcopy(cmd)
+        vid = snap.get('vehicle_id', '')
+        if vid:
+            self.last_captured[vid] = snap
+        self.captured.append(snap)
+        return self.gateway.handle(cmd, ingress=ingress, test_id=test_id)
+
+    def replay(self, cmd: dict | None = None, vehicle_id: str = 'veh01',
+               ingress: str = 'cloud', test_id: str = ''):
+        payload = copy.deepcopy(cmd if cmd is not None else self.last_captured[vehicle_id])
+        return self.gateway.handle(payload, ingress=ingress, test_id=test_id)
+
+
 def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
                rate_limit_max=10, rate_limit_window_s=60.0):
     app = Flask(__name__, static_folder='static')
@@ -35,13 +58,14 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
                                  publishers=publishers, adapter=adapter)
     gw = Gateway(Store(Path(db)), keys, ecu, clock=lambda: int(clock()),
                  secure=secure, event_sink=journal.append)
+    tap = CommandTap(gw)
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
     limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
                           clock=clock, secure=secure)
-    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, RATE_LIMITER=limiter,
-                      SESSIONS=sessions, TELEMETRY=validator,
-                      TELEMETRY_ADAPTER=adapter, TELEMETRY_PUBLISHERS=publishers,
-                      VEHICLES=ecu.networks)
+    app.config.update(ECU=ecu, EVENTS=journal, GATEWAY=gw, COMMAND_TAP=tap,
+                      RATE_LIMITER=limiter, SESSIONS=sessions,
+                      TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
+                      TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
 
     def log(outcome, reason, vid=None, action=None):
         # Security event in the shared format. Never log tokens or secrets.
@@ -128,7 +152,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db='state.sqlite',
         key = keys.get((vid, 'cloud', 'v1'))
         if key is None:
             return jsonify(error='unknown_vehicle'), 404
-        r = gw.handle(make_command(vid, key, int(clock()), action=action))
+        test_id = request.headers.get('X-Test-Id', 'session')
+        r = tap.send(make_command(vid, key, int(clock()), action=action),
+                     ingress='cloud', test_id=test_id)
         log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
         net = ecu.networks.get(vid)
         door = net.ecu.state.value if net and net.ecu else None
