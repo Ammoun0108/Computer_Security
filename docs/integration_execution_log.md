@@ -15,4 +15,5 @@ All `D-INT-1` through `D-INT-9` entries in `docs/integration_plan.md` Section 4 
 
 | Step | Commit | Key Verification Notes |
 |---|---|---|
-| Pre-execution Authorization | Pending | Approved `D-INT-1..9`, added Step 17, initialized `docs/integration_execution_log.md`. |
+| Pre-execution Authorization | `6a73658` | Approved `D-INT-1..9`, added Step 17, initialized `docs/integration_execution_log.md`. |
+| Step 1 (`Store.__init__`) | Pending | `pytest tests/ -v` (`119 passed, 4 subtests passed in 0.35s`, `PYTHONPATH=".;tcu-gateway"`); `unittest discover -s tcu-gateway/tests -v` (`Ran 45 tests in 0.503s`, `OK`); `tcu_gateway.demo.run` exited 0. |

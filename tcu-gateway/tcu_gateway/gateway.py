@@ -1,3 +1,4 @@
+import contextlib
 import hmac
 import json
 import sqlite3
@@ -22,7 +23,7 @@ class Store:
         self.path = str(path)
         if self.path == ':memory:':
             raise ValueError('a persistent database path is required')
-        with self.connect() as db:
+        with contextlib.closing(self.connect()) as db, db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS processed (
                     vehicle TEXT NOT NULL, command TEXT NOT NULL,
