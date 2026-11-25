@@ -26,3 +26,30 @@ def test_member1_suite_pass_and_layer_mismatch_fails(tmp_path):
     failed_13 = [r for r in bad_rows if r["test_id"] == "1.3" and r["mode"] == "Secured"]
     assert len(failed_13) == 1 and failed_13[0]["pass_fail"] == "FAIL"
     assert "expected TokenAuth" in failed_13[0]["observed_outcome"]
+
+
+def test_member2_suite_pass_and_layer_mismatch_fails(tmp_path):
+    from run_member2_suite import run_suite
+
+    rows, all_passed = run_suite(results_dir=tmp_path)
+    assert all_passed is True
+    assert len(rows) == 12
+    assert (tmp_path / "member2.csv").exists()
+    for row in rows:
+        assert tuple(row.keys()) == COLUMNS
+        assert row["owner"] == "M2"
+    sec_rows = [r for r in rows if r["mode"] == "Secured"]
+    assert all(r["pass_fail"] == "PASS" for r in sec_rows)
+    assert any("Ownership" in r["observed_outcome"] for r in sec_rows)
+    assert any("Rate Limiter" in r["observed_outcome"] for r in sec_rows)
+
+    # Disable RateLimiter only -> 2.5 fails expected_layer="Rate Limiter"
+    def disable_rate_limiter(app):
+        app.config["RATE_LIMITER"].secure = False
+
+    bad_rows, bad_passed = run_suite(results_dir=tmp_path / "mutated", app_mutator=disable_rate_limiter)
+    assert bad_passed is False
+    failed_25 = [r for r in bad_rows if r["test_id"] == "2.5" and r["mode"] == "Secured"]
+    assert len(failed_25) == 1 and failed_25[0]["pass_fail"] == "FAIL"
+    assert "expected Rate Limiter" in failed_25[0]["observed_outcome"]
+
