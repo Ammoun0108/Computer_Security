@@ -5,10 +5,12 @@
 <style>
   body { font-family: system-ui, sans-serif; background: #222; display: flex; justify-content: center; padding: 20px; }
   #phone { width: 340px; min-height: 560px; background: #fff; border-radius: 32px; padding: 24px; box-sizing: border-box; }
-  input, button { width: 100%; padding: 12px; margin: 6px 0; font-size: 16px; box-sizing: border-box; }
+  input, select, button { width: 100%; padding: 12px; margin: 6px 0; font-size: 16px; box-sizing: border-box; }
+  label { display: block; font-size: 13px; color: #555; margin-top: 6px; }
   .hide { display: none; }
   #msg { min-height: 24px; color: #b00; margin-top: 10px; }
-  #door { font-size: 28px; margin: 16px 0; }
+  #door { font-size: 28px; margin: 12px 0 6px; }
+  #telemetryMeta { font-size: 14px; color: #333; margin-bottom: 12px; display: flex; gap: 12px; }
 </style>
 
 <div id="phone">
@@ -21,8 +23,18 @@
   </div>
 
   <div id="mainView" class="hide">
-    <div>Vehicle: <b>veh01</b></div>
+    <label for="vehicleSelect">Owned Vehicle</label>
+    <select id="vehicleSelect" onchange="$('targetVehicle').value = ''; refresh()"></select>
+
+    <label for="targetVehicle">Custom Target ID (IDOR demo override)</label>
+    <input id="targetVehicle" placeholder="Optional override (e.g. veh02)">
+
     <div id="door">Door: …</div>
+    <div id="telemetryMeta">
+      <span id="speed">Speed: …</span>
+      <span id="battery">Battery: …</span>
+    </div>
+
     <button onclick="sendCmd('unlock')">Unlock</button>
     <button onclick="sendCmd('lock')">Lock</button>
     <button onclick="refresh()">Refresh status</button>
@@ -35,9 +47,9 @@
 
 <script>
   let token = null;          // kept in memory only, never in storage or logs
-  const VEHICLE = 'veh01';
   const $ = id => document.getElementById(id);
   const say = t => { $('msg').textContent = t; };
+  const activeVehicle = () => ($('targetVehicle').value || '').trim() || $('vehicleSelect').value || '';
   const showMain = on => {
     $('loginView').classList.toggle('hide', on);
     $('mainView').classList.toggle('hide', !on);
@@ -55,25 +67,53 @@
     return { r, j };
   }
 
+  async function loadVehicles() {
+    const { r, j } = await api('/vehicles');
+    if (!r.ok || !Array.isArray(j.vehicles)) return;
+    const sel = $('vehicleSelect');
+    sel.innerHTML = '';
+    for (const vid of j.vehicles) {
+      const opt = document.createElement('option');
+      opt.value = vid;
+      opt.textContent = vid;
+      sel.appendChild(opt);
+    }
+  }
+
   async function doLogin() {
     const { r, j } = await api('/login', 'POST', { username: $('user').value, password: $('pass').value });
-    if (r.ok) { token = j.token; showMain(true); say(''); refresh(); }
-    else say('Login failed');
+    if (r.ok) {
+      token = j.token;
+      $('targetVehicle').value = '';
+      await loadVehicles();
+      showMain(true); say(''); refresh();
+    } else say('Login failed');
   }
 
   async function refresh() {
-    const { r, j } = await api('/vehicle/' + VEHICLE + '/status');
-    if (r.ok) $('door').textContent = 'Door: ' + j.door;
+    const vid = activeVehicle();
+    if (!vid) return;
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/status');
+    if (r.ok) {
+      $('door').textContent = 'Door: ' + j.door;
+      $('speed').textContent = 'Speed: ' + j.speed_kph + ' kph';
+      $('battery').textContent = 'Battery: ' + j.battery + '% (sim)';
+    } else if (r.status !== 401) {
+      say('Status rejected (' + r.status + '): ' + (j.reason || j.error));
+    }
   }
 
   async function sendCmd(action) {
-    const { r, j } = await api('/vehicle/' + VEHICLE + '/command', 'POST', { action });
+    const vid = activeVehicle();
+    if (!vid) return;
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/command', 'POST', { action });
     if (r.ok) { say(''); refresh(); }
-    else if (r.status !== 401) say('Rejected: ' + (j.reason || j.error));
+    else if (r.status !== 401) say('Rejected (' + r.status + '): ' + (j.reason || j.error));
   }
 
   async function doLogout() {
     await api('/logout', 'POST');
-    token = null; showMain(false); say('Logged out');
+    token = null; $('targetVehicle').value = ''; showMain(false); say('Logged out');
   }
-  setInterval(() => { if (token) refresh(); }, 2000);</script>
+  setInterval(() => { if (token) refresh(); }, 2000);
+</script>
