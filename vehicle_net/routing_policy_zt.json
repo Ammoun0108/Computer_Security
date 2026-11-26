@@ -1,0 +1,15 @@
+{
+  "default": "deny",
+  "note": "Zero-trust (vehicle-anchored) policy: the TCU may NOT send actuator commands. It can only deliver owner-signed secure messages (0x6A0, CAN-TP) to the Vehicle Security Module on the body bus, which verifies them and issues the actuator command itself.",
+  "segments": ["telematics", "diagnostic", "body"],
+  "local_ids": {
+    "body": ["0x1F0", "0x3A0", "0x2A0", "0x2B0", "0x2C0"]
+  },
+  "rules": [
+    {"from": "telematics", "to": "body", "arb_id": "0x6A0", "name": "secure_message_transport"},
+    {"from": "body", "to": "telematics", "arb_id": "0x6A1", "name": "vsm_response"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2A1", "name": "door_status"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2B1", "name": "body_status"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2C1", "name": "engine_status"}
+  ]
+}

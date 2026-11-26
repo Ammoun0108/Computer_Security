@@ -1,0 +1,17 @@
+{
+  "default": "deny",
+  "segments": ["telematics", "diagnostic", "body"],
+  "local_ids": {
+    "body": ["0x1F0", "0x3A0"]
+  },
+  "rules": [
+    {"from": "telematics", "to": "body", "arb_id": "0x2A0", "name": "door_command"},
+    {"from": "telematics", "to": "body", "arb_id": "0x2B0", "name": "body_command",
+     "note": "trunk, horn/lights, climate from the TCU"},
+    {"from": "telematics", "to": "body", "arb_id": "0x2C0", "name": "engine_command",
+     "note": "remote start/stop from the TCU"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2A1", "name": "door_status"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2B1", "name": "body_status"},
+    {"from": "body", "to": "telematics", "arb_id": "0x2C1", "name": "engine_status"}
+  ]
+}

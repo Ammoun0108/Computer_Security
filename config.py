@@ -36,6 +36,12 @@ class TestbedConfig:
     can_auth: bool = True
     # Command-key rotation: how long a retired key is still accepted
     key_grace_s: float = 60.0
+    # Research extensions (secured mode only)
+    zero_trust: bool = False        # Idea 1: vehicle-anchored ownership, phone-signed commands
+    tamper_guard: bool = True       # Idea 3: heartbeat-silence detection + active bus guard
+    provenance: bool = True         # Idea 2: cross-layer command provenance monitor
+    cooling_off_s: float = 72 * 3600.0
+    lab_controls: bool = True       # /lab/* endpoints that simulate physical access
     db_path: Path | None = None
     vehicles: tuple[str, ...] = tuple(LAB_OWNERS.keys())
 

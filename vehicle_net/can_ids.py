@@ -10,7 +10,7 @@ One passive sensor listens on each segment (it never transmits). Rules:
                           on this segment (e.g. anything on the diagnostic bus)
   rate_anomaly            more frames of one ID per second than its normal budget
                           (flooding / denial of service, brute-forcing a MAC)
-  unauthenticated_cmd     a door command (0x2A0) without the 8-byte SecOC
+  unauthenticated_cmd     an actuator command (0x2A0/0x2B0/0x2C0) without the 8-byte SecOC
                           format while CAN authentication is enabled
   unlock_while_moving     an unlock command seen while the last speed frame on
                           that segment reported the vehicle moving
@@ -23,7 +23,7 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING
 
-from shared.can_frame import DOOR_CMD_ID, SPEED_ID, UNLOCK, CanFrame
+from shared.can_frame import ACTUATOR_IDS, DOOR_CMD_ID, SECURE_MSG_TP_ID, SPEED_ID, UNLOCK, CanFrame
 from shared.security_events import EventSink, SecurityEvent
 
 from .node import CanNode
@@ -32,7 +32,8 @@ from .secoc import SECURED_LEN
 if TYPE_CHECKING:
     from .network import VehicleNetwork
 
-DEFAULT_RATE_LIMITS = {DOOR_CMD_ID: 10, SPEED_ID: 50}
+# CAN-TP carries ~80 frames per signed message, so it gets a larger budget.
+DEFAULT_RATE_LIMITS = {DOOR_CMD_ID: 10, SPEED_ID: 50, SECURE_MSG_TP_ID: 400}
 DEFAULT_RATE_LIMIT = 20
 
 
@@ -101,10 +102,11 @@ class CanIDS:
 
         if arb == SPEED_ID and frame.data:
             self._speed[segment] = frame.data[0]
-        elif arb == DOOR_CMD_ID:
+        elif arb in ACTUATOR_IDS:
             if self.expect_auth and len(frame.data) != SECURED_LEN:
                 self._alert("unauthenticated_cmd", segment, frame, now)
-            if frame.data and frame.data[0] == UNLOCK and self._speed.get(segment, 0) > 0:
+            if (arb == DOOR_CMD_ID and frame.data and frame.data[0] == UNLOCK
+                    and self._speed.get(segment, 0) > 0):
                 self._alert("unlock_while_moving", segment, frame, now)
 
     def _alert(self, rule: str, segment: str, frame: CanFrame, now: float) -> None:

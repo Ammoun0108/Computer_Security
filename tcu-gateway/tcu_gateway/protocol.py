@@ -9,6 +9,10 @@ FIELDS = {'version', 'vehicle_id', 'command_id', 'action', 'timestamp', 'source'
 TOKEN = re.compile(r'[A-Za-z0-9_-]{1,64}\Z')
 TAG = re.compile(r'[0-9a-f]{64}\Z')
 MAX_BYTES = 4096
+# Remote actions the TCU accepts (mirrors shared.can_frame.ACTIONS; kept here so
+# tcu_gateway stays importable on its own).
+ACTIONS = ('lock', 'unlock', 'trunk_open', 'horn_lights', 'climate_on', 'climate_off',
+           'engine_start', 'engine_stop')
 
 def validate(message):
     if type(message) is not dict or set(message) != FIELDS | {'hmac'}:
@@ -20,7 +24,7 @@ def validate(message):
     for field in ('vehicle_id', 'command_id', 'key_id'):
         if type(message[field]) is not str or not TOKEN.fullmatch(message[field]):
             raise ValueError('invalid_identifier')
-    if type(message['action']) is not str or message['action'] not in ('lock', 'unlock'):
+    if type(message['action']) is not str or message['action'] not in ACTIONS:
         raise ValueError('invalid_action')
     if type(message['source']) is not str or message['source'] not in ('cloud', 'sms'):
         raise ValueError('invalid_source')
