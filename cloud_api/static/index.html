@@ -57,6 +57,43 @@
   #bench button { background: #343a44; color: var(--bench-ink); margin: 3px 0; width: 100%; text-align: left; }
   #bench button.attack { background: #4a2a2a; }
   #bench .screen { background: #0b0d10; border-radius: 12px; padding: 12px; font-size: 13px; min-height: 60px; }
+
+  /* ---- car visual ---- */
+  #carStage { position: sticky; top: 0; z-index: 2; margin-top: 10px; background: linear-gradient(#eef2f7, #e3e8ef); border-radius: 16px; padding: 6px 4px 2px; overflow: hidden; }
+  #carSvg { width: 100%; display: block; }
+  #carSvg .panel { fill: #c9ced6; stroke: #8b929c; stroke-width: 1.5; transition: transform .45s ease, fill .3s; }
+  #carSvg .door.open { fill: #9fd8b1; }
+  #carSvg #doorsTop.open { transform: translateY(-9px); }
+  #carSvg #doorsBot.open { transform: translateY(9px); }
+  #carSvg #trunkLid { transform-origin: 90px 85px; transition: transform .45s ease, fill .3s; }
+  #carSvg #trunkLid.open { transform: translateX(-16px); fill: #f3d39a; }
+  #carSvg .hl { fill: #fff6c4; stroke: #b9a64a; }
+  #carSvg .hl.off { fill: #444; stroke: #a33; stroke-dasharray: 2 2; }
+  #carSvg .hl.flash { animation: flash .35s 4; }
+  @keyframes flash { 50% { fill: #ffe14d; filter: drop-shadow(0 0 10px #ffd400); } }
+  #carSvg .puff { fill: #9aa3ad; opacity: 0; }
+  #carSvg.running .puff { animation: puff 1.6s infinite; }
+  #carSvg.running .puff:nth-of-type(2) { animation-delay: .5s; } #carSvg.running .puff:nth-of-type(3) { animation-delay: 1s; }
+  @keyframes puff { 0% { opacity: .7; transform: translateX(0) scale(.6); } 100% { opacity: 0; transform: translateX(-26px) scale(1.6); } }
+  #carSvg #engineGlow { fill: #ff8a3d; opacity: 0; transition: opacity .3s; }
+  #carSvg.running #engineGlow { opacity: .55; animation: glow 1s infinite alternate; }
+  @keyframes glow { to { opacity: .2; } }
+  #carSvg #snow { opacity: 0; transition: opacity .3s; } #carSvg.climate #snow { opacity: 1; animation: spin 4s linear infinite; transform-origin: 160px 85px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #carSvg #shield { fill: none; stroke: #b3261e; stroke-width: 4; opacity: 0; }
+  #carSvg.lockdown #shield { opacity: 1; animation: pulseRing 1.2s infinite; }
+  #carSvg.armed #shield { opacity: .6; stroke: #b26a00; stroke-dasharray: 8 6; }
+  @keyframes pulseRing { 50% { stroke-width: 8; opacity: .4; } }
+  #carSvg #thief { opacity: 0; transition: opacity .3s; } #carSvg.thief #thief { opacity: 1; }
+  #carStage.shake { animation: shake .45s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  #carStage.good { box-shadow: inset 0 0 0 3px #1d7a46; } #carStage.badfx { box-shadow: inset 0 0 0 3px #b3261e; }
+  #outcome { text-align: center; font-weight: 650; font-size: 14px; margin: 0 6px 6px; min-height: 0;
+             border-radius: 10px; padding: 0 8px; max-height: 0; opacity: 0; overflow: hidden; transition: all .3s; }
+  #outcome.show { max-height: 60px; padding: 6px 8px; }
+  #outcome.show { opacity: 1; transform: none; }
+  #outcome.ok { background: #1d7a46; color: #fff; } #outcome.bad { background: #b3261e; color: #fff; } #outcome.warn { background: #b26a00; color: #fff; }
+  #carLegend { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 4px 0 6px; }
 </style>
 
 <div id="phone">
@@ -82,6 +119,43 @@
       <div id="tamperBanner" class="banner bad hide"></div>
       <div id="ztBanner" class="banner ok hide"></div>
 
+      <div id="carStage">
+        <svg id="carSvg" viewBox="0 0 340 170" role="img" aria-label="Vehicle state">
+          
+          <g id="exhaust"><circle class="puff" cx="32" cy="122" r="6"/><circle class="puff" cx="32" cy="122" r="6"/><circle class="puff" cx="32" cy="122" r="6"/></g>
+          <!-- wheels -->
+          <rect x="88" y="24" width="34" height="10" rx="4" fill="#2b2f36"/><rect x="232" y="24" width="34" height="10" rx="4" fill="#2b2f36"/>
+          <rect x="88" y="136" width="34" height="10" rx="4" fill="#2b2f36"/><rect x="232" y="136" width="34" height="10" rx="4" fill="#2b2f36"/>
+          <!-- body -->
+          <rect x="40" y="32" width="262" height="106" rx="34" fill="#dfe3e9" stroke="#8b929c" stroke-width="2"/>
+          <rect id="engineGlow" x="236" y="46" width="56" height="78" rx="18"/>
+          <rect id="trunkLid" class="panel" x="44" y="44" width="46" height="82" rx="16"/>
+          <rect x="96" y="44" width="16" height="82" rx="6" fill="#7a8796" opacity=".7"/>
+          <rect x="112" y="40" width="96" height="90" rx="10" fill="#eef1f5" stroke="#b6bcc5"/>
+          <rect x="208" y="42" width="22" height="86" rx="8" fill="#7a8796" opacity=".8"/>
+          <!-- doors -->
+          <g id="doorsTop"><rect class="panel door" x="116" y="28" width="44" height="9" rx="3"/><rect class="panel door" x="162" y="28" width="44" height="9" rx="3"/></g>
+          <g id="doorsBot"><rect class="panel door" x="116" y="133" width="44" height="9" rx="3"/><rect class="panel door" x="162" y="133" width="44" height="9" rx="3"/></g>
+          <!-- lights -->
+          <ellipse id="hlTop" class="hl" cx="298" cy="50" rx="6" ry="10"/><ellipse id="hlBot" class="hl" cx="298" cy="120" rx="6" ry="10"/>
+          <rect x="40" y="44" width="5" height="16" rx="2" fill="#c0392b"/><rect x="40" y="110" width="5" height="16" rx="2" fill="#c0392b"/>
+          <!-- climate -->
+          <g id="snow" stroke="#1f5fd1" stroke-width="2.5" stroke-linecap="round">
+            <line x1="160" y1="71" x2="160" y2="99"/><line x1="148" y1="78" x2="172" y2="92"/><line x1="148" y1="92" x2="172" y2="78"/>
+          </g>
+          <!-- lock badge -->
+          <g id="lockBadge" transform="translate(146,58)">
+            <rect x="0" y="12" width="28" height="22" rx="5" fill="#1d1f23"/>
+            <path id="shackle" d="M6 12 V7 a8 8 0 0 1 16 0 V12" fill="none" stroke="#1d1f23" stroke-width="4"/>
+          </g>
+          <!-- thief / injector -->
+          <g id="thief"><circle cx="322" cy="30" r="11" fill="#b3261e"/><text x="322" y="35" font-size="14" text-anchor="middle" fill="#fff">!</text>
+            <path d="M311 36 L298 50" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="3 3"/></g>
+          <ellipse id="shield" cx="171" cy="85" rx="158" ry="78" />
+        </svg>
+        <div id="carLegend"></div>
+        <div id="outcome"></div>
+      </div>
       <div class="card" style="margin-top:10px">
         <div id="door">Door: …</div>
         <div class="stat" style="margin-top:8px">
@@ -279,6 +353,64 @@
     return j;
   }
 
+
+  // ---------- car visual ----------
+  const WHY = {
+    speed_nonzero: 'the car is moving', speed_stale: 'no fresh speed reading', speed_unknown: 'speed unknown',
+    doors_unlocked: 'lock the doors first', already_running: 'engine already running',
+    action_not_permitted: 'your shared key does not allow this', key_expired: 'your shared key expired',
+    tamper_lockdown: 'car is in tamper lockdown', unknown_device: 'this phone is not trusted by the car',
+    owner_intent_required: 'phone signature missing', missing_owner_intent: 'no owner signature',
+    replayed_message: 'replayed message', bad_signature: 'bad signature', rate_limited: 'too many requests',
+    forbidden: 'not your car', duplicate_command: 'duplicate command', can_auth_missing: 'unsigned CAN message',
+  };
+  const ICON = { lock: '🔒 Locked', unlock: '🔓 Unlocked', trunk_open: '🧳 Trunk opened', horn_lights: '📣 Honk & flash',
+                 climate_on: '❄️ Climate on', climate_off: '🌡 Climate off', engine_start: '🔑 Engine started', engine_stop: '⏹ Engine stopped' };
+  let outcomeTimer = null;
+  function showOutcome(text, kind) {
+    const o = $('outcome'), st = $('carStage');
+    o.textContent = text; o.className = 'show ' + kind;
+    st.classList.remove('shake', 'good', 'badfx'); void st.offsetWidth;
+    st.classList.add(kind === 'ok' ? 'good' : 'badfx');
+    if (kind !== 'ok') st.classList.add('shake');
+    clearTimeout(outcomeTimer);
+    outcomeTimer = setTimeout(() => { o.className = ''; st.classList.remove('good', 'badfx', 'shake'); }, 3200);
+  }
+  function flashLights() {
+    for (const id of ['hlTop', 'hlBot']) { const e = $(id); e.classList.remove('flash'); void e.getBoundingClientRect(); e.classList.add('flash'); }
+  }
+  let prevHorn = null;
+  function drawCar(st) {
+    const svg = $('carSvg');
+    const unlocked = st.door === 'unlocked';
+    for (const g of ['doorsTop', 'doorsBot']) {
+      $(g).classList.toggle('open', unlocked);
+      $(g).querySelectorAll('.door').forEach(d => d.classList.toggle('open', unlocked));
+    }
+    $('shackle').setAttribute('d', unlocked ? 'M6 12 V7 a8 8 0 0 1 16 0 V3' : 'M6 12 V7 a8 8 0 0 1 16 0 V12');
+    $('lockBadge').querySelector('rect').setAttribute('fill', unlocked ? '#1d7a46' : '#1d1f23');
+    $('shackle').setAttribute('stroke', unlocked ? '#1d7a46' : '#1d1f23');
+    $('trunkLid').classList.toggle('open', st.trunk === 'open');
+    svg.classList.toggle('running', st.engine === 'running');
+    svg.classList.toggle('climate', st.climate === 'on');
+    const t = st.tamper || {};
+    svg.classList.toggle('lockdown', !!t.lockdown);
+    svg.classList.toggle('armed', !t.lockdown && (t.armed || []).length > 0);
+    const unplugged = st.headlight_module === 'disconnected';
+    $('hlTop').classList.toggle('off', unplugged);
+    svg.classList.toggle('thief', unplugged || !!t.lockdown);
+    if (prevHorn !== null && st.horn_lights_count > prevHorn) flashLights();
+    prevHorn = st.horn_lights_count;
+    const pills = [
+      [unlocked ? 'Doors unlocked' : 'Doors locked', unlocked ? 'bad' : 'ok'],
+      [st.engine === 'running' ? 'Engine running' : 'Engine off', st.engine === 'running' ? 'ok' : ''],
+      [st.trunk === 'open' ? 'Trunk open' : 'Trunk closed', st.trunk === 'open' ? 'bad' : ''],
+      [unplugged ? 'Headlight unplugged!' : 'All modules online', unplugged ? 'bad' : 'ok'],
+    ];
+    if (t.lockdown) pills.push(['🛡 Tamper lockdown', 'bad']);
+    $('carLegend').innerHTML = pills.map(([txt, k]) => `<span class="pill ${k}">${esc(txt)}</span>`).join('');
+  }
+
   // ---------- session ----------
   async function loadVehicles() {
     const { r, j } = await api('/vehicles');
@@ -318,6 +450,7 @@
   }
   function renderState(st) {
     lastState = st; zeroTrust = !!st.zero_trust;
+    if (st.door) drawCar(st);
     if (st.door) $('door').textContent = 'Door: ' + st.door;
     if (st.speed_kph != null) $('speed').textContent = 'Speed: ' + st.speed_kph + ' km/h';
     if (st.verified_telemetry) $('battery').textContent = 'Battery: ' + st.verified_telemetry.battery + '% (sim)';
@@ -345,9 +478,22 @@
       if (!phoneKey && !(await loadKey(false))) { say('Pair this phone with the car first (Security tab).'); return; }
       body.intent = await signed('intent', vid, { action });
     }
+    const before = lastState ? Object.assign({}, lastState) : null;
     const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/command', 'POST', body);
-    if (r.ok) { say(LABELS[action] + ': done', true); }
-    else if (r.status !== 401) say(LABELS[action] + ' refused (' + r.status + '): ' + (j.reason || j.error));
+    const why = j.reason || j.error;
+    const after = j.state;
+    // A 200 can still mean "the car's safety check said no" (e.g. engine start while unlocked).
+    const changed = after && before && ['door', 'trunk', 'climate', 'engine', 'horn_lights_count'].some(k => after[k] !== before[k]);
+    if (r.ok && (changed || !before || ['lock', 'climate_off', 'engine_stop'].includes(action))) {
+      say(LABELS[action] + ': done', true); showOutcome('✓ ' + ICON[action], 'ok');
+      if (action === 'horn_lights') flashLights();
+    } else if (r.ok) {
+      say(LABELS[action] + ': the car refused it (safety check)'); showOutcome('✗ Car refused: ' + LABELS[action] + ' (safety check)', 'bad');
+    } else if (r.status !== 401) {
+      say(LABELS[action] + ' refused (' + r.status + '): ' + why);
+      showOutcome('✗ Blocked: ' + (WHY[why] || why), 'bad');
+    }
+    if (after) renderState(Object.assign({}, lastState || {}, after));
     refresh();
   }
   async function setSpeed() {
@@ -453,8 +599,24 @@
     refresh();
   }
   async function lab(what, body) {
+    const before = lastState ? Object.assign({}, lastState) : {};
     const { r, j } = await api('/lab/vehicle/' + encodeURIComponent(activeVehicle()) + '/' + what, 'POST', body);
     $('benchMsg').textContent = r.ok ? `Door ${j.door}, engine ${j.engine}${j.tamper?.lockdown ? ', LOCKDOWN' : ''}` : (j.error || r.status);
+    if (r.ok) {
+      tab('car');
+      const got = (body.action === 'unlock' && before.door === 'locked' && j.door === 'unlocked')
+               || (body.action === 'engine_start' && before.engine !== 'running' && j.engine === 'running');
+      const blockedNow = (j.tamper?.blocked_frames || 0) > (before.tamper?.blocked_frames || 0);
+      if (what === 'headlight') {
+        showOutcome(body.connected ? '💡 Headlight module reconnected' : '⚠ Headlight unplugged: the car noticed', 'warn');
+      } else if (got) {
+        showOutcome('⚠ ATTACK WORKED: thief ' + (body.action === 'unlock' ? 'unlocked the car' : 'started the engine'), 'bad');
+      } else if (blockedNow) {
+        showOutcome('🛡 Attack blocked by the tamper guard. Car locked down.', 'ok');
+      } else {
+        showOutcome('🛡 Attack failed: the car rejected the forged message', 'ok');
+      }
+    }
     renderState(Object.assign({}, lastState || {}, j));
     setTimeout(refresh, 400);
   }
