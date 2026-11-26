@@ -1,123 +1,466 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Driver App</title>
+<title>Driver App · Connected Vehicle Testbed</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #222; display: flex; justify-content: center; padding: 20px; }
-  #phone { width: 340px; min-height: 560px; background: #fff; border-radius: 32px; padding: 24px; box-sizing: border-box; }
-  input, select, button { width: 100%; padding: 12px; margin: 6px 0; font-size: 16px; box-sizing: border-box; }
-  label { display: block; font-size: 13px; color: #555; margin-top: 6px; }
-  .hide { display: none; }
-  #msg { min-height: 24px; color: #b00; margin-top: 10px; }
-  #door { font-size: 28px; margin: 12px 0 6px; }
-  #telemetryMeta { font-size: 14px; color: #333; margin-bottom: 12px; display: flex; gap: 12px; }
+  :root {
+    --bg: #14161a; --phone: #fbfbfa; --ink: #1d1f23; --muted: #6b7079; --line: #e4e4e0;
+    --accent: #1f5fd1; --ok: #1d7a46; --warn: #b26a00; --bad: #b3261e; --chip: #eef1f6;
+    --bench: #20242b; --bench-ink: #e7e9ee; --bench-muted: #9aa1ad;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg);
+         color: var(--ink); display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 28px 16px; }
+  #phone { width: 380px; min-height: 720px; background: var(--phone); border-radius: 36px; padding: 22px 20px 18px;
+           box-shadow: 0 0 0 10px #2b2f36, 0 20px 60px #0008; display: flex; flex-direction: column; }
+  h1 { font-size: 20px; margin: 4px 0 14px; letter-spacing: -.01em; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+  input, select, button { font: inherit; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; margin: 4px 0; }
+  button { padding: 10px 12px; border: 0; border-radius: 10px; background: var(--chip); color: var(--ink); cursor: pointer; }
+  button:hover { filter: brightness(.96); }
+  button.primary { background: var(--accent); color: #fff; }
+  button.danger { background: #f7e3e1; color: var(--bad); }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .hide { display: none !important; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; font-size: 12px; }
+  .grid button .ico { font-size: 20px; line-height: 1; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 14px; }
+  .stat b { font-weight: 600; }
+  #door { font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .banner { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+  .banner.bad { background: #fbe9e7; color: var(--bad); }
+  .banner.warn { background: #fff4e0; color: var(--warn); }
+  .banner.ok { background: #e7f4ec; color: var(--ok); }
+  .tabs { display: flex; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .tabs button { flex: 1; background: none; color: var(--muted); font-size: 13px; }
+  .tabs button.on { color: var(--accent); font-weight: 600; }
+  .fp { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 11px; margin: 2px 2px 0 0; background: var(--chip); }
+  .pill.ok { background: #e1f1e7; color: var(--ok); } .pill.bad { background: #f8e1df; color: var(--bad); }
+  .list > div { border-top: 1px solid var(--line); padding: 8px 0; }
+  .list > div:first-child { border-top: 0; }
+  #msg { min-height: 20px; font-size: 13px; margin-top: 10px; color: var(--bad); }
+  #msg.ok { color: var(--ok); }
+  .view { overflow-y: auto; max-height: 560px; padding-right: 2px; }
+
+  #bench { width: 340px; background: var(--bench); color: var(--bench-ink); border-radius: 18px; padding: 20px; align-self: flex-start; }
+  #bench h2 { font-size: 16px; margin: 0 0 4px; }
+  #bench h3 { color: var(--bench-muted); }
+  #bench p { color: var(--bench-muted); font-size: 13px; margin: 4px 0 10px; }
+  #bench button { background: #343a44; color: var(--bench-ink); margin: 3px 0; width: 100%; text-align: left; }
+  #bench button.attack { background: #4a2a2a; }
+  #bench .screen { background: #0b0d10; border-radius: 12px; padding: 12px; font-size: 13px; min-height: 60px; }
 </style>
 
 <div id="phone">
-  <h2>My Vehicle</h2>
+  <h1>My Vehicle</h1>
 
   <div id="loginView">
-    <input id="user" placeholder="Username">
-    <input id="pass" type="password" placeholder="Password">
-    <button onclick="doLogin()">Log in</button>
+    <input id="user" placeholder="Username" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="primary" style="width:100%;margin-top:8px" onclick="doLogin()">Log in</button>
+    <p class="muted">Lab accounts: alaina / alaina-pass (veh01), chris / chris-pass (veh02).</p>
   </div>
 
-  <div id="mainView" class="hide">
-    <label for="vehicleSelect">Owned Vehicle</label>
-    <select id="vehicleSelect" onchange="$('targetVehicle').value = ''; refresh()"></select>
+  <div id="mainView" class="hide" style="display:flex;flex-direction:column;flex:1">
+    <!-- CAR -->
+    <div id="tab-car" class="view">
+      <div class="row">
+        <select id="vehicleSelect" onchange="$('targetVehicle').value=''; refresh()"></select>
+        <button class="small" onclick="doLogout()">Log out</button>
+      </div>
+      <label for="targetVehicle">Custom target ID (IDOR demo override)</label>
+      <input id="targetVehicle" placeholder="Optional, e.g. veh02">
 
-    <label for="targetVehicle">Custom Target ID (IDOR demo override)</label>
-    <input id="targetVehicle" placeholder="Optional override (e.g. veh02)">
+      <div id="tamperBanner" class="banner bad hide"></div>
+      <div id="ztBanner" class="banner ok hide"></div>
 
-    <div id="door">Door: …</div>
-    <div id="telemetryMeta">
-      <span id="speed">Speed: …</span>
-      <span id="battery">Battery: …</span>
+      <div class="card" style="margin-top:10px">
+        <div id="door">Door: …</div>
+        <div class="stat" style="margin-top:8px">
+          <span>Engine <b id="engine">…</b></span><span>Trunk <b id="trunk">…</b></span>
+          <span>Climate <b id="climate">…</b></span><span id="speed">Speed: …</span>
+          <span id="battery">Battery: …</span><span>Horn/lights <b id="horn">0</b></span>
+        </div>
+        <div class="muted" style="margin-top:8px" id="location">Location: …</div>
+        <div class="muted" id="verified">Verified telemetry: …</div>
+      </div>
+
+      <h3>Controls</h3>
+      <div class="grid">
+        <button onclick="sendCmd('lock')"><span class="ico">🔒</span>Lock</button>
+        <button onclick="sendCmd('unlock')"><span class="ico">🔓</span>Unlock</button>
+        <button onclick="sendCmd('trunk_open')"><span class="ico">🧳</span>Trunk</button>
+        <button onclick="sendCmd('horn_lights')"><span class="ico">📣</span>Horn</button>
+        <button onclick="sendCmd('engine_start')"><span class="ico">🔑</span>Start</button>
+        <button onclick="sendCmd('engine_stop')"><span class="ico">⏹</span>Stop</button>
+        <button onclick="sendCmd('climate_on')"><span class="ico">❄️</span>Climate</button>
+        <button onclick="sendCmd('climate_off')"><span class="ico">🌡</span>Off</button>
+      </div>
+      <p class="muted">Remote start needs the car parked with doors locked and stops after 10 minutes.</p>
+
+      <h3>Simulate driving</h3>
+      <div class="row">
+        <input id="speedInput" type="number" min="0" max="255" value="0" style="width:90px">
+        <button class="small" onclick="setSpeed()">Set speed (km/h)</button>
+      </div>
     </div>
 
-    <button onclick="sendCmd('unlock')">Unlock</button>
-    <button onclick="sendCmd('lock')">Lock</button>
-    <button onclick="refresh()">Refresh status</button>
-    <button onclick="doLogout()">Log out</button>
-  </div>
+    <!-- SECURITY -->
+    <div id="tab-security" class="view hide">
+      <div id="secMode" class="banner"></div>
+      <h3>This phone</h3>
+      <div class="card">
+        <div class="muted">Key fingerprint (compare with the car's screen)</div>
+        <div class="fp" id="myFp">no key yet</div>
+        <div class="row" style="margin-top:8px">
+          <button class="small primary" onclick="pairPhone()">Pair with car</button>
+          <button class="small" onclick="publishKey()">Publish key for sharing</button>
+        </div>
+        <p class="muted">The private key is created inside this browser and cannot be exported. The server never sees it.</p>
+      </div>
 
-  <div id="msg"></div>
+      <h3>Keys the car trusts</h3>
+      <div class="card list" id="devices"><span class="muted">…</span></div>
+
+      <div id="pendingWrap" class="hide">
+        <h3>Waiting to become owner</h3>
+        <div class="card list" id="pending"></div>
+      </div>
+
+      <h3>Share access</h3>
+      <div class="card">
+        <label>Their username</label>
+        <div class="row"><input id="shareUser" placeholder="e.g. chris"><button class="small" onclick="lookupShare()">Look up</button></div>
+        <div id="shareFp" class="muted"></div>
+        <label>Allowed actions</label>
+        <div id="shareActions" class="row" style="flex-wrap:wrap;font-size:13px"></div>
+        <label>Expires after (hours)</label>
+        <input id="shareHours" type="number" min="1" value="24">
+        <button class="primary" style="width:100%;margin-top:8px" onclick="shareKey()">Sign and share</button>
+      </div>
+
+      <div id="clearWrap" class="hide">
+        <h3>Tamper lockdown</h3>
+        <button class="danger" style="width:100%" onclick="clearLockdown()">I'm the owner: clear lockdown</button>
+      </div>
+
+      <h3>Ownership log</h3>
+      <div class="card list" id="ownLog"><span class="muted">…</span></div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="tab-activity" class="view hide">
+      <h3>Security alerts</h3>
+      <div class="card list" id="alerts"><span class="muted">none</span></div>
+      <h3>Command trail</h3>
+      <p class="muted">Each command traced across layers: app/cloud → TCU → CAN bus → ECU.</p>
+      <div class="card list" id="activity"><span class="muted">…</span></div>
+    </div>
+
+    <div id="msg"></div>
+    <div class="tabs">
+      <button id="t-car" class="on" onclick="tab('car')">Car</button>
+      <button id="t-security" onclick="tab('security')">Security</button>
+      <button id="t-activity" onclick="tab('activity')">Activity</button>
+    </div>
+  </div>
 </div>
 
+<div id="bench">
+  <h2>Lab bench</h2>
+  <p>Simulates <b>physical access</b> to the car, which a remote attacker does not have. Not part of the phone app.</p>
+  <h3>In-car screen</h3>
+  <div class="screen" id="cabin">Log in to use the bench.</div>
+  <h3>Thief at the car</h3>
+  <button class="attack" onclick="lab('headlight',{connected:false})">1. Unplug headlight module</button>
+  <button class="attack" onclick="lab('inject',{action:'unlock'})">2. Inject "unlock" via headlight wiring</button>
+  <button class="attack" onclick="lab('inject',{action:'engine_start'})">3. Inject "engine start"</button>
+  <button onclick="lab('headlight',{connected:true})">Reconnect headlight module</button>
+  <h3>Compromised backend</h3>
+  <button class="attack" onclick="lab('compromised-tcu',{action:'unlock'})">Hacked TCU sends "unlock" directly</button>
+  <p id="benchMsg"></p>
+</div>
 
 <script>
-  let token = null;          // kept in memory only, never in storage or logs
+  let token = null;              // session token: memory only
+  let me = null;                 // username
+  let zeroTrust = false;
+  let lastState = null;
+  const ACTIONS = ['lock','unlock','trunk_open','horn_lights','climate_on','climate_off','engine_start','engine_stop'];
+  const LABELS = {lock:'Lock',unlock:'Unlock',trunk_open:'Trunk',horn_lights:'Horn/lights',climate_on:'Climate on',
+                  climate_off:'Climate off',engine_start:'Engine start',engine_stop:'Engine stop'};
   const $ = id => document.getElementById(id);
-  const say = t => { $('msg').textContent = t; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const say = (t, ok=false) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : ''; };
   const activeVehicle = () => ($('targetVehicle').value || '').trim() || $('vehicleSelect').value || '';
-  const showMain = on => {
-    $('loginView').classList.toggle('hide', on);
-    $('mainView').classList.toggle('hide', !on);
-  };
+  const showMain = on => { $('loginView').classList.toggle('hide', on); $('mainView').classList.toggle('hide', !on); };
+  const now = () => Math.floor(Date.now() / 1000);
+
+  async function tab(name) {
+    if (name === 'car') {   // pick up cars shared with this phone since login
+      const keep = $('vehicleSelect').value;
+      await loadVehicles();
+      if ([...$('vehicleSelect').options].some(o => o.value === keep)) $('vehicleSelect').value = keep;
+    }
+    for (const t of ['car','security','activity']) {
+      $('tab-' + t).classList.toggle('hide', t !== name);
+      $('t-' + t).classList.toggle('on', t === name);
+    }
+    refresh();
+  }
 
   async function api(path, method = 'GET', body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401 && token) {            // session rejected: back to login
-      token = null; showMain(false);
-      say('Session ended (' + j.error + '). Please log in again.');
-    }
+    if (r.status === 401 && token) { token = null; showMain(false); say('Session ended (' + j.error + '). Please log in again.'); }
     return { r, j };
   }
 
+  // ---------- phone key (WebCrypto, ECDSA P-256, non-extractable) ----------
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  function canonical(v) {   // must match vehicle_trust.crypto.canonical (sorted keys, no spaces)
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  }
+  function idb() {
+    return new Promise((res, rej) => {
+      const q = indexedDB.open('vehicle-phone-keys', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('keys');
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  }
+  async function idbGet(k) { const db = await idb(); return new Promise(r => { const q = db.transaction('keys').objectStore('keys').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(undefined); }); }
+  async function idbPut(k, v) { const db = await idb(); return new Promise(r => { const t = db.transaction('keys', 'readwrite'); t.objectStore('keys').put(v, k); t.oncomplete = () => r(); }); }
+
+  let phoneKey = null;   // { pair, pub, keyId }
+  async function loadKey(create) {
+    if (!window.crypto?.subtle) { say('This browser context has no WebCrypto (use https or localhost).'); return null; }
+    let rec = await idbGet('user:' + me);
+    if (!rec && create) {
+      const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+      rec = { pair };
+      await idbPut('user:' + me, rec);
+    }
+    if (!rec) { phoneKey = null; $('myFp').textContent = 'no key yet'; return null; }
+    const spki = await crypto.subtle.exportKey('spki', rec.pair.publicKey);
+    const keyId = hex(await crypto.subtle.digest('SHA-256', spki)).slice(0, 16);
+    phoneKey = { pair: rec.pair, pub: b64(spki), keyId };
+    $('myFp').textContent = keyId.toUpperCase().match(/.{4}/g).join('-');
+    return phoneKey;
+  }
+  async function signed(type, vid, fields) {
+    const k = phoneKey || await loadKey(true);
+    if (!k) throw new Error('no phone key');
+    const ctrKey = 'ctr:' + k.keyId;
+    const counter = (parseInt(localStorage.getItem(ctrKey) || '0', 10) || 0) + 1;
+    localStorage.setItem(ctrKey, String(counter));
+    const body = Object.assign({ vehicle_id: vid, device_key_id: k.keyId, counter, issued_at: now() }, fields);
+    const data = new TextEncoder().encode('VEHICLE-TRUST-V1\n' + type + '\n' + canonical(body));
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k.pair.privateKey, data);
+    return { type, body, sig: b64(sig) };
+  }
+  async function secureMessage(msg) {
+    const vid = activeVehicle();
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/secure-message', 'POST', { message: msg });
+    if (r.status !== 401) say((r.ok ? '' : 'Refused: ') + (j.reason || j.error) + (j.can_frames ? ` (${j.can_frames} CAN frames)` : ''), r.ok);
+    refresh();
+    return j;
+  }
+
+  // ---------- session ----------
   async function loadVehicles() {
     const { r, j } = await api('/vehicles');
     if (!r.ok || !Array.isArray(j.vehicles)) return;
-    const sel = $('vehicleSelect');
-    sel.innerHTML = '';
-    for (const vid of j.vehicles) {
-      const opt = document.createElement('option');
-      opt.value = vid;
-      opt.textContent = vid;
-      sel.appendChild(opt);
-    }
+    const sel = $('vehicleSelect'); sel.innerHTML = '';
+    for (const vid of j.vehicles) { const o = document.createElement('option'); o.value = vid; o.textContent = vid; sel.appendChild(o); }
   }
-
   async function doLogin() {
     const { r, j } = await api('/login', 'POST', { username: $('user').value, password: $('pass').value });
     if (r.ok) {
-      token = j.token;
-      $('targetVehicle').value = '';
-      await loadVehicles();
+      token = j.token; me = $('user').value; $('targetVehicle').value = '';
+      await loadVehicles(); await loadKey(false);
       showMain(true); say(''); refresh();
     } else if (r.status === 429) {
-      say(j.error === 'account_locked'
-        ? 'Too many failed attempts. This account is locked for a few minutes.'
-        : 'Too many failed attempts from this device. Try again later.');
+      say(j.error === 'account_locked' ? 'Too many failed attempts. This account is locked for a few minutes.'
+                                       : 'Too many failed attempts from this device. Try again later.');
     } else say('Login failed');
   }
-
-  async function refresh() {
-    const vid = activeVehicle();
-    if (!vid) return;
-    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/status');
-    if (r.ok) {
-      $('door').textContent = 'Door: ' + j.door;
-      $('speed').textContent = 'Speed: ' + j.speed_kph + ' kph';
-      $('battery').textContent = 'Battery: ' + j.battery + '% (sim)';
-    } else if (r.status !== 401) {
-      say('Status rejected (' + r.status + '): ' + (j.reason || j.error));
-    }
+  async function doLogout() {
+    await api('/logout', 'POST');
+    token = null; me = null; phoneKey = null; $('targetVehicle').value = ''; showMain(false); say('Logged out');
   }
 
+  // ---------- car ----------
+  async function refresh() {
+    const vid = activeVehicle();
+    if (!vid || !token) return;
+    const enc = encodeURIComponent(vid);
+    // One read per refresh: /state has its own read budget, so polling does not eat the
+    // 10-per-minute command/status allowance (Member 2's rate limiter).
+    const { r, j } = await api('/vehicle/' + enc + '/state');
+    if (r.ok) renderState(j);
+    else if (r.status !== 401) { say('Status rejected (' + r.status + '): ' + (j.reason || j.error)); return; }
+    if (!$('tab-security').classList.contains('hide')) loadSecurity();
+    if (!$('tab-activity').classList.contains('hide')) loadActivity();
+    loadBench();
+  }
+  function renderState(st) {
+    lastState = st; zeroTrust = !!st.zero_trust;
+    if (st.door) $('door').textContent = 'Door: ' + st.door;
+    if (st.speed_kph != null) $('speed').textContent = 'Speed: ' + st.speed_kph + ' km/h';
+    if (st.verified_telemetry) $('battery').textContent = 'Battery: ' + st.verified_telemetry.battery + '% (sim)';
+    $('engine').textContent = st.engine; $('trunk').textContent = st.trunk;
+    $('climate').textContent = st.climate; $('horn').textContent = st.horn_lights_count;
+    const loc = st.location || {};
+    $('location').textContent = loc.lat != null ? `Location: ${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} (simulated GPS)` : 'Location: unknown';
+    const vt = st.verified_telemetry;
+    $('verified').textContent = vt ? `Verified telemetry: door ${vt.door}, sequence ${vt.sequence}` : 'Verified telemetry: none yet';
+    const t = st.tamper || {};
+    const b = $('tamperBanner');
+    if (t.lockdown) { b.className = 'banner bad'; b.textContent = '⚠ Tamper lockdown: someone tried to inject commands after a module was unplugged. Check your car.'; }
+    else if ((t.armed || []).length) { b.className = 'banner warn'; b.textContent = '⚠ A module stopped responding (' + (t.silent || []).join(', ') + '). Bus guard armed.'; }
+    else b.className = 'banner hide';
+    const z = $('ztBanner');
+    z.classList.toggle('hide', !zeroTrust);
+    z.textContent = '🔐 Zero-trust mode: commands are signed on this phone and checked by the car.';
+    $('clearWrap').classList.toggle('hide', !(zeroTrust && t.lockdown));
+  }
   async function sendCmd(action) {
     const vid = activeVehicle();
     if (!vid) return;
-    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/command', 'POST', { action });
-    if (r.ok) { say(''); refresh(); }
-    else if (r.status !== 401) say('Rejected (' + r.status + '): ' + (j.reason || j.error));
+    const body = { action };
+    if (zeroTrust) {
+      if (!phoneKey && !(await loadKey(false))) { say('Pair this phone with the car first (Security tab).'); return; }
+      body.intent = await signed('intent', vid, { action });
+    }
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/command', 'POST', body);
+    if (r.ok) { say(LABELS[action] + ': done', true); }
+    else if (r.status !== 401) say(LABELS[action] + ' refused (' + r.status + '): ' + (j.reason || j.error));
+    refresh();
+  }
+  async function setSpeed() {
+    const vid = activeVehicle();
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/speed', 'POST', { speed_kph: Number($('speedInput').value) });
+    if (!r.ok && r.status !== 401) say('Speed refused: ' + (j.reason || j.error));
+    refresh();
   }
 
-  async function doLogout() {
-    await api('/logout', 'POST');
-    token = null; $('targetVehicle').value = ''; showMain(false); say('Logged out');
+  // ---------- security tab ----------
+  async function loadSecurity() {
+    const vid = activeVehicle();
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(vid) + '/keys');
+    const mode = $('secMode');
+    if (!r.ok) { mode.className = 'banner warn'; mode.textContent = 'Not available: ' + (j.error || r.status); return; }
+    if (!j.zero_trust) {
+      mode.className = 'banner warn';
+      mode.textContent = 'Zero-trust is off: the cloud decides who owns this car. Start the server with --zero-trust to use phone keys.';
+      $('devices').innerHTML = '<span class="muted">Not used in this mode.</span>'; $('ownLog').innerHTML = ''; return;
+    }
+    mode.className = 'banner ok';
+    mode.textContent = 'Zero-trust is on: the car keeps its own list of trusted phones. The cloud only delivers signed messages.';
+    const mine = phoneKey?.keyId;
+    const isOwner = j.devices.some(d => d.key_id === mine && d.role === 'owner');
+    $('devices').innerHTML = j.devices.length ? j.devices.map(d => `
+      <div><div class="row" style="justify-content:space-between">
+        <span class="fp">${esc(d.fingerprint)}</span>
+        ${isOwner && d.key_id !== mine ? `<button class="small danger" onclick="revoke('${esc(d.key_id)}')">Revoke</button>` : ''}
+      </div>
+      <div class="muted">${esc(d.label || '')} · ${esc(d.role)}${d.key_id === mine ? ' · this phone' : ''}
+        ${d.role !== 'owner' ? ' · ' + esc(d.actions.join(', ')) : ''}
+        ${d.expires_at ? ' · expires ' + new Date(d.expires_at * 1000).toLocaleString() : ''}</div></div>`).join('')
+      : '<span class="muted">No phones yet. Pair this phone, then approve it on the in-car screen.</span>';
+    $('pendingWrap').classList.toggle('hide', !j.pending_owner.length);
+    $('pending').innerHTML = j.pending_owner.map(p => `
+      <div><span class="fp">${esc(p.fingerprint)}</span>
+      <div class="muted">${esc(p.label || '')} becomes owner ${new Date(p.effective_at * 1000).toLocaleString()} unless an owner cancels.</div>
+      ${isOwner ? `<div class="row"><button class="small" onclick="approveOwner('${esc(p.key_id)}')">Approve now</button>
+      <button class="small danger" onclick="cancelPending('${esc(p.key_id)}')">Cancel</button></div>` : ''}</div>`).join('');
+    $('ownLog').innerHTML = `<div class="muted">${j.log_ok ? '✓ hash chain intact' : '✗ LOG TAMPERED'}</div>` +
+      j.log.slice().reverse().slice(0, 12).map(e => `<div><b>${esc(e.event.replace(/_/g, ' '))}</b>
+        <span class="muted">${e.key_id ? esc(e.key_id.slice(0, 8)) : ''} by ${esc((e.by || '').slice(0, 16))}</span></div>`).join('');
   }
-  setInterval(() => { if (token) refresh(); }, 2000);
+  async function pairPhone() {
+    await loadKey(true);
+    const j = await secureMessage(await signed('pair_request', activeVehicle(),
+                                  { device_pub: phoneKey.pub, role: 'owner', label: (me || 'phone').replace(/[^\x20-\x7e]/g, '').slice(0, 32) }));
+    if (j.reason === 'awaiting_cabin_approval') say('Now confirm ' + j.data.fingerprint + ' on the in-car screen (lab bench).', true);
+  }
+  async function publishKey() {
+    await loadKey(true);
+    const { r, j } = await api('/me/device', 'POST', { public_b64: phoneKey.pub });
+    if (r.ok) say('Published. Your fingerprint: ' + j.fingerprint, true);
+  }
+  let shareTarget = null;
+  async function lookupShare() {
+    const { r, j } = await api('/directory/' + encodeURIComponent($('shareUser').value.trim()));
+    shareTarget = r.ok ? j : null;
+    $('shareFp').innerHTML = r.ok ? `Their key: <span class="fp">${esc(j.fingerprint)}</span>. Check it matches their phone before sharing.`
+                                  : 'No published key for that user.';
+  }
+  async function shareKey() {
+    if (!shareTarget) { say('Look up the person first.'); return; }
+    const actions = ACTIONS.filter(a => $('sa-' + a)?.checked).sort();
+    const hours = Math.max(1, Number($('shareHours').value) || 24);
+    await secureMessage(await signed('delegate', activeVehicle(), { grantee_pub: shareTarget.public_b64, role: 'driver',
+      actions, expires_at: now() + hours * 3600, label: $('shareUser').value.replace(/[^\x20-\x7e]/g, '').slice(0, 32) }));
+  }
+  async function revoke(kid) { await secureMessage(await signed('revoke', activeVehicle(), { target_key_id: kid })); }
+  async function approveOwner(kid) { await secureMessage(await signed('approve_owner', activeVehicle(), { target_key_id: kid })); }
+  async function cancelPending(kid) { await secureMessage(await signed('cancel_pending', activeVehicle(), { target_key_id: kid })); }
+  async function clearLockdown() { await secureMessage(await signed('clear_lockdown', activeVehicle(), {})); }
+
+  // ---------- activity tab ----------
+  async function loadActivity() {
+    const { r, j } = await api('/vehicle/' + encodeURIComponent(activeVehicle()) + '/activity');
+    if (!r.ok) return;
+    $('alerts').innerHTML = (j.alerts || []).length ? j.alerts.map(a =>
+      `<div><span class="pill bad">${esc(a.component)}</span> <b>${esc(a.reason.replace(/_/g, ' '))}</b>
+       <div class="muted">${esc(a.action)} · ${new Date(a.time * 1000).toLocaleTimeString()}</div></div>`).join('')
+      : '<span class="muted">No alerts.</span>';
+    $('activity').innerHTML = (j.commands || []).length ? j.commands.map(c =>
+      `<div><b>${esc(LABELS[c.action] || c.action)}</b> <span class="muted">by ${esc(c.user)}${c.signed ? ' · phone-signed' : ''}</span><br>
+       ${c.chain.map(s => `<span class="pill ${['accepted','observed','emitted'].includes(s.outcome) ? 'ok' : 'bad'}"
+         title="${esc(s.detail)}">${esc(s.stage)}: ${esc(s.outcome)}</span>`).join('')}</div>`).join('')
+      : `<span class="muted">${j.enabled ? 'No commands yet.' : 'Provenance monitor is off.'}</span>`;
+  }
+
+  // ---------- lab bench ----------
+  async function loadBench() {
+    const vid = activeVehicle();
+    const { r, j } = await api('/lab/vehicle/' + encodeURIComponent(vid) + '/cabin');
+    if (!r.ok) { $('cabin').textContent = 'Bench unavailable (' + (j.error || r.status) + ').'; return; }
+    if (!j.zero_trust) { $('cabin').textContent = 'Zero-trust off: the car has no pairing screen in this mode.'; return; }
+    $('cabin').innerHTML = j.pending.length ? 'Phone asking to pair:' + j.pending.map(p =>
+      `<div style="margin-top:6px"><span class="fp">${esc(p.fingerprint)}</span> (${esc(p.label)})
+       <button class="small" onclick="cabinApprove('${esc(p.key_id)}')">Approve in car</button></div>`).join('')
+      : 'No pairing requests.';
+  }
+  async function cabinApprove(kid) {
+    const { r, j } = await api('/lab/vehicle/' + encodeURIComponent(activeVehicle()) + '/cabin/approve', 'POST', { key_id: kid });
+    $('benchMsg').textContent = r.ok ? (j.reason === 'cooling_off' ? 'Approved in car: waiting period started (car already has an owner).' : 'Approved: phone is now an owner key.') : (j.reason || j.error);
+    refresh();
+  }
+  async function lab(what, body) {
+    const { r, j } = await api('/lab/vehicle/' + encodeURIComponent(activeVehicle()) + '/' + what, 'POST', body);
+    $('benchMsg').textContent = r.ok ? `Door ${j.door}, engine ${j.engine}${j.tamper?.lockdown ? ', LOCKDOWN' : ''}` : (j.error || r.status);
+    renderState(Object.assign({}, lastState || {}, j));
+    setTimeout(refresh, 400);
+  }
+
+  $('shareActions').innerHTML = ACTIONS.map(a =>
+    `<label style="margin:0 8px 0 0;color:inherit"><input type="checkbox" id="sa-${a}" style="width:auto" ${['lock','unlock'].includes(a) ? 'checked' : ''}> ${LABELS[a]}</label>`).join('');
+  setInterval(() => { if (token) refresh(); }, 3000);
 </script>
+</html>
