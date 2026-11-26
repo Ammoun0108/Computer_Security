@@ -15,7 +15,7 @@ CASES = (
         "test_id": "1.1",
         "attack": "- (legitimate)",
         "is_legitimate": True,
-        "input": "alaina valid login -> POST /vehicle/veh01/command {unlock}",
+        "input": "owner valid login -> POST /vehicle/veh01/command {unlock}",
         "expected": {
             False: (200, "unlocked", 1, "N/A (Allowed)"),
             True: (200, "unlocked", 1, "N/A (Allowed)"),
@@ -83,7 +83,7 @@ def run_case(case: dict, *, secure: bool, app_mutator=None) -> tuple[dict[str, s
         if test_id != "1.2":
             r_login = client.post(
                 "/login",
-                json={"username": "alaina", "password": LAB_USERS["alaina"]},
+                json={"username": "owner", "password": LAB_USERS["owner"]},
                 headers={"X-Test-Id": f"{test_id}-setup"},
             )
             assert r_login.status_code == 200

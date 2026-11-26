@@ -276,11 +276,11 @@ This is the recommended order of steps for the live demonstration or recorded wa
 ### Part 1: Normal Operation (3–5 minutes)
 
 1. **Start the system.** Run `.\.venv\Scripts\python.exe run_server.py --mode secured` and open `http://127.0.0.1:5001/`.
-2. **Login.** Open the phone app (`cloud_api/static/index.html`). Log in as `alaina` (`testing/lab_fixtures.py`). Confirm `veh01` loads from `/vehicles` and shows `Door: locked`.
+2. **Login.** Open the phone app (`cloud_api/static/index.html`). Log in as `owner` (`testing/lab_fixtures.py`). Confirm `veh01` loads from `/vehicles` and shows `Door: locked`.
 3. **Unlock via cloud.** Click Unlock. Confirm flow: app -> Cloud API (`RateLimiter`, ownership) -> `tcu_gateway.Gateway` -> `VehicleTelemetryBridge` -> `CentralGateway` (`0x2A0` FORWARD) -> `DoorLockECU` -> `unlocked`, telemetry `seq` increments.
 4. **Lock via cloud.** Click Lock. Confirm `Door: locked`.
 5. **Unlock via SMS.** Send a signed SMS via `POST /sms/send` (or demonstrate via `run_member4_suite.py` `4.1`), confirming `ORIGIN_SMS` (`0x02`) on CAN and updated ECU/telemetry state.
-6. **Show dashboard.** Open `http://127.0.0.1:5001/monitor` (authenticated as `alaina`). Show 7-field `SecurityEvent` entries across `cloud_api`, `tcu`, `gateway`, `door_ecu`, and `telemetry_validator`.
+6. **Show dashboard.** Open `http://127.0.0.1:5001/monitor` (authenticated as `owner`). Show 7-field `SecurityEvent` entries across `cloud_api`, `tcu`, `gateway`, `door_ecu`, and `telemetry_validator`.
 
 ### Part 2: Attacks in Vulnerable Mode & CLI Demos (5–7 minutes)
 

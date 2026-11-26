@@ -43,7 +43,7 @@ def test_e2e_normal_login_unlock_and_telemetry():
         app = create_app(clock=sim_clock.now, config=cfg)
         c = app.test_client()
 
-        h_a = _login(c, "alaina", "E2E-1.1")
+        h_a = _login(c, "owner", "E2E-1.1")
         assert c.get("/vehicles", headers=h_a).get_json()["vehicles"] == ["veh01"]
         st0 = c.get("/vehicle/veh01/status", headers=h_a).get_json()
         assert st0["door"] == "locked" and st0["sequence"] == 1
@@ -75,7 +75,7 @@ def test_e2e_all_seven_attacks_vulnerable_vs_secured():
             sim_clock, _ = epoch_sim_clock()
             app = create_app(secure=secure, ttl=60, clock=sim_clock.now, db=str(Path(tmp) / "a1.sqlite"))
             c = app.test_client()
-            h = _login(c, "alaina", "E2E-1.3")
+            h = _login(c, "owner", "E2E-1.3")
             sim_clock.advance(61.0)
             r = c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)
             assert r.status_code == exp_code
@@ -90,7 +90,7 @@ def test_e2e_all_seven_attacks_vulnerable_vs_secured():
             sim_clock, _ = epoch_sim_clock()
             app = create_app(secure=secure, clock=sim_clock.now, db=str(Path(tmp) / "a2.sqlite"))
             c = app.test_client()
-            h = _login(c, "alaina", "E2E-2.4")
+            h = _login(c, "owner", "E2E-2.4")
             r_idor = c.post("/vehicle/veh02/command", json={"action": "unlock"}, headers=h)
             assert r_idor.status_code == idor_code
             assert app.config["VEHICLES"]["veh02"].ecu.execution_count == (0 if secure else 1)
@@ -101,7 +101,7 @@ def test_e2e_all_seven_attacks_vulnerable_vs_secured():
             sim_clock, _ = epoch_sim_clock()
             app = create_app(secure=secure, clock=sim_clock.now, db=str(Path(tmp) / "a7.sqlite"))
             c = app.test_client()
-            h = _login(c, "alaina", "E2E-2.5")
+            h = _login(c, "owner", "E2E-2.5")
             codes = [c.get("/vehicle/veh01/status", headers=h).status_code for _ in range(50)]
             assert codes.count(429) == burst_429
             assert codes.count(200) == 50 - burst_429
@@ -112,7 +112,7 @@ def test_e2e_all_seven_attacks_vulnerable_vs_secured():
             sim_clock, _ = epoch_sim_clock()
             app = create_app(secure=secure, clock=sim_clock.now, db=str(Path(tmp) / "a3.sqlite"))
             c = app.test_client()
-            h = _login(c, "alaina", "E2E-3.2-setup")
+            h = _login(c, "owner", "E2E-3.2-setup")
             assert c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h).status_code == 200
             tap = app.config["COMMAND_TAP"]
             rep = tap.replay(tap.last_captured["veh01"], test_id="E2E-3.2")
@@ -152,7 +152,7 @@ def test_e2e_all_seven_attacks_vulnerable_vs_secured():
         assert net.gateway.stats()[("diagnostic", DOOR_CMD_ID, "dropped")] == 1
 
         c = app.test_client()
-        h = _login(c, "alaina", "E2E-5.4")
+        h = _login(c, "owner", "E2E-5.4")
         c.post("/vehicle/veh01/speed", json={"speed_kph": 60}, headers=h)
         c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)
         assert net.ecu.state.value == "locked" and net.ecu.execution_count == 0
@@ -178,7 +178,7 @@ def test_e2e_rate_limit_isolation_and_post_window_legitimate():
         app = create_app(secure=True, ttl=900, clock=sim_clock.now, db=str(Path(tmp) / "e2e_l1.sqlite"))
         c = app.test_client()
 
-        h_a = _login(c, "alaina", "E2E-L1")
+        h_a = _login(c, "owner", "E2E-L1")
         codes = [c.get("/vehicle/veh01/status", headers=h_a).status_code for _ in range(11)]
         assert codes == [200] * 10 + [429]
 
@@ -189,7 +189,7 @@ def test_e2e_rate_limit_isolation_and_post_window_legitimate():
         assert app.config["VEHICLES"]["veh02"].ecu.execution_count == 1
         assert app.config["VEHICLES"]["veh01"].ecu.state.value == "locked"
 
-        # After 61s (> 60s window, < 900s ttl), alaina unlocks veh01
+        # After 61s (> 60s window, < 900s ttl), owner unlocks veh01
         sim_clock.advance(61.0)
         r_a = c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h_a)
         assert r_a.status_code == 200
@@ -261,7 +261,7 @@ def test_mutation_tcu_hmac_disabled_fails(tmp_path):
     app = create_app(secure=True, clock=sim_clock.now, db=str(tmp_path / "sibling.sqlite"))
     app.config["GATEWAY"]._verify_hmac = lambda _m, _k: True
     c = app.test_client()
-    assert c.post("/login", json={"username": "alaina", "password": "wrong"}).status_code == 401
+    assert c.post("/login", json={"username": "owner", "password": "wrong"}).status_code == 401
     app.config["TELEMETRY_ADAPTER"].alter_next(door="unlocked")
     assert app.config["ECU"].receivers["veh01"].publish_snapshot(door="locked", test_id="m5-sib").reason == "bad_hmac"
 

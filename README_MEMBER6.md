@@ -80,11 +80,11 @@ moving-vehicle interlocks.
 
    - Driver app: **http://127.0.0.1:5001/**
    - Dashboard: **http://127.0.0.1:5001/monitor**
-   - Demo monitor login: **alaina / alaina-pass** (the monitored `alaina` account
+   - Demo monitor login: **owner / owner-pass** (the monitored `owner` account
      is the lab-only admin; `chris` cannot view global monitoring data).
    - Status API: authenticated `GET /vehicle/veh01/status`.
    - Secured monitor APIs: `/monitor/events`, `/monitor/status`, and
-     `/monitor/results` require a Bearer token from the `alaina` account.
+     `/monitor/results` require a Bearer token from the `owner` account.
    - Click Unlock/Lock in the driver app to observe real Member 5 ECU changes
      and telemetry sequence increments. Refresh the monitor to see new events.
 

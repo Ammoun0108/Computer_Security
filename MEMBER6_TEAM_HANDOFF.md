@@ -30,7 +30,7 @@ No change is required to `vehicle_net/` (Member 5), `tcu-gateway/` (Member 3/4),
 **Member 2 — Cloud API**
 - `GET /vehicle/<vid>/status` continues to require authentication and, in secure mode, ownership. It now returns the last *accepted* verified telemetry record; error `503 telemetry_unavailable` if none exists.
 - `app.config['TELEMETRY']` is the cloud `TelemetryValidator`; `app.config['VEHICLES']` contains the per-vehicle network instances.
-- The monitor endpoints `/monitor/events`, `/monitor/status`, and `/monitor/results` require a bearer token for the `alaina` demo admin. `/monitor` serves the HTML page.
+- The monitor endpoints `/monitor/events`, `/monitor/status`, and `/monitor/results` require a bearer token for the `owner` demo admin. `/monitor` serves the HTML page.
 
 **Members 1 / 3 / 4 — UI, TCU, and SMS**
 - Existing driver-app status and command URL shapes are retained.

@@ -24,7 +24,7 @@ class FakeClock:
 
 
 def _admin(c):
-    tok = c.post("/login", json={"username": "alaina", "password": LAB_USERS["alaina"]}).get_json()["token"]
+    tok = c.post("/login", json={"username": "owner", "password": LAB_USERS["owner"]}).get_json()["token"]
     return {"Authorization": f"Bearer {tok}"}
 
 

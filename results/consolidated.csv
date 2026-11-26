@@ -1,6 +1,6 @@
 ﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
-1.1,- (legitimate),M1,Secured,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),PASS
-1.1,- (legitimate),M1,Vulnerable,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),-
+1.1,- (legitimate),M1,Secured,owner valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),PASS
+1.1,- (legitimate),M1,Vulnerable,owner valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),-
 1.2,Forged bearer token,M1,Secured,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),PASS
 1.2,Forged bearer token,M1,Vulnerable,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),(baseline)
 1.3,Expired token,M1,Secured,login (ttl=60s) -> advance +61s -> POST /vehicle/veh01/command {unlock},TokenAuth (token_expired; HTTP 401; Door: LOCKED; exec count: 0),PASS
@@ -9,20 +9,20 @@
 1.4,Revoked token command,M1,Vulnerable,login -> POST /logout -> reuse token on POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),(baseline)
 1.5,Revoked token status,M1,Secured,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0),PASS
 1.5,Revoked token status,M1,Vulnerable,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED; exec count: 0),(baseline)
-2.1,- (legitimate),M2,Secured,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),PASS
-2.1,- (legitimate),M2,Vulnerable,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),-
-2.2,IDOR status read,M2,Secured,alaina calls GET /vehicle/veh02/status,Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
-2.2,IDOR status read,M2,Vulnerable,alaina calls GET /vehicle/veh02/status,N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0),(baseline)
+2.1,- (legitimate),M2,Secured,owner unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),PASS
+2.1,- (legitimate),M2,Vulnerable,owner unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),-
+2.2,IDOR status read,M2,Secured,owner calls GET /vehicle/veh02/status,Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.2,IDOR status read,M2,Vulnerable,owner calls GET /vehicle/veh02/status,N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0),(baseline)
 2.3,- (owner veh02),M2,Secured,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),PASS
 2.3,- (owner veh02),M2,Vulnerable,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),-
-2.4,IDOR door unlock,M2,Secured,alaina calls POST /vehicle/veh02/command {unlock},Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
-2.4,IDOR door unlock,M2,Vulnerable,alaina calls POST /vehicle/veh02/command {unlock},N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),(baseline)
-2.5,API abuse burst,M2,Secured,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),Rate Limiter (rate_limited; 200x10 429x40),PASS
-2.5,API abuse burst,M2,Vulnerable,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),N/A (Allowed) (http_200; 200x50 429x0),(baseline)
-2.6,- (rate-limit isolation),M2,Secured,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),PASS
-2.6,- (rate-limit isolation),M2,Vulnerable,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),-
-3.1,- (legitimate),M3,Secured,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
-3.1,- (legitimate),M3,Vulnerable,alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
+2.4,IDOR door unlock,M2,Secured,owner calls POST /vehicle/veh02/command {unlock},Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.4,IDOR door unlock,M2,Vulnerable,owner calls POST /vehicle/veh02/command {unlock},N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),(baseline)
+2.5,API abuse burst,M2,Secured,owner sends 50 rapid GET /vehicle/veh01/status (/login excluded),Rate Limiter (rate_limited; 200x10 429x40),PASS
+2.5,API abuse burst,M2,Vulnerable,owner sends 50 rapid GET /vehicle/veh01/status (/login excluded),N/A (Allowed) (http_200; 200x50 429x0),(baseline)
+2.6,- (rate-limit isolation),M2,Secured,owner throttled -> chris unlocks veh02 -> +61s owner unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),PASS
+2.6,- (rate-limit isolation),M2,Vulnerable,owner throttled -> chris unlocks veh02 -> +61s owner unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),-
+3.1,- (legitimate),M3,Secured,owner signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
+3.1,- (legitimate),M3,Vulnerable,owner signed cloud unlock veh01 via CommandTap -> Gateway -> ECU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
 3.2,Cloud command replay,M3,Secured,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1),PASS
 3.2,Cloud command replay,M3,Vulnerable,Capture C1 at CommandTap -> replay identical C1 to Gateway.handle,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2),(baseline)
 3.3,Forged HMAC command,M3,Secured,Signed cloud unlock veh01 using attacker key b'X'*32,TCU Validator (bad_hmac; Door: LOCKED; exec count: 0),PASS
@@ -55,10 +55,10 @@
 6.3,Telemetry replay (stale seq),M6,Vulnerable,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
 6.4,Expired telemetry,M6,Secured,Valid signed telemetry delayed +125s (> max_age=120s),Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked),PASS
 6.4,Expired telemetry,M6,Vulnerable,Valid signed telemetry delayed +125s (> max_age=120s),N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
-7.1,- (legitimate),M7,Secured,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),PASS
-7.1,- (legitimate),M7,Vulnerable,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),-
-7.2,Password brute force,M7,Secured,"29 wrong passwords for alaina, then the right one",Login Guard (account_locked; HTTP 429; Door: LOCKED),PASS
-7.2,Password brute force,M7,Vulnerable,"29 wrong passwords for alaina, then the right one",N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
+7.1,- (legitimate),M7,Secured,"owner logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),PASS
+7.1,- (legitimate),M7,Vulnerable,"owner logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),-
+7.2,Password brute force,M7,Secured,"29 wrong passwords for owner, then the right one",Login Guard (account_locked; HTTP 429; Door: LOCKED),PASS
+7.2,Password brute force,M7,Vulnerable,"29 wrong passwords for owner, then the right one",N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
 7.3,Credential store leak,M7,Secured,attacker logs in with the value read from the leaked user store,Password Hashing (bad_credentials; HTTP 401; Door: LOCKED),PASS
 7.3,Credential store leak,M7,Vulnerable,attacker logs in with the value read from the leaked user store,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
 7.4,Compromised body-bus ECU,M7,Secured,node on the door ECU's own segment injects 0x2A0 unlock (parked),SecOC reject (can_auth_missing; Door: LOCKED; exec count: 0),PASS

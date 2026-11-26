@@ -25,7 +25,7 @@
      - *Warning:* **These HTTP probes are not clean baselines (shared server state across sequential requests against one live server process; e.g., probe 1 unlocked `veh01` seq `2`, probe 2 locked it seq `3`).** All automated suites must instantiate completely **fresh state per row** (`create_app`, `Store`, `RateLimiter`, `VehicleNetwork`, `SimClock`).
      - `[Observed]` Expired token (`ttl=1`, `Start-Sleep 2`): `VULN_EXPIRED_TOKEN_CMD: {"accepted":true,"reason":"forwarded"}`, `door: "unlocked"`, `sequence: 2`.
      - `[Observed]` Revoked token (after `POST /logout`): `VULN_REVOKED_TOKEN_CMD: {"accepted":true,"reason":"forwarded"}`, `door: "locked"`, `sequence: 3`.
-     - `[Observed]` IDOR (`alaina` accessing `veh02`): `GET /vehicle/veh02/status` returns `veh02` telemetry (`locked`, seq `1`); `POST /vehicle/veh02/command` unlocks `veh02` (`door: "unlocked"`, seq `2`).
+     - `[Observed]` IDOR (`owner` accessing `veh02`): `GET /vehicle/veh02/status` returns `veh02` telemetry (`locked`, seq `1`); `POST /vehicle/veh02/command` unlocks `veh02` (`door: "unlocked"`, seq `2`).
      - `[Observed]` 50 rapid requests: `VULN_50_RAPID_CODES: {"200":50}` (all 50 succeed).
      - `[Observed]` Secured mode IDOR (`run_server.py --mode secured`): `SEC_IDOR_READ_VEH02_ERR: 403`, `SEC_IDOR_CMD_VEH02_ERR: 403`.
 
@@ -59,13 +59,13 @@
    tcu-gateway/evidence/sms_events.jsonl:3:{"time": 1000, "component": "tcu", "outcome": "accepted", "reason": "forwarded", "vehicle_id": "veh01", "command_id": "e2f9727af87c4a29bd82acf57331d210", "action": "unlock", "source": "sms", "mode": "vulnerable", "test_id": "sms_spoofing"}
    ```
    *(Zero committed HMAC secrets; those two 32-hex values are non-secret `command_id` UUIDs.)*
-2. **`git grep -n -E "alaina-pass|chris-pass|password[12]" -- . ':!api/node_modules' ':!docs' ':!results'`** ([results/integration_baseline4_secret_grep_pw.txt](file:///c:/Users/hualm/Documents/Computer_Security/results/integration_baseline4_secret_grep_pw.txt)):
+2. **`git grep -n -E "owner-pass|chris-pass|password[12]" -- . ':!api/node_modules' ':!docs' ':!results'`** ([results/integration_baseline4_secret_grep_pw.txt](file:///c:/Users/hualm/Documents/Computer_Security/results/integration_baseline4_secret_grep_pw.txt)):
    ```text
-   README_MEMBER6.md:83:   - Demo monitor login: **alaina / alaina-pass** (the monitored `alaina` account
+   README_MEMBER6.md:83:   - Demo monitor login: **owner / owner-pass** (the monitored `owner` account
    api/data/user.js:5:        password: "password1"
    api/data/user.js:10:        password: "password2"
-   cloud_api/app.py:20:USERS = {'alaina': 'alaina-pass', 'chris': 'chris-pass'}  # test fixtures only
-   tests/test_sessions.py:18:        r = self.c.post('/login', json=dict(username='alaina', password='alaina-pass'))
+   cloud_api/app.py:20:USERS = {'owner': 'owner-pass', 'chris': 'chris-pass'}  # test fixtures only
+   tests/test_sessions.py:18:        r = self.c.post('/login', json=dict(username='owner', password='owner-pass'))
    ```
 3. **`git grep -n -E "b'[^']+'\s*\*\s*32|bytes\(range\(|token_bytes" -- tests/ tcu-gateway/tests/ cloud_api/ monitoring/`** ([results/integration_baseline3_key_fixtures_grep.txt](file:///c:/Users/hualm/Documents/Computer_Security/results/integration_baseline3_key_fixtures_grep.txt)):
    ```text
@@ -200,11 +200,11 @@ From `results/integration_baseline3_reasons_grep.txt` and `results/integration_b
 
 ### Normal Operation, Rate Limiter Isolation, & Layer Attribution
 
-- **Normal Operation (`Secured`):** Login (`alaina`/`alaina-pass`) -> `GET /vehicles` (`["veh01"]`) -> `GET /vehicle/veh01/status` (`"locked"`, seq `1`) -> `POST /vehicle/veh01/command {unlock}` -> `Gateway` validates HMAC/age/ingress/SQLite -> `VehicleTelemetryBridge` rebroadcasts current `speed_sender.speed_kph` (`0`) and calls `tcu_send(CanFrame(0x2A0))` -> `CentralGateway` forwards to `body` -> `DoorLockECU` unlocks (`execution_count = 1`) -> `0x2A1` updates telemetry (`"unlocked"`, seq `2`). Valid `SMSEmulator` JSON (`source='sms'`, `ORIGIN_SMS`) uses the same validator and CAN path.
+- **Normal Operation (`Secured`):** Login (`owner`/`owner-pass`) -> `GET /vehicles` (`["veh01"]`) -> `GET /vehicle/veh01/status` (`"locked"`, seq `1`) -> `POST /vehicle/veh01/command {unlock}` -> `Gateway` validates HMAC/age/ingress/SQLite -> `VehicleTelemetryBridge` rebroadcasts current `speed_sender.speed_kph` (`0`) and calls `tcu_send(CanFrame(0x2A0))` -> `CentralGateway` forwards to `body` -> `DoorLockECU` unlocks (`execution_count = 1`) -> `0x2A1` updates telemetry (`"unlocked"`, seq `2`). Valid `SMSEmulator` JSON (`source='sms'`, `ORIGIN_SMS`) uses the same validator and CAN path.
 - **Rate Limiter Rules & `E2E-L1` Standalone State:**
   - `/login` does **not** count toward the per-user rate limit; limiting applies strictly to authenticated requests on `/vehicle/*` routes using the `auth()`-derived username.
   - Every suite row in `run_member1..6_suite.py` builds a **fresh `create_app`, `RateLimiter`, `Store`, `VehicleNetwork`, and `SimClock`**.
-  - **`E2E-L1` builds its own isolated `create_app` + `SimClock`** (no dependence on test execution order): (1) `alaina` exhausts `10 req/60s` on `/vehicle/veh01/status` and receives HTTP `429` (`rate_limited`); (2) immediately, `chris` (separate user bucket) unlocks `veh02` (`200`, `veh02` count `1`, `veh01` unchanged); (3) `sim_clock.advance(61.0)` expires `alaina`'s 60s window within `ttl=900s`, and `alaina` unlocks `veh01` (`200`, `veh01` count `1`).
+  - **`E2E-L1` builds its own isolated `create_app` + `SimClock`** (no dependence on test execution order): (1) `owner` exhausts `10 req/60s` on `/vehicle/veh01/status` and receives HTTP `429` (`rate_limited`); (2) immediately, `chris` (separate user bucket) unlocks `veh02` (`200`, `veh02` count `1`, `veh01` unchanged); (3) `sim_clock.advance(61.0)` expires `owner`'s 60s window within `ttl=900s`, and `owner` unlocks `veh01` (`200`, `veh01` count `1`).
 
 | Attack & ID | Vulnerable Outcome (Source Label) | Secured Outcome | `expected_layer` | Exact Derived Signal (`component`, `reason`, HTTP / Stat) |
 |---|---|---|---|---|
@@ -366,25 +366,25 @@ From `results/integration_baseline3_reasons_grep.txt` and `results/integration_b
 
 | Test ID | Attack / Flow | Mode | Input | Starting State | Expected Result (Observable) | `expected_layer` | File |
 |---|---|---|---|---|---|---|---|
-| **E2E-1.1/1.2** | Normal login & unlock | Secured | Valid `alaina` login + `POST /vehicle/veh01/command {unlock}` | Fresh app; `veh01` `locked`, `count=0`, `speed=0` | `200`, `ecu.state=="unlocked"`, `count==1`, telemetry `seq==2` `"unlocked"` | `N/A (Allowed)` | `tests/test_e2e_integration.py` |
+| **E2E-1.1/1.2** | Normal login & unlock | Secured | Valid `owner` login + `POST /vehicle/veh01/command {unlock}` | Fresh app; `veh01` `locked`, `count=0`, `speed=0` | `200`, `ecu.state=="unlocked"`, `count==1`, telemetry `seq==2` `"unlocked"` | `N/A (Allowed)` | `tests/test_e2e_integration.py` |
 | **E2E-1.3** | Expired token | Vuln / Sec | Unlock past TTL (`SimClock.advance(ttl+1)`) | Fresh app; logged in; `locked`, `count=0` | Vuln: `200`, `unlocked`, `count=1`. Sec: `401` (`token_expired`), `locked`, `count=0` | `"TokenAuth"` | `tests/test_sessions.py`, `run_member1_suite.py` |
 | **E2E-1.4** | Revoked token | Vuln / Sec | `POST /logout`, reuse same token | Fresh app; logged in; `locked`, `count=0` | Vuln: `200`, `unlocked`, `count=1`. Sec: `401` (`token_revoked`), `locked`, `count=0` | `"TokenAuth"` | `tests/test_sessions.py`, `run_member1_suite.py` |
-| **E2E-2.2/2.4** | IDOR read & unlock | Vuln / Sec | `alaina` calls `GET /vehicle/veh02/status` & `POST /vehicle/veh02/command` | Fresh app; `alaina` logged in; `veh02` `locked`, `count=0` | Vuln: `200`, reads/unlocks `veh02` (`count=1`). Sec: `403` (`not_owner`), `veh02` `locked`, `count=0` | `"Ownership"` | `tests/test_cloud_authorization.py`, `run_member2_suite.py` |
-| **E2E-2.5** | API abuse burst | Vuln / Sec | 50 rapid `/vehicle/veh01/status` requests from `alaina` (`/login` excluded) | Fresh app; `10/min` limit | Vuln: `50x 200`. Sec: `10x 200`, `40x 429` (`rate_limited`) | `"Rate Limiter"` | `tests/test_cloud_authorization.py`, `run_member2_suite.py` |
+| **E2E-2.2/2.4** | IDOR read & unlock | Vuln / Sec | `owner` calls `GET /vehicle/veh02/status` & `POST /vehicle/veh02/command` | Fresh app; `owner` logged in; `veh02` `locked`, `count=0` | Vuln: `200`, reads/unlocks `veh02` (`count=1`). Sec: `403` (`not_owner`), `veh02` `locked`, `count=0` | `"Ownership"` | `tests/test_cloud_authorization.py`, `run_member2_suite.py` |
+| **E2E-2.5** | API abuse burst | Vuln / Sec | 50 rapid `/vehicle/veh01/status` requests from `owner` (`/login` excluded) | Fresh app; `10/min` limit | Vuln: `50x 200`. Sec: `10x 200`, `40x 429` (`rate_limited`) | `"Rate Limiter"` | `tests/test_cloud_authorization.py`, `run_member2_suite.py` |
 | **E2E-3.2** | Cloud replay | Vuln / Sec | Capture `C1` at `CommandTap`, replay identical `C1` at `CommandTap` | Fresh app; `veh01` `locked`, `count=0` | Vuln: `count==2`. Sec: 2nd rejected (`duplicate_command`), `count==1` | `"TCU Replay Store"` | `tests/test_command_tap_and_trace.py`, `run_member3_suite.py` |
 | **E2E-4.2** | SMS spoof (unstructured) | Vuln / Sec | Spoofed owner number `"UNLOCK veh01"` | Fresh app; `veh01` `locked`, `count=0` | Vuln: unlocks (`count=1`). Sec: rejected (`invalid_json` at SMS parse), `locked`, `count=0` | `"SMS Parser"` | `tests/test_sms_integration.py`, `run_member4_suite.py` |
 | **E2E-4.3** | SMS spoof (wrong key / HMAC) | Vuln / Sec | Signed JSON w/ attacker key `b'X'*32` | Fresh app; `veh01` `locked`, `count=0` | Vuln: unlocks (`count=1`). Sec: rejected (`bad_hmac`), `locked`, `count=0` | `"TCU Validator"` | `tests/test_sms_integration.py`, `run_member4_suite.py` |
 | **E2E-5.1/5.2** | CAN injection | Vuln / Sec | `RogueNode` on `diagnostic` injects `0x2A0` unlock (speed `0`/`60`) | Fresh net; `veh01` `locked`, `count=0` | Vuln: unlocks (`count=1`). Sec: `no_route`, `0` `0x2A0` on `body`, `locked`, `count=0` | `"Gateway DROP"` | `run_member5_suite.py`, `tests/test_injection.py` |
 | **E2E-5.4** | Moving interlock | Vuln / Sec | Legitimate `tcu_send(0x2A0, unlock)` at speed `60` | Fresh net; `veh01` `locked`, `speed=60`, `count=0` | Vuln: unlocks (`count=1`). Sec: gateway forwards, ECU `speed_nonzero`, `locked`, `count=0` | `"Interlock reject"` | `run_member5_suite.py`, `tests/test_e2e_integration.py` |
 | **E2E-6.2/6.3** | Telemetry tamper & replay | Vuln / Sec | `alter_next(door="unlocked")` (`6.2`); `replay_next(seq=1)` (`6.3`) | Fresh app; `veh01` `locked` | Vuln: cloud shows `"unlocked"` while `ecu=="locked"`. Sec: `bad_hmac`/`stale_sequence`, retains `"locked"` | `"Telemetry Validator"` | `run_member6_suite.py`, `tests/test_member6_telemetry.py` |
-| **E2E-L1** | Rate-limit isolation & post-window legitimate | Secured | Own fresh state: `alaina` triggers `429` burst -> `chris` unlocks `veh02` -> `SimClock.advance(61.0)` -> `alaina` unlocks `veh01` | Fresh app + `SimClock` (no test-order dep) | `chris` `veh02` `200` (`count=1`, `veh01` untouched), then `alaina` `veh01` `200` (`count=1`) | `N/A (Allowed)` | `tests/test_e2e_integration.py` |
+| **E2E-L1** | Rate-limit isolation & post-window legitimate | Secured | Own fresh state: `owner` triggers `429` burst -> `chris` unlocks `veh02` -> `SimClock.advance(61.0)` -> `owner` unlocks `veh01` | Fresh app + `SimClock` (no test-order dep) | `chris` `veh02` `200` (`count=1`, `veh01` untouched), then `owner` `veh01` `200` (`count=1`) | `N/A (Allowed)` | `tests/test_e2e_integration.py` |
 
 ### Seven Single-Layer Mutation Tests (`tests/test_e2e_integration.py`)
 
 Each test isolates **one layer** without globally patching shared stdlib functions and asserts the suite row marks `FAIL`:
 
 1. **`test_mutation_token_check_disabled_fails`:** `SessionStore.secure = False` only -> expired/revoked token (`1.3`/`1.4`) unlocks door -> M1 row `FAIL`.
-2. **`test_mutation_ownership_check_disabled_fails`:** Bypass `owned()` only -> `alaina` unlocks `veh02` (`2.4`, `200`, `count=1`) -> M2 row `FAIL`.
+2. **`test_mutation_ownership_check_disabled_fails`:** Bypass `owned()` only -> `owner` unlocks `veh02` (`2.4`, `200`, `count=1`) -> M2 row `FAIL`.
 3. **`test_mutation_rate_limiter_disabled_fails`:** Bypass `RateLimiter.allow()` only -> 50 rapid `/vehicle/veh01/status` requests (`2.5`) all return `200` (`0x 429`) -> M2 row `FAIL`.
 4. **`test_mutation_tcu_replay_disabled_fails`:** Keep `Gateway.secure = True` (HMAC + freshness stay ON) and patch **only `gw.store.reserve`** to return sequential integers (`1, 2, ...` instead of `None` on duplicate, keeping `frame['counter']` valid) -> replaying `C1` (`3.2`) unlocks ECU twice (`count=2`) -> M3 row `FAIL`.
 5. **`test_mutation_tcu_hmac_disabled_fails`:** Keep `Gateway.secure = True` (freshness, `source == ingress`, and `Store.reserve` stay ON; `cloud_api/app.py:68` and `telemetry_validator.py:146` `hmac.compare_digest` calls stay untouched!) and patch **only `gw._verify_hmac = lambda _m, _k: True`** (`D-INT-8`) -> signed SMS with attacker key (`4.3`) unlocks ECU (`count=1`) -> M4 `4.3` row (`expected_layer="TCU Validator"`) `FAIL`.
@@ -431,7 +431,7 @@ Mapped 1-to-1 to `local_instructions/Connected_Vehicle_Group_Project_Plan.md`:
 - [ ] Normal command path (`login` -> `cloud` -> `tcu` -> `gateway 0x2A0` -> `ECU` unlock/lock) updates ECU state and increments per-vehicle `execution_count` by `1`.
 - [ ] Normal telemetry path (`ECU 0x2A1` -> `gateway` -> `VehicleTelemetryBridge` -> `TelemetryValidator`) updates `/vehicle/<vid>/status` and `/monitor/status`.
 - [ ] Live SMS path routes through `SMSAdapter` -> shared `tcu_gateway.Gateway` -> `VehicleNetwork.tcu_send`.
-- [ ] Two isolated accounts (`alaina`/`veh01`, `chris`/`veh02`) verified with distinct keys, networks, replay stores, rate-limit buckets, and telemetry.
+- [ ] Two isolated accounts (`owner`/`veh01`, `chris`/`veh02`) verified with distinct keys, networks, replay stores, rate-limit buckets, and telemetry.
 - [ ] Attack 1 (`1.3`, `1.4` Expired/Revoked Token): vulnerable executes (`200`), secured rejected at `"TokenAuth"` (`401`, count `0`).
 - [ ] Attack 2 (`2.2`, `2.4` IDOR): vulnerable accesses `veh02`, secured rejected at `"Ownership"` (`403`, `veh02` count `0`).
 - [ ] Attack 3 (`3.2` Cloud Replay via `CommandTap`): vulnerable executes twice (`count==2`), secured rejected at `"TCU Replay Store"` (`duplicate_command`, `count==1`).
@@ -440,6 +440,6 @@ Mapped 1-to-1 to `local_instructions/Connected_Vehicle_Group_Project_Plan.md`:
 - [ ] Attack 5 (`5.1`, `5.2`, `5.4` CAN Injection & Interlock): diagnostic `0x2A0` stopped by `"Gateway DROP"` (`0` frames on `body`); moving TCU unlock stopped by `"Interlock reject"` (`speed_nonzero`); parked TCU unlock succeeds (`count==1`).
 - [ ] Attack 6 (`6.2`, `6.3` Telemetry Tamper/Replay): vulnerable corrupts cloud view; secured rejected by `"Telemetry Validator"`, retaining last verified state.
 - [ ] Supporting Test (`2.5` API Abuse): vulnerable returns `50x 200`; secured stopped by `"Rate Limiter"` (`10x 200`, `40x 429`; `/login` excluded).
-- [ ] Legitimate requests succeed in secured mode under isolated `E2E-L1` state (including `chris`/`veh02` during `alaina` throttle and `alaina`/`veh01` after `61s` advance).
+- [ ] Legitimate requests succeed in secured mode under isolated `E2E-L1` state (including `chris`/`veh02` during `owner` throttle and `owner`/`veh01` after `61s` advance).
 - [ ] All **7** single-layer mutation tests fail their corresponding suite rows as expected.
 - [ ] Deliverables complete & tracked: `run_all.py`, `run_server.py`, unified `README.md`, `docs/architecture.png`, `results/member1..6.csv`, `results/consolidated.csv`, `results/pytest_full.txt`, `results/tcu_gateway_rerun.txt`, manual UI & monitor screenshots, and report.

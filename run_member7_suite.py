@@ -32,10 +32,10 @@ class _Clock:
 
 CASES = (
     {"test_id": "7.1", "attack": "- (legitimate)", "is_legitimate": True,
-     "input": "alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",
+     "input": "owner logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",
      "expected": {False: "N/A (Allowed)", True: "N/A (Allowed)"}},
     {"test_id": "7.2", "attack": "Password brute force", "is_legitimate": False,
-     "input": "29 wrong passwords for alaina, then the right one",
+     "input": "29 wrong passwords for owner, then the right one",
      "expected": {False: "N/A (Allowed)", True: "Login Guard"}},
     {"test_id": "7.3", "attack": "Credential store leak", "is_legitimate": False,
      "input": "attacker logs in with the value read from the leaked user store",
@@ -90,7 +90,7 @@ def _chrono(journal) -> list[dict]:
     return journal.snapshot(1000)[::-1]
 
 
-def _login(c, user="alaina", pw=None):
+def _login(c, user="owner", pw=None):
     r = c.post("/login", json={"username": user, "password": LAB_USERS[user] if pw is None else pw})
     tok = (r.get_json() or {}).get("token")
     return r, ({"Authorization": f"Bearer {tok}"} if tok else {})
@@ -122,12 +122,12 @@ def run_case(case: dict, secure: bool, app_mutator=None):
     elif tid == "7.2":
         start = len(_chrono(journal))
         for i in range(29):
-            c.post("/login", json={"username": "alaina", "password": f"guess{i}"})
+            c.post("/login", json={"username": "owner", "password": f"guess{i}"})
         r, _ = _login(c)
         status = r.status_code
         state_ok = (status == 429) if secure else (status == 200)
     elif tid == "7.3":
-        leaked = app.config["CREDENTIALS"].records["alaina"]
+        leaked = app.config["CREDENTIALS"].records["owner"]
         start = len(_chrono(journal))
         r, _ = _login(c, pw=leaked)
         status = r.status_code

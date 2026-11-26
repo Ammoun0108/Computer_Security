@@ -15,7 +15,7 @@ CASES = (
         "test_id": "2.1",
         "attack": "- (legitimate)",
         "is_legitimate": True,
-        "input": "alaina unlocks own veh01 via POST /vehicle/veh01/command",
+        "input": "owner unlocks own veh01 via POST /vehicle/veh01/command",
         "expected": {
             False: (200, "unlocked", 1, "N/A (Allowed)"),
             True: (200, "unlocked", 1, "N/A (Allowed)"),
@@ -25,7 +25,7 @@ CASES = (
         "test_id": "2.2",
         "attack": "IDOR status read",
         "is_legitimate": False,
-        "input": "alaina calls GET /vehicle/veh02/status",
+        "input": "owner calls GET /vehicle/veh02/status",
         "expected": {
             False: (200, "locked", 0, "N/A (Allowed)"),
             True: (403, "locked", 0, "Ownership"),
@@ -45,7 +45,7 @@ CASES = (
         "test_id": "2.4",
         "attack": "IDOR door unlock",
         "is_legitimate": False,
-        "input": "alaina calls POST /vehicle/veh02/command {unlock}",
+        "input": "owner calls POST /vehicle/veh02/command {unlock}",
         "expected": {
             False: (200, "unlocked", 1, "N/A (Allowed)"),
             True: (403, "locked", 0, "Ownership"),
@@ -55,7 +55,7 @@ CASES = (
         "test_id": "2.5",
         "attack": "API abuse burst",
         "is_legitimate": False,
-        "input": "alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded)",
+        "input": "owner sends 50 rapid GET /vehicle/veh01/status (/login excluded)",
         "expected": {
             False: (200, "locked", 0, "N/A (Allowed)"),
             True: (429, "locked", 0, "Rate Limiter"),
@@ -65,7 +65,7 @@ CASES = (
         "test_id": "2.6",
         "attack": "- (rate-limit isolation)",
         "is_legitimate": True,
-        "input": "alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01",
+        "input": "owner throttled -> chris unlocks veh02 -> +61s owner unlocks veh01",
         "expected": {
             False: (200, "unlocked", 1, "N/A (Allowed)"),
             True: (200, "unlocked", 1, "N/A (Allowed)"),
@@ -102,12 +102,12 @@ def run_case(case: dict, *, secure: bool, app_mutator=None) -> tuple[dict[str, s
         codes: list[int] = []
 
         if test_id == "2.1":
-            h = _login(client, "alaina", test_id)
+            h = _login(client, "owner", test_id)
             resp = client.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)
             last_code = resp.status_code
         elif test_id == "2.2":
             target_vid = "veh02"
-            h = _login(client, "alaina", test_id)
+            h = _login(client, "owner", test_id)
             resp = client.get("/vehicle/veh02/status", headers=h)
             last_code = resp.status_code
         elif test_id == "2.3":
@@ -119,15 +119,15 @@ def run_case(case: dict, *, secure: bool, app_mutator=None) -> tuple[dict[str, s
             last_code = resp.status_code
         elif test_id == "2.4":
             target_vid = "veh02"
-            h = _login(client, "alaina", test_id)
+            h = _login(client, "owner", test_id)
             resp = client.post("/vehicle/veh02/command", json={"action": "unlock"}, headers=h)
             last_code = resp.status_code
         elif test_id == "2.5":
-            h = _login(client, "alaina", test_id)
+            h = _login(client, "owner", test_id)
             codes = [client.get("/vehicle/veh01/status", headers=h).status_code for _ in range(50)]
             last_code = codes[-1]
         else:  # 2.6
-            h_a = _login(client, "alaina", test_id)
+            h_a = _login(client, "owner", test_id)
             h_c = _login(client, "chris", test_id)
             h_burst = {"Authorization": h_a["Authorization"], "X-Test-Id": f"{test_id}-burst"}
             for _ in range(11):

@@ -1,13 +1,13 @@
 ﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
-2.1,- (legitimate),M2,Vulnerable,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),-
-2.1,- (legitimate),M2,Secured,alaina unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),PASS
-2.2,IDOR status read,M2,Vulnerable,alaina calls GET /vehicle/veh02/status,N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0),(baseline)
-2.2,IDOR status read,M2,Secured,alaina calls GET /vehicle/veh02/status,Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.1,- (legitimate),M2,Vulnerable,owner unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),-
+2.1,- (legitimate),M2,Secured,owner unlocks own veh01 via POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; veh01: UNLOCKED; exec count: 1),PASS
+2.2,IDOR status read,M2,Vulnerable,owner calls GET /vehicle/veh02/status,N/A (Allowed) (http_200; HTTP 200; veh02: LOCKED; exec count: 0),(baseline)
+2.2,IDOR status read,M2,Secured,owner calls GET /vehicle/veh02/status,Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
 2.3,- (owner veh02),M2,Vulnerable,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),-
 2.3,- (owner veh02),M2,Secured,chris reads & unlocks own veh02 via /vehicle/veh02/*,N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),PASS
-2.4,IDOR door unlock,M2,Vulnerable,alaina calls POST /vehicle/veh02/command {unlock},N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),(baseline)
-2.4,IDOR door unlock,M2,Secured,alaina calls POST /vehicle/veh02/command {unlock},Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
-2.5,API abuse burst,M2,Vulnerable,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),N/A (Allowed) (http_200; 200x50 429x0),(baseline)
-2.5,API abuse burst,M2,Secured,alaina sends 50 rapid GET /vehicle/veh01/status (/login excluded),Rate Limiter (rate_limited; 200x10 429x40),PASS
-2.6,- (rate-limit isolation),M2,Vulnerable,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),-
-2.6,- (rate-limit isolation),M2,Secured,alaina throttled -> chris unlocks veh02 -> +61s alaina unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),PASS
+2.4,IDOR door unlock,M2,Vulnerable,owner calls POST /vehicle/veh02/command {unlock},N/A (Allowed) (accepted; HTTP 200; veh02: UNLOCKED; exec count: 1),(baseline)
+2.4,IDOR door unlock,M2,Secured,owner calls POST /vehicle/veh02/command {unlock},Ownership (not_owner; HTTP 403; veh02: LOCKED; exec count: 0),PASS
+2.5,API abuse burst,M2,Vulnerable,owner sends 50 rapid GET /vehicle/veh01/status (/login excluded),N/A (Allowed) (http_200; 200x50 429x0),(baseline)
+2.5,API abuse burst,M2,Secured,owner sends 50 rapid GET /vehicle/veh01/status (/login excluded),Rate Limiter (rate_limited; 200x10 429x40),PASS
+2.6,- (rate-limit isolation),M2,Vulnerable,owner throttled -> chris unlocks veh02 -> +61s owner unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),-
+2.6,- (rate-limit isolation),M2,Secured,owner throttled -> chris unlocks veh02 -> +61s owner unlocks veh01,N/A (Allowed) (accepted; veh01=unlocked/1 veh02=unlocked/1),PASS

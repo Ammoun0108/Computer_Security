@@ -56,7 +56,7 @@ def test_no_secrets_or_tokens_in_events():
     with tempfile.TemporaryDirectory() as tmp:
         app = create_app(secure=True, db=str(Path(tmp) / "app.sqlite"))
         c = app.test_client()
-        r = c.post("/login", json={"username": "alaina", "password": LAB_USERS["alaina"]})
+        r = c.post("/login", json={"username": "owner", "password": LAB_USERS["owner"]})
         tok = r.get_json()["token"]
         h = {"Authorization": f"Bearer {tok}"}
         c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)
@@ -66,7 +66,7 @@ def test_no_secrets_or_tokens_in_events():
         journal: EventJournal = app.config["EVENTS"]
         serialized = json.dumps(journal.snapshot())
         assert tok not in serialized
-        assert LAB_USERS["alaina"] not in serialized
+        assert LAB_USERS["owner"] not in serialized
         assert "hmac" not in serialized.lower()
 
 

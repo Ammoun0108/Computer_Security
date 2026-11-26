@@ -18,7 +18,7 @@ def test_command_tap_replay_vuln_vs_sec_real_ecu():
         sim_v, _ = epoch_sim_clock()
         app_v = create_app(secure=False, clock=sim_v.now, db=str(Path(tmp) / "v.sqlite"))
         c_v = app_v.test_client()
-        h_v = _login(c_v, "alaina")
+        h_v = _login(c_v, "owner")
         tap_v = app_v.config["COMMAND_TAP"]
 
         r1_v = c_v.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h_v)
@@ -35,7 +35,7 @@ def test_command_tap_replay_vuln_vs_sec_real_ecu():
         sim_s, _ = epoch_sim_clock()
         app_s = create_app(secure=True, clock=sim_s.now, db=str(Path(tmp) / "s.sqlite"))
         c_s = app_s.test_client()
-        h_s = _login(c_s, "alaina")
+        h_s = _login(c_s, "owner")
         tap_s = app_s.config["COMMAND_TAP"]
 
         r1_s = c_s.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h_s)
@@ -54,7 +54,7 @@ def test_x_test_id_propagates_to_ecu_and_telemetry_events():
         sim_clock, _ = epoch_sim_clock()
         app = create_app(secure=True, clock=sim_clock.now, db=str(Path(tmp) / "trace.sqlite"))
         c = app.test_client()
-        h = _login(c, "alaina")
+        h = _login(c, "owner")
         h["X-Test-Id"] = "TRACE-HTTP-1"
 
         r = c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)

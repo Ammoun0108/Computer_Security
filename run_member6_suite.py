@@ -83,7 +83,7 @@ def run_case(
         if test_id == "6.1":
             r_login = client.post(
                 "/login",
-                json={"username": "alaina", "password": LAB_USERS["alaina"]},
+                json={"username": "owner", "password": LAB_USERS["owner"]},
                 headers={"X-Test-Id": f"{test_id}-login"},
             )
             assert r_login.status_code == 200

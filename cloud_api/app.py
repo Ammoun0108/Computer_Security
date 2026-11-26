@@ -514,7 +514,7 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         user, _, err = auth()
         if err:
             return err
-        if user != 'alaina':  # lab-only monitoring administrator
+        if user != 'owner':  # lab-only monitoring administrator
             return jsonify(error='forbidden'), 403
         return None
 

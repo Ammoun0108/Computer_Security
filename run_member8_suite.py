@@ -62,13 +62,13 @@ class Lab:
         self.c = self.app.test_client()
         self.journal = self.app.config["EVENTS"]
         self.net = self.app.config["VEHICLES"]["veh01"]
-        self.h_alaina = self.login("alaina")
-        self.phone = PhoneWallet("alaina")
+        self.h_owner = self.login("owner")
+        self.phone = PhoneWallet("owner")
         self.zt = bool(self.app.config["ZERO_TRUST"])
         if self.zt:
             self.secure_message(self.phone.pair_request("veh01", self.clock()))
             self.c.post("/lab/vehicle/veh01/cabin/approve", json={"key_id": self.phone.key_id},
-                        headers=self.h_alaina)
+                        headers=self.h_owner)
         self.mark()
 
     def login(self, user: str, pw: str | None = None) -> dict:
@@ -77,14 +77,14 @@ class Lab:
 
     def secure_message(self, msg, headers=None):
         return self.c.post("/vehicle/veh01/secure-message", json={"message": msg},
-                           headers=headers or self.h_alaina)
+                           headers=headers or self.h_owner)
 
     def command(self, action: str, headers=None, phone: PhoneWallet | None = None, vid: str = "veh01"):
         self.clock.t += 1
         body = {"action": action}
         if self.zt and phone is not None:
             body["intent"] = phone.intent(vid, action, self.clock())
-        return self.c.post(f"/vehicle/{vid}/command", json=body, headers=headers or self.h_alaina)
+        return self.c.post(f"/vehicle/{vid}/command", json=body, headers=headers or self.h_owner)
 
     def park(self):
         self.net.speed_sender.set_speed(0)
@@ -167,7 +167,7 @@ def case_8_5(lab: Lab):
     Baseline = same vault with no cooling-off (immediate ownership on in-car approval)."""
     thief = PhoneWallet("thief")
     lab.secure_message(thief.pair_request("veh01", lab.clock()))
-    lab.c.post("/lab/vehicle/veh01/cabin/approve", json={"key_id": thief.key_id}, headers=lab.h_alaina)
+    lab.c.post("/lab/vehicle/veh01/cabin/approve", json={"key_id": thief.key_id}, headers=lab.h_owner)
     lab.clock.t += 60
     lab.secure_message(lab.phone.cancel_pending("veh01", thief.key_id, lab.clock()))
     lab.clock.t += 3600
@@ -190,7 +190,7 @@ def case_8_6(lab: Lab):
                                               actions=["lock", "unlock"], expires_at=int(lab.clock()) + 86400))
         h = lab.login("chris")
     else:
-        h = lab.login("alaina")  # friend logs in with the owner's shared password
+        h = lab.login("owner")  # friend logs in with the owner's shared password
     lab.command("lock", headers=h, phone=friend)
     lab.park()
     lab.mark()

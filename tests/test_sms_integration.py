@@ -99,7 +99,7 @@ def test_sms_cannot_replay_cloud_command_id():
         sim_clock, int_clock = epoch_sim_clock()
         app = create_app(secure=True, clock=sim_clock.now, db=str(Path(tmp) / "shared.sqlite"))
         c = app.test_client()
-        h = _login(c, "alaina")
+        h = _login(c, "owner")
         tap = app.config["COMMAND_TAP"]
 
         r_cloud = c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h)

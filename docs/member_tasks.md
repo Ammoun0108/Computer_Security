@@ -87,7 +87,7 @@ Member 2 builds the cloud-side API that authenticates users, enforces vehicle ow
 ### What to build
 
 - REST API with endpoints: `/login`, `/logout`, `/vehicles`, `/vehicle/<vid>/status`, `/vehicle/<vid>/command`, `/vehicle/<vid>/speed` (`api/` Node prototype deprecated per `D-INT-1`; see `api/DEPRECATED.md`).
-- Two user accounts and two vehicle records with distinct ownership (`testing/lab_fixtures.py`: `alaina`/`veh01`, `chris`/`veh02`).
+- Two user accounts and two vehicle records with distinct ownership (`testing/lab_fixtures.py`: `owner`/`veh01`, `chris`/`veh02`).
 - Server-side session/token store with expiration and revocation support (`cloud_api/sessions.py`, shared with Member 1).
 - Ownership check (`OWNER_CHECK`): on every `/vehicle/<vid>/*` request, verify the authenticated user owns the requested vehicle.
 - Rate limiter (`cloud_api/rate_limiter.py`): per-user request cap (`10 req/60s` on `/vehicle/*`, `/login` excluded).

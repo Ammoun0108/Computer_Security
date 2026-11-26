@@ -1,8 +1,8 @@
 ﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
-7.1,- (legitimate),M7,Vulnerable,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),-
-7.1,- (legitimate),M7,Secured,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),PASS
-7.2,Password brute force,M7,Vulnerable,"29 wrong passwords for alaina, then the right one",N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
-7.2,Password brute force,M7,Secured,"29 wrong passwords for alaina, then the right one",Login Guard (account_locked; HTTP 429; Door: LOCKED),PASS
+7.1,- (legitimate),M7,Vulnerable,"owner logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),-
+7.1,- (legitimate),M7,Secured,"owner logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),PASS
+7.2,Password brute force,M7,Vulnerable,"29 wrong passwords for owner, then the right one",N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
+7.2,Password brute force,M7,Secured,"29 wrong passwords for owner, then the right one",Login Guard (account_locked; HTTP 429; Door: LOCKED),PASS
 7.3,Credential store leak,M7,Vulnerable,attacker logs in with the value read from the leaked user store,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
 7.3,Credential store leak,M7,Secured,attacker logs in with the value read from the leaked user store,Password Hashing (bad_credentials; HTTP 401; Door: LOCKED),PASS
 7.4,Compromised body-bus ECU,M7,Vulnerable,node on the door ECU's own segment injects 0x2A0 unlock (parked),N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)

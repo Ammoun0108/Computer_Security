@@ -210,7 +210,7 @@ def test_provenance_flags_injection_replay_and_suppression():
                                policy_path="vehicle_net/routing_policy_full.json")
     net.install_extensions(provenance=prov)  # legacy car: no SecOC
     park(net)
-    prov.record_intent("c1", "veh01", "unlock", "alaina", signed=False)
+    prov.record_intent("c1", "veh01", "unlock", "owner", signed=False)
     net.tcu_send(action_frame("unlock", trace={"command_id": "c1"}),
                  before_send=lambda f: prov.expect_actuation(f, "veh01", "unlock", "c1", "tcu"))
     assert [a.reason for a in prov.alerts] == []
@@ -323,7 +323,7 @@ def _client(**cfg):
     clock = FakeClock()
     app = create_app(config=TestbedConfig.from_mode("secured", **cfg), clock=clock)
     c = app.test_client()
-    tok = c.post("/login", json={"username": "alaina", "password": LAB_USERS["alaina"]}).get_json()["token"]
+    tok = c.post("/login", json={"username": "owner", "password": LAB_USERS["owner"]}).get_json()["token"]
     return app, c, {"Authorization": f"Bearer {tok}"}, clock
 
 
@@ -353,7 +353,7 @@ def test_remote_start_interlocks_and_timeout():
 
 def test_zero_trust_api_requires_owner_intent_and_reassigned_cloud_owner_fails():
     app, c, h, clock = _client(zero_trust=True)
-    owner = PhoneWallet("alaina")
+    owner = PhoneWallet("owner")
     c.post("/vehicle/veh01/secure-message", json={"message": owner.pair_request("veh01", clock())}, headers=h)
     assert c.post("/lab/vehicle/veh01/cabin/approve", json={"key_id": owner.key_id}, headers=h).status_code == 200
     assert c.post("/vehicle/veh01/command", json={"action": "unlock"}, headers=h).status_code == 400

@@ -38,8 +38,8 @@ Start the unified testbed server on `http://127.0.0.1:5001/`:
 ```
 
 - Driver Phone UI: `http://127.0.0.1:5001/`
-- Monitoring Dashboard: `http://127.0.0.1:5001/monitor` *(log in as `alaina`)*
-- Lab demo credentials live exclusively in [`testing/lab_fixtures.py`](testing/lab_fixtures.py) (`alaina`/`alaina-pass` owns `veh01`; `chris`/`chris-pass` owns `veh02`).
+- Monitoring Dashboard: `http://127.0.0.1:5001/monitor` *(log in as `owner`)*
+- Lab demo credentials live exclusively in [`testing/lab_fixtures.py`](testing/lab_fixtures.py) (`owner`/`owner-pass` owns `veh01`; `chris`/`chris-pass` owns `veh02`).
 
 ## Running Tests & Suites
 

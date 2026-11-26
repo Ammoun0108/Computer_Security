@@ -2,12 +2,12 @@
 """Centralized lab demo accounts, vehicle ownership, and SMS phone numbers."""
 
 LAB_USERS: dict[str, str] = {
-    "alaina": "alaina-pass",
+    "owner": "owner-pass",
     "chris": "chris-pass",
 }
 
 LAB_OWNERS: dict[str, str] = {
-    "veh01": "alaina",
+    "veh01": "owner",
     "veh02": "chris",
 }
 

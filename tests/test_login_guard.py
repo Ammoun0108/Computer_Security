@@ -41,7 +41,7 @@ def test_secured_store_never_holds_plaintext():
 def test_vulnerable_store_is_plaintext_baseline():
     store = CredentialStore(LAB_USERS, secure=False)
     assert store.records == LAB_USERS
-    assert store.verify("alaina", LAB_USERS["alaina"])
+    assert store.verify("owner", LAB_USERS["owner"])
 
 
 # --- lockout logic ----------------------------------------------------------
@@ -50,29 +50,29 @@ def test_guard_locks_after_max_failures_and_expires():
     clock = FakeClock()
     g = LoginGuard(max_failures=3, window_s=60, lockout_s=120, clock=clock)
     for _ in range(3):
-        assert g.check("alaina", "1.2.3.4") is None
-        g.record_failure("alaina", "1.2.3.4")
-    assert g.check("alaina", "1.2.3.4") == "account_locked"
+        assert g.check("owner", "1.2.3.4") is None
+        g.record_failure("owner", "1.2.3.4")
+    assert g.check("owner", "1.2.3.4") == "account_locked"
     clock.t += 121
-    assert g.check("alaina", "1.2.3.4") is None
+    assert g.check("owner", "1.2.3.4") is None
 
 
 def test_guard_failures_outside_window_do_not_count():
     clock = FakeClock()
     g = LoginGuard(max_failures=3, window_s=10, lockout_s=60, clock=clock)
     for _ in range(5):
-        g.record_failure("alaina", None)
+        g.record_failure("owner", None)
         clock.t += 11
-    assert g.check("alaina", None) is None
+    assert g.check("owner", None) is None
 
 
 def test_success_resets_user_counter():
     g = LoginGuard(max_failures=3, clock=FakeClock())
-    g.record_failure("alaina", None)
-    g.record_failure("alaina", None)
-    g.record_success("alaina", None)
-    g.record_failure("alaina", None)
-    assert g.check("alaina", None) is None
+    g.record_failure("owner", None)
+    g.record_failure("owner", None)
+    g.record_success("owner", None)
+    g.record_failure("owner", None)
+    assert g.check("owner", None) is None
 
 
 def test_client_throttle_stops_password_spraying_across_users():
@@ -86,8 +86,8 @@ def test_client_throttle_stops_password_spraying_across_users():
 def test_guard_disabled_in_vulnerable_mode():
     g = LoginGuard(max_failures=1, secure=False, clock=FakeClock())
     for _ in range(50):
-        g.record_failure("alaina", "x")
-    assert g.check("alaina", "x") is None
+        g.record_failure("owner", "x")
+    assert g.check("owner", "x") is None
 
 
 # --- through the API --------------------------------------------------------
@@ -96,24 +96,24 @@ def test_api_brute_force_locked_in_secured_mode():
     clock = FakeClock()
     app = create_app(config=TestbedConfig.from_mode("secured"), clock=clock)
     c = app.test_client()
-    codes = [_login(c, "alaina", f"guess{i}").status_code for i in range(5)]
+    codes = [_login(c, "owner", f"guess{i}").status_code for i in range(5)]
     assert codes == [401] * 5
-    r = _login(c, "alaina", LAB_USERS["alaina"])
+    r = _login(c, "owner", LAB_USERS["owner"])
     assert r.status_code == 429 and r.get_json()["error"] == "account_locked"
     # other users are unaffected
     assert _login(c, "chris", LAB_USERS["chris"]).status_code == 200
     reasons = [e["reason"] for e in app.config["EVENTS"].snapshot()]
     assert "account_locked" in reasons
     clock.t += app.config["CONFIG"].login_lockout_s + 1
-    assert _login(c, "alaina", LAB_USERS["alaina"]).status_code == 200
+    assert _login(c, "owner", LAB_USERS["owner"]).status_code == 200
 
 
 def test_api_brute_force_succeeds_in_vulnerable_mode():
     app = create_app(config=TestbedConfig.from_mode("vulnerable"))
     c = app.test_client()
     for i in range(30):
-        assert _login(c, "alaina", f"guess{i}").status_code == 401
-    assert _login(c, "alaina", LAB_USERS["alaina"]).status_code == 200
+        assert _login(c, "owner", f"guess{i}").status_code == 401
+    assert _login(c, "owner", LAB_USERS["owner"]).status_code == 200
 
 
 def test_security_headers_only_in_secured_mode():

@@ -18,7 +18,7 @@ CASES = (
         "test_id": "3.1",
         "attack": "- (legitimate)",
         "is_legitimate": True,
-        "input": "alaina signed cloud unlock veh01 via CommandTap -> Gateway -> ECU",
+        "input": "owner signed cloud unlock veh01 via CommandTap -> Gateway -> ECU",
         "expected": {
             False: (True, "unlocked", 1, "N/A (Allowed)"),
             True: (True, "unlocked", 1, "N/A (Allowed)"),
@@ -85,7 +85,7 @@ def run_case(case: dict, *, secure: bool, app_mutator=None) -> tuple[dict[str, s
         tap = app.config["COMMAND_TAP"]
         r_login = client.post(
             "/login",
-            json={"username": "alaina", "password": LAB_USERS["alaina"]},
+            json={"username": "owner", "password": LAB_USERS["owner"]},
             headers={"X-Test-Id": f"{test_id}-login"},
         )
         assert r_login.status_code == 200
