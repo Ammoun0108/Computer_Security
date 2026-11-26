@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import repo_paths  # noqa: F401
 from monitoring.results_table import collect_results, write_consolidated
 
 MEMBER_SUITES = (
@@ -14,6 +15,7 @@ MEMBER_SUITES = (
     "run_member4_suite.py",
     "run_member5_suite.py",
     "run_member6_suite.py",
+    "run_member7_suite.py",
 )
 
 

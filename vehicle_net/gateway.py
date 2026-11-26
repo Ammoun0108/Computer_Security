@@ -63,6 +63,17 @@ class RoutingPolicy:
 
         return cls(rules, segments, local_ids)
 
+    def expected_ids(self) -> dict[str, set[int]]:
+        """Arbitration IDs that may legitimately appear on each segment
+        (rule sources, rule destinations, and local traffic). Used by the CAN IDS."""
+        out: dict[str, set[int]] = {seg: set() for seg in self._segments}
+        for (src, arb_id), dst in self._rules.items():
+            out[src].add(arb_id)
+            out[dst].add(arb_id)
+        for seg, arb_id in self._local_ids:
+            out[seg].add(arb_id)
+        return out
+
     def decide(self, arb_id: int, from_segment: str) -> Decision:
         """Default deny: unknown (segment, ID) pairs are dropped."""
         key = (from_segment, arb_id)

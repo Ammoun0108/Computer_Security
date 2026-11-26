@@ -9,6 +9,8 @@ Simulated connected-vehicle ecosystem demonstrating end-to-end command delivery,
 3. **CAN Network & Door ECU (`vehicle_net/`, `shared/`):** `VehicleTelemetryBridge` translates validated TCU commands into classical CAN `0x2A0` frames on `VehicleNetwork`, enforced by `CentralGateway` routing allowlists (default deny) and `DoorLockECU` speed interlocks (`0x1F0`, 1.0s staleness).
 4. **Signed Telemetry & Monitoring (`monitoring/`):** `DoorLockECU` `0x2A1` status frames are signed by `TelemetryPublisher` (`HMAC-SHA256` + monotonic sequence) and verified by `TelemetryValidator` into `EventJournal`, served on `/monitor`.
 
+5. **Hardening extensions (Member 7):** login brute-force lockout and PBKDF2 password hashing (`cloud_api/login_guard.py`), SecOC-style CAN message authentication on `0x2A0` (`vehicle_net/secoc.py`), a passive CAN intrusion detection system (`vehicle_net/can_ids.py`), command-key rotation (`cloud_api/key_rotation.py`, `POST /admin/rotate-keys`), security headers, and optional HTTPS. See [`docs/hardening.md`](docs/hardening.md).
+
 ## Setup
 
 Use Python 3.10+ (validated on Python 3.14.8):
@@ -37,6 +39,10 @@ Start the unified testbed server on `http://127.0.0.1:5001/`:
 
 ## Running Tests & Suites
 
+No install step is required to run the tests or scripts: `pytest` and every script find the
+`tcu-gateway/` package on their own (see `repo_paths.py`). `pip install --no-build-isolation -e .`
+is still supported, and enables one extra test that checks the installed package.
+
 Run the full automated test suites:
 
 ```powershell
@@ -44,10 +50,32 @@ Run the full automated test suites:
 .\.venv\Scripts\python.exe -m unittest discover -s tcu-gateway/tests -v
 ```
 
-Run the consolidated before-and-after evaluation across all six members:
+Run the consolidated before-and-after evaluation across all seven members:
 
 ```powershell
 .\.venv\Scripts\python.exe run_all.py
 ```
 
-Outputs are saved under `results/` (`results/member1.csv` .. `results/member6.csv`, `results/consolidated.csv`, `results/member6_events.jsonl`, `results/pytest_full.txt`). Individual member suites (`run_member1_suite.py` .. `run_member6_suite.py`) can also be executed directly.
+Outputs are saved under `results/` (`results/member1.csv` .. `results/member7.csv`, `results/consolidated.csv`, `results/member6_events.jsonl`, `results/pytest_full.txt`). Individual member suites (`run_member1_suite.py` .. `run_member7_suite.py`) can also be executed directly.
+
+
+## HTTPS (optional)
+
+Without HTTPS, passwords and session tokens cross the network in clear text. To serve over HTTPS:
+
+```powershell
+# throwaway self-signed certificate (needs the 'cryptography' package)
+.\.venv\Scripts\python.exe run_server.py --mode secured --tls-adhoc
+
+# or your own certificate
+openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 30 -subj "/CN=localhost"
+.\.venv\Scripts\python.exe run_server.py --mode secured --tls-cert lab.crt --tls-key lab.key
+```
+
+## Member 7 attack scripts
+
+```powershell
+.\.venv\Scripts\python.exe attacks\brute_force.py   # 7.2 password brute force, 7.3 leaked credential store
+.\.venv\Scripts\python.exe attacks\can_secoc.py     # 7.4-7.6 compromised CAN nodes + CAN replay, 7.7 bus flood (IDS)
+.\.venv\Scripts\python.exe attacks\stolen_key.py    # 7.8 stolen command key after rotation
+```

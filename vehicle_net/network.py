@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from shared.can_frame import CanFrame
 from shared.security_events import EventSink
 from .modes import SecurityMode
@@ -6,6 +8,8 @@ from .segment import CanSegment
 from .door_ecu import DoorLockECU
 from .speed_sender import SpeedSender
 from .gateway import CentralGateway, RoutingPolicy
+from .secoc import SecOCReceiver, SecOCSender
+from shared.can_frame import DOOR_CMD_ID
 
 
 class VehicleNetwork:
@@ -19,14 +23,26 @@ class VehicleNetwork:
         self.gateway: CentralGateway | None = None
         self.ecu: DoorLockECU | None = None
         self.speed_sender: SpeedSender | None = None
+        self.secoc_sender: SecOCSender | None = None
+        self.ids = None
 
     @classmethod
     def build(cls, vehicle_id: str, mode: SecurityMode,
               clock: SimClock, sink: EventSink,
-              policy_path: str = "vehicle_net/routing_policy.json") -> "VehicleNetwork":
+              policy_path: str = "vehicle_net/routing_policy.json",
+              can_auth_key: bytes | None = None,
+              ids: bool = False) -> "VehicleNetwork":
         """SECURED: three segments + gateway.
-        VULNERABLE: one flat segment, every node attached to it."""
+        VULNERABLE: one flat segment, every node attached to it.
+
+        can_auth_key (secured only): the TCU signs door commands and the door
+        ECU rejects any 0x2A0 frame without a valid MAC and fresh counter.
+        ids (secured only): attach a passive CAN intrusion detector to every segment."""
         net = cls(vehicle_id, mode, clock, sink)
+        # Relative policy paths used to work only when started from the repo root.
+        pp = Path(policy_path)
+        if not pp.is_absolute() and not pp.exists():
+            policy_path = str(Path(__file__).resolve().parent.parent / pp)
         if mode == SecurityMode.VULNERABLE:
             flat_seg = CanSegment("flat")
             net.speed_sender = SpeedSender(clock)
@@ -55,6 +71,13 @@ class VehicleNetwork:
 
             net.ecu = DoorLockECU(vehicle_id, mode, clock, sink)
             net.ecu.attach(net.segments["body"])
+
+            if can_auth_key is not None:
+                net.secoc_sender = SecOCSender(can_auth_key)
+                net.ecu.secoc = SecOCReceiver(can_auth_key)
+            if ids:
+                from .can_ids import CanIDS
+                net.ids = CanIDS.for_network(net, policy_path)
             return net
 
     def segment(self, name: str) -> CanSegment:
@@ -67,5 +90,7 @@ class VehicleNetwork:
     def tcu_send(self, frame: CanFrame) -> None:
         """Entry point Member 3's TCU calls: sends onto the telematics segment."""
         telematics_seg = self.segment("telematics")
+        if self.secoc_sender is not None and frame.arb_id == DOOR_CMD_ID:
+            frame = self.secoc_sender.protect(frame)
         stamped_frame = frame.with_sender("tcu")
         telematics_seg.broadcast(stamped_frame, sender=None)

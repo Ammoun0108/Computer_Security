@@ -1,5 +1,8 @@
 import argparse
+import ssl
 from pathlib import Path
+
+import repo_paths  # noqa: F401  (makes tcu_gateway importable)
 
 from cloud_api.app import create_app
 from config import TestbedConfig
@@ -13,7 +16,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=5001)
     p.add_argument("--db", type=Path, default=None, help="optional SQLite path (defaults to fresh temp dir)")
     p.add_argument("--rate-limit-max", type=int, default=10)
+    tls = p.add_argument_group("HTTPS (protects tokens and passwords on the network)")
+    tls.add_argument("--tls-cert", type=Path, help="PEM certificate file")
+    tls.add_argument("--tls-key", type=Path, help="PEM private key file")
+    tls.add_argument("--tls-adhoc", action="store_true",
+                     help="generate a throwaway self-signed certificate (needs the 'cryptography' package)")
     return p
+
+
+def build_ssl_context(cert: Path | None, key: Path | None, adhoc: bool):
+    """Return what Flask's ssl_context expects: None (plain HTTP), 'adhoc', or an SSLContext."""
+    if adhoc:
+        if cert or key:
+            raise SystemExit("use either --tls-adhoc or --tls-cert/--tls-key, not both")
+        return "adhoc"
+    if bool(cert) != bool(key):
+        raise SystemExit("--tls-cert and --tls-key must be given together")
+    if not cert:
+        return None
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(str(cert), str(key))
+    return ctx
 
 
 def main() -> None:
@@ -27,13 +51,15 @@ def main() -> None:
         db_path=a.db,
     )
     app = create_app(config=cfg)
+    ssl_context = build_ssl_context(a.tls_cert, a.tls_key, a.tls_adhoc)
+    scheme = "https" if ssl_context else "http"
     print(
-        f"Running in {a.mode.upper()} mode on http://{cfg.host}:{cfg.port}/ "
+        f"Running in {a.mode.upper()} mode on {scheme}://{cfg.host}:{cfg.port}/ "
         f"(token TTL {cfg.token_ttl_s}s, DB {app.config['DB_PATH']})"
     )
     tmp_dir = app.config.get("_TEMP_DIR")
     try:
-        app.run(host=cfg.host, port=cfg.port)
+        app.run(host=cfg.host, port=cfg.port, ssl_context=ssl_context)
     finally:
         if tmp_dir is not None:
             tmp_dir.cleanup()

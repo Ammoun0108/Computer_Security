@@ -1,5 +1,4 @@
 import copy
-import hmac
 import tempfile
 import time
 from pathlib import Path
@@ -11,6 +10,8 @@ from tcu_gateway.sms import SMSAdapter, SMSEmulator
 from config import TestbedConfig
 from vehicle_net.modes import SecurityMode
 
+from .key_rotation import CommandKeyManager, KeyRing
+from .login_guard import CredentialStore, LoginGuard
 from .rate_limiter import RateLimiter
 from .sessions import SessionStore
 from monitoring.dashboard import EventJournal
@@ -69,7 +70,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         db_path, tmp_dir = config.resolve_db_path()
 
     cloud_keys, sms_keys, telemetry_keys = config.build_keys()
-    keys = {**cloud_keys, **sms_keys}  # independent per-vehicle/ingress secrets
+    # independent per-vehicle/ingress secrets; KeyRing hides keys once rotated out
+    keys = KeyRing({**cloud_keys, **sms_keys}, clock=clock)
+    key_manager = CommandKeyManager(keys, grace_s=config.key_grace_s, clock=clock)
     journal = EventJournal()
     validator = TelemetryValidator(
         telemetry_keys,
@@ -83,8 +86,10 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
     publishers = {vid: TelemetryPublisher(vid, key, clock=clock)
                   for vid, key in telemetry_keys.items()}
     # Real Member 5 ECU/CAN network is the command sink and telemetry source.
+    can_keys = config.build_can_keys() if (secure and config.can_auth) else None
     ecu = VehicleTelemetryBridge(OWNERS, secure=secure, clock=clock, sink=journal,
-                                 publishers=publishers, adapter=adapter)
+                                 publishers=publishers, adapter=adapter,
+                                 can_keys=can_keys, ids=secure)
     gw = Gateway(
         Store(db_path),
         keys,
@@ -95,6 +100,7 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         secure=secure,
         event_sink=journal.append,
     )
+    gw.keys = keys  # Gateway copies its keys; share the live KeyRing so rotation applies
     tap = CommandTap(gw)
     sms_adapter = SMSAdapter(gw, trusted_numbers=set(LAB_TRUSTED_SMS.values()),
                              event_sink=journal.append)
@@ -102,11 +108,18 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
     limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
                           clock=clock, secure=secure)
+    credentials = CredentialStore(USERS, secure=secure)
+    login_guard = LoginGuard(max_failures=config.login_max_failures,
+                             window_s=config.login_window_s,
+                             lockout_s=config.login_lockout_s,
+                             ip_max_failures=config.login_ip_max_failures,
+                             clock=clock, secure=secure)
     app.config.update(CONFIG=config, DB_PATH=db_path, _TEMP_DIR=tmp_dir,
                       ECU=ecu, EVENTS=journal, GATEWAY=gw, COMMAND_TAP=tap,
                       RATE_LIMITER=limiter, SESSIONS=sessions,
+                      CREDENTIALS=credentials, LOGIN_GUARD=login_guard,
                       SMS_ADAPTER=sms_adapter, SMS_EMULATOR=sms_emulator,
-                      SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys,
+                      SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys, KEY_MANAGER=key_manager,
                       OWNER_CHECK=lambda user, vid: OWNERS.get(vid) == user,
                       TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
                       TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
@@ -138,11 +151,18 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
     @app.post('/login')
     def login():
         b = request.get_json(silent=True) or {}
-        pw = USERS.get(b.get('username'))
-        if pw is None or not hmac.compare_digest(pw.encode(), str(b.get('password', '')).encode()):
+        username, password = b.get('username'), b.get('password', '')
+        client = request.remote_addr or 'unknown'
+        blocked = login_guard.check(username, client)
+        if blocked:  # brute-force lockout: refused before the password is even checked
+            log('rejected', blocked)
+            return jsonify(error=blocked), 429
+        if not credentials.verify(username, password):
+            login_guard.record_failure(username, client)
             log('rejected', 'bad_credentials')
             return jsonify(error='bad_credentials'), 401
-        token, exp = sessions.login(b['username'])
+        login_guard.record_success(username, client)
+        token, exp = sessions.login(username)
         log('accepted', 'login')
         return jsonify(token=token, expires_at=int(exp))
 
@@ -193,11 +213,12 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         if secure and not owned(user, vid):
             log('rejected', 'not_owner', vid, action)
             return jsonify(error='forbidden'), 403
-        key = keys.get((vid, 'cloud', 'v1'))
-        if key is None:
+        active = key_manager.active_key(vid, 'cloud')
+        if active is None:
             return jsonify(error='unknown_vehicle'), 404
+        key_id, key = active
         test_id = request.headers.get('X-Test-Id', 'session')
-        r = tap.send(make_command(vid, key, int(clock()), action=action),
+        r = tap.send(make_command(vid, key, int(clock()), action=action, key_id=key_id),
                      ingress='cloud', test_id=test_id)
         log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
         net = ecu.networks.get(vid)
@@ -283,6 +304,35 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         if err:
             return err
         return jsonify(rows=collect_results())
+
+    @app.post('/admin/rotate-keys')
+    def rotate_keys():
+        # Lab admin only (same account as the monitoring dashboard). Never returns key bytes.
+        err = monitor_auth()
+        if err:
+            return err
+        b = request.get_json(silent=True) or {}
+        vid, source = b.get('vehicle_id'), b.get('source', 'cloud')
+        if source not in ('cloud', 'sms') or key_manager.active_key(vid, source) is None:
+            return jsonify(error='unknown_key'), 404
+        info = key_manager.rotate(vid, source)
+        new_index = (vid, source, info['active_key_id'])
+        (cloud_keys if source == 'cloud' else sms_keys)[new_index] = keys[new_index]
+        log('accepted', f"key_rotated_{info['retiring_key_id']}_to_{info['active_key_id']}", vid, 'rotate_key')
+        return jsonify(info)
+
+    @app.after_request
+    def security_headers(resp):
+        # Cheap browser hardening; secured mode only so the baseline stays a baseline.
+        if secure:
+            resp.headers.setdefault('X-Content-Type-Options', 'nosniff')
+            resp.headers.setdefault('X-Frame-Options', 'DENY')
+            resp.headers.setdefault('Referrer-Policy', 'no-referrer')
+            if request.path != '/' and not request.path.endswith('.html') and request.path != '/monitor':
+                resp.headers.setdefault('Cache-Control', 'no-store')
+            if request.is_secure:
+                resp.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+        return resp
 
     @app.get('/')
     def index():
