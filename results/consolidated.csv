@@ -55,3 +55,19 @@
 6.3,Telemetry replay (stale seq),M6,Vulnerable,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
 6.4,Expired telemetry,M6,Secured,Valid signed telemetry delayed +125s (> max_age=120s),Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked),PASS
 6.4,Expired telemetry,M6,Vulnerable,Valid signed telemetry delayed +125s (> max_age=120s),N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+7.1,- (legitimate),M7,Secured,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),PASS
+7.1,- (legitimate),M7,Vulnerable,"alaina logs in and unlocks veh01 (hashed password, SecOC frame, IDS on)",N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED),-
+7.2,Password brute force,M7,Secured,"29 wrong passwords for alaina, then the right one",Login Guard (account_locked; HTTP 429; Door: LOCKED),PASS
+7.2,Password brute force,M7,Vulnerable,"29 wrong passwords for alaina, then the right one",N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
+7.3,Credential store leak,M7,Secured,attacker logs in with the value read from the leaked user store,Password Hashing (bad_credentials; HTTP 401; Door: LOCKED),PASS
+7.3,Credential store leak,M7,Vulnerable,attacker logs in with the value read from the leaked user store,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED),(baseline)
+7.4,Compromised body-bus ECU,M7,Secured,node on the door ECU's own segment injects 0x2A0 unlock (parked),SecOC reject (can_auth_missing; Door: LOCKED; exec count: 0),PASS
+7.4,Compromised body-bus ECU,M7,Vulnerable,node on the door ECU's own segment injects 0x2A0 unlock (parked),N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+7.5,Compromised telematics node,M7,Secured,node on telematics segment injects 0x2A0 unlock; gateway route allows it,SecOC reject (can_auth_missing; Door: LOCKED; exec count: 0),PASS
+7.5,Compromised telematics node,M7,Vulnerable,node on telematics segment injects 0x2A0 unlock; gateway route allows it,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+7.6,CAN frame replay,M7,Secured,"sniff a legit unlock frame, wait for lock, replay it on the body bus",SecOC reject (can_auth_replay; Door: LOCKED; exec count: 2),PASS
+7.6,CAN frame replay,M7,Vulnerable,"sniff a legit unlock frame, wait for lock, replay it on the body bus",N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 3),(baseline)
+7.7,Diagnostic bus flood,M7,Secured,rogue on diagnostic segment sends 100 x 0x7DF frames,"CAN IDS (detected) (rate_anomaly,unexpected_id; Door: LOCKED; exec count: 0)",PASS
+7.7,Diagnostic bus flood,M7,Vulnerable,rogue on diagnostic segment sends 100 x 0x7DF frames,Not detected (none; Door: LOCKED; exec count: 0),(baseline)
+7.8,Stolen command key,M7,Secured,forge unlock with leaked v1 cloud key after rotation + grace period,TCU Validator (unknown_key; Door: LOCKED; exec count: 0),PASS
+7.8,Stolen command key,M7,Vulnerable,forge unlock with leaked v1 cloud key after rotation + grace period,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)

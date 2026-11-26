@@ -62,11 +62,12 @@ class VehicleTelemetryBridge:
     """Sole live handoff from Member 3's TCU gateway to Member 5's VehicleNetwork.
 
     Translates validated TCU command dicts into Member 5 classical CAN frames
-    (0x2A0, no auth/counter bytes on CAN) and calls VehicleNetwork.tcu_send.
+    (0x2A0; in secured mode with CAN auth the TCU adds a SecOC MAC + freshness) and calls VehicleNetwork.tcu_send.
     """
     def __init__(self, vehicle_ids, secure: bool, clock: Callable[[], float],
                  sink: EventSink, publishers: Mapping[str, TelemetryPublisher],
-                 adapter: TelemetryTestAdapter):
+                 adapter: TelemetryTestAdapter,
+                 can_keys: Mapping[str, bytes] | None = None, ids: bool = False):
         mode = SecurityMode.SECURED if secure else SecurityMode.VULNERABLE
         self.networks = {}
         self.receivers = {}
@@ -74,7 +75,10 @@ class VehicleTelemetryBridge:
         self._active_test_id: dict[str, str] = {}
         self._skip_next_speed_broadcast: dict[str, bool] = {}
         for vid in vehicle_ids:
-            network = VehicleNetwork.build(vid, mode, _LiveClock(clock), sink)
+            network = VehicleNetwork.build(
+                vid, mode, _LiveClock(clock), sink,
+                can_auth_key=(can_keys or {}).get(vid), ids=ids,
+            )
             receiver = _CanStatusReceiver(
                 vid, publishers[vid], adapter, network,
                 get_test_id=lambda v=vid: self._active_test_id.get(v, ""),

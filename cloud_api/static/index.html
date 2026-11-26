@@ -87,6 +87,10 @@
       $('targetVehicle').value = '';
       await loadVehicles();
       showMain(true); say(''); refresh();
+    } else if (r.status === 429) {
+      say(j.error === 'account_locked'
+        ? 'Too many failed attempts. This account is locked for a few minutes.'
+        : 'Too many failed attempts from this device. Try again later.');
     } else say('Login failed');
   }
 

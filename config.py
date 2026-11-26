@@ -27,6 +27,15 @@ class TestbedConfig:
     telemetry_max_age_s: int = 120
     telemetry_future_skew_s: int = 5
     speed_staleness_s: float = 1.0
+    # Login hardening (secured mode only)
+    login_max_failures: int = 5
+    login_window_s: float = 300.0
+    login_lockout_s: float = 300.0
+    login_ip_max_failures: int = 20
+    # In-vehicle CAN message authentication (secured mode only)
+    can_auth: bool = True
+    # Command-key rotation: how long a retired key is still accepted
+    key_grace_s: float = 60.0
     db_path: Path | None = None
     vehicles: tuple[str, ...] = tuple(LAB_OWNERS.keys())
 
@@ -47,6 +56,10 @@ class TestbedConfig:
         sms_keys = {(vid, "sms", "v1"): secrets.token_bytes(32) for vid in self.vehicles}
         telemetry_keys = {vid: secrets.token_bytes(32) for vid in self.vehicles}
         return cloud_keys, sms_keys, telemetry_keys
+
+    def build_can_keys(self) -> dict[str, bytes]:
+        """Per-vehicle key shared by the TCU and door ECU for CAN message authentication."""
+        return {vid: secrets.token_bytes(32) for vid in self.vehicles}
 
     def resolve_db_path(self) -> tuple[Path, tempfile.TemporaryDirectory | None]:
         """Return configured db_path or provision a fresh temporary SQLite path."""
