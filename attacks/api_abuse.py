@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import sys
 
+if __package__ in (None, ""):  # started as `python attacks/x.py`: make the repo importable
+    import pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
 from attacks._cli import run_cases_wrapper, run_cli
 from run_member2_suite import CASES, run_case
 
