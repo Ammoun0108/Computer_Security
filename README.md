@@ -11,6 +11,10 @@ Simulated connected-vehicle ecosystem demonstrating end-to-end command delivery,
 
 5. **Hardening extensions (Member 7):** login brute-force lockout and PBKDF2 password hashing (`cloud_api/login_guard.py`), SecOC-style CAN message authentication on `0x2A0` (`vehicle_net/secoc.py`), a passive CAN intrusion detection system (`vehicle_net/can_ids.py`), command-key rotation (`cloud_api/key_rotation.py`, `POST /admin/rotate-keys`), security headers, and optional HTTPS. See [`docs/hardening.md`](docs/hardening.md).
 
+6. **Research extension (Member 8):** vehicle-anchored ownership with phone-signed commands verified in the car, cross-layer command provenance, and tamper-triggered bus guarding, evaluated against today's industry design on attacks modelled on real incidents. See [`docs/research/zero_trust_vehicle.md`](docs/research/zero_trust_vehicle.md).
+
+The driver app (`/`) supports lock/unlock, trunk, horn and lights, remote engine start/stop (parked and locked only, 10-minute auto-off), climate, simulated location, phone keys and key sharing (zero-trust mode), and a per-command activity trail. The *Lab bench* next to the phone simulates physical access (in-car pairing screen, headlight-wiring injection, hacked TCU).
+
 ## Setup
 
 Use Python 3.10+ (validated on Python 3.14.8):
@@ -50,13 +54,13 @@ Run the full automated test suites:
 .\.venv\Scripts\python.exe -m unittest discover -s tcu-gateway/tests -v
 ```
 
-Run the consolidated before-and-after evaluation across all seven members:
+Run the consolidated before-and-after evaluation across all members plus the research suite:
 
 ```powershell
 .\.venv\Scripts\python.exe run_all.py
 ```
 
-Outputs are saved under `results/` (`results/member1.csv` .. `results/member7.csv`, `results/consolidated.csv`, `results/member6_events.jsonl`, `results/pytest_full.txt`). Individual member suites (`run_member1_suite.py` .. `run_member7_suite.py`) can also be executed directly.
+Outputs are saved under `results/` (`results/member1.csv` .. `results/member8.csv`, `results/research_metrics.json`, `results/consolidated.csv`, `results/member6_events.jsonl`, `results/pytest_full.txt`). Individual member suites (`run_member1_suite.py` .. `run_member8_suite.py`) can also be executed directly.
 
 
 ## HTTPS (optional)
@@ -79,3 +83,13 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 30 
 .\.venv\Scripts\python.exe attacks\can_secoc.py     # 7.4-7.6 compromised CAN nodes + CAN replay, 7.7 bus flood (IDS)
 .\.venv\Scripts\python.exe attacks\stolen_key.py    # 7.8 stolen command key after rotation
 ```
+
+## Research modes
+
+```powershell
+.\.venv\Scripts\python.exe run_server.py --mode secured --zero-trust   # phone-signed commands verified by the car
+.\.venv\Scripts\python.exe run_server.py --mode secured --legacy-can   # no SecOC (legacy fleet); tamper guard still on
+.\.venv\Scripts\python.exe attacks\research.py                          # baseline vs. proposed: 9 incident-based attacks + 2 legitimate-use checks
+```
+
+In zero-trust mode: open the Security tab, press *Pair with car*, then approve the fingerprint on the lab bench's in-car screen.

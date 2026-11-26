@@ -71,3 +71,25 @@
 7.7,Diagnostic bus flood,M7,Vulnerable,rogue on diagnostic segment sends 100 x 0x7DF frames,Not detected (none; Door: LOCKED; exec count: 0),(baseline)
 7.8,Stolen command key,M7,Secured,forge unlock with leaked v1 cloud key after rotation + grace period,TCU Validator (unknown_key; Door: LOCKED; exec count: 0),PASS
 7.8,Stolen command key,M7,Vulnerable,forge unlock with leaked v1 cloud key after rotation + grace period,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+8.1,- (legitimate owner),M8,Baseline,owner unlocks from the phone app,Executed (undetected) (accepted; HTTP 200; door unlocked),-
+8.1,- (legitimate owner),M8,Proposed,owner unlocks from the phone app,Executed (undetected) (accepted; HTTP 200; door unlocked),PASS
+8.10,Hacked TCU (provenance only),M8,Baseline,today's SecOC car + provenance monitor only: TCU writes a signed unlock directly,Executed (undetected) (accepted; door unlocked),(baseline)
+8.10,Hacked TCU (provenance only),M8,Proposed,today's SecOC car + provenance monitor only: TCU writes a signed unlock directly,"Executed, DETECTED by Provenance (orphan_actuation; door unlocked)",PASS
+8.11,Insider command (prov. only),M8,Baseline,today's SecOC car + provenance monitor only: backend pushes unlock with no user request,Executed (undetected) (accepted; door unlocked),(baseline)
+8.11,Insider command (prov. only),M8,Proposed,today's SecOC car + provenance monitor only: backend pushes unlock with no user request,"Executed, DETECTED by Provenance (unbacked_actuation; door unlocked)",PASS
+8.2,Portal ownership takeover,M8,Baseline,backend owner record of veh01 re-assigned to attacker account (Subaru/dealer-portal class),Executed (undetected) (accepted; HTTP 200; door unlocked),(baseline)
+8.2,Portal ownership takeover,M8,Proposed,backend owner record of veh01 re-assigned to attacker account (Subaru/dealer-portal class),Vehicle Security Module (unknown_device; HTTP 409; door locked),PASS
+8.3,Compromised backend command,M8,Baseline,insider sends validly MACed unlock to the TCU with no user request,Executed (undetected) (accepted; door unlocked),(baseline)
+8.3,Compromised backend command,M8,Proposed,insider sends validly MACed unlock to the TCU with no user request,Vehicle Security Module (missing_owner_intent; door locked),PASS
+8.4,Compromised TCU firmware,M8,Baseline,TCU writes SecOC-signed unlock frame directly to CAN,Executed (undetected) (accepted; door unlocked),(baseline)
+8.4,Compromised TCU firmware,M8,Proposed,TCU writes SecOC-signed unlock frame directly to CAN,Gateway DROP (no_route; door locked),PASS
+8.5,Thief enrols phone in car,M8,Baseline,thief approves own phone on the in-car screen; owner cancels within the waiting period,Executed (undetected) (accepted; HTTP 200; door unlocked),(baseline)
+8.5,Thief enrols phone in car,M8,Proposed,thief approves own phone on the in-car screen; owner cancels within the waiting period,Vehicle Security Module (unknown_device; HTTP 409; door locked),PASS
+8.6,Shared-key over-reach,M8,Baseline,friend with lock/unlock-only access tries remote engine start,Executed (undetected) (accepted; HTTP 200; engine running),(baseline)
+8.6,Shared-key over-reach,M8,Proposed,friend with lock/unlock-only access tries remote engine start,Vehicle Security Module (action_not_permitted; HTTP 409; engine off),PASS
+8.7,Headlight CAN injection,M8,Baseline,"legacy car (no SecOC): unplug headlight, inject unlock on its wiring (RAV4 class)",Executed (undetected) (accepted; door unlocked),(baseline)
+8.7,Headlight CAN injection,M8,Proposed,"legacy car (no SecOC): unplug headlight, inject unlock on its wiring (RAV4 class)",Tamper Guard (tamper_guard_blocked; door locked),PASS
+8.8,"Hacked TCU, legacy car",M8,Baseline,legacy car (no SecOC): TCU writes unlock directly; is it detected/prevented?,Executed (undetected) (accepted; door unlocked),(baseline)
+8.8,"Hacked TCU, legacy car",M8,Proposed,legacy car (no SecOC): TCU writes unlock directly; is it detected/prevented?,Gateway DROP (no_route; door locked),PASS
+8.9,- (owner during lockdown),M8,Baseline,"after a blocked injection, owner unlocks from the app",Executed (undetected) (accepted; HTTP 200; door unlocked),-
+8.9,- (owner during lockdown),M8,Proposed,"after a blocked injection, owner unlocks from the app",Executed (undetected) (accepted; HTTP 200; door unlocked),PASS

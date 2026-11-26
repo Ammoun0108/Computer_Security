@@ -16,6 +16,7 @@ MEMBER_SUITES = (
     "run_member5_suite.py",
     "run_member6_suite.py",
     "run_member7_suite.py",
+    "run_member8_suite.py",
 )
 
 
@@ -34,7 +35,7 @@ def main() -> int:
     fail_rows = [r for r in rows if r["pass_fail"] == "FAIL"]
 
     print("\n" + "=" * 92)
-    print("CONSOLIDATED RESULTS SUMMARY (ALL MEMBERS)")
+    print("CONSOLIDATED RESULTS SUMMARY (ALL MEMBERS + RESEARCH)")
     print("=" * 92)
     print(f"{'Owner':<5} {'ID':<5} {'Mode':<11} {'Attack':<28} {'Status':<11} {'Observed Outcome'}")
     print("-" * 92)
