@@ -11,6 +11,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
+py-modules = ["config", "repo_paths"]
 packages = [
     "shared",
     "vehicle_net",
@@ -23,3 +24,9 @@ packages = [
 
 [tool.setuptools.package-dir]
 tcu_gateway = "tcu-gateway/tcu_gateway"
+
+[tool.pytest.ini_options]
+# Let `pytest` find the repo packages (including tcu_gateway, which lives in the
+# hyphenated tcu-gateway/ folder) without needing `pip install -e .` or PYTHONPATH.
+pythonpath = [".", "tcu-gateway"]
+testpaths = ["tests"]

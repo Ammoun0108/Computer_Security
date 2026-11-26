@@ -1,6 +1,8 @@
 """Member 4 suite runner: SMS command spoofing, key authentication, and replay protection."""
 from __future__ import annotations
 
+import repo_paths  # noqa: F401  (makes tcu_gateway importable)
+
 import sys
 import tempfile
 from pathlib import Path
