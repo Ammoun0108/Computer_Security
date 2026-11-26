@@ -1,0 +1,19 @@
+{
+  "command_cost": {
+    "baseline_frames": 1,
+    "proposed_frames": 35,
+    "signed_message_bytes": 231,
+    "proposed_bus_time_ms_500kbps": 9.45,
+    "baseline_bus_time_ms_500kbps": 0.27,
+    "can_fd_64B_frames": 5,
+    "note": "classical CAN with JSON encoding; a binary encoding and CAN FD cut this by ~10x"
+  },
+  "ecdsa_p256_verify_ms": 0.108,
+  "false_positives": {
+    "legit_commands": 300,
+    "alerts": 0,
+    "rate": 0.0
+  },
+  "tamper_arm_latency_s": 0.31,
+  "tamper_arm_latency_note": "3 missed 100 ms heartbeats; real deployments tune per ECU"
+}

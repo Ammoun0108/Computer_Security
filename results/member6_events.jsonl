@@ -1,0 +1,15 @@
+{"action": "unlock", "component": "cloud_api", "outcome": "accepted", "reason": "forwarded", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "unlock", "component": "tcu", "outcome": "accepted", "reason": "forwarded", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "accepted", "reason": "unchecked_baseline", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "door_unlock", "component": "door_ecu", "outcome": "accepted", "reason": "accepted", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "unlock", "component": "cloud_api", "outcome": "accepted", "reason": "forwarded", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "unlock", "component": "tcu", "outcome": "accepted", "reason": "forwarded", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "route_0x2a0", "component": "gateway", "outcome": "accepted", "reason": "allowed", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "accepted", "reason": "verified", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "door_unlock", "component": "door_ecu", "outcome": "accepted", "reason": "accepted", "test_id": "6.1", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "accepted", "reason": "unchecked_baseline", "test_id": "6.2", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "rejected", "reason": "bad_hmac", "test_id": "6.2", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "accepted", "reason": "unchecked_baseline", "test_id": "6.3", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "rejected", "reason": "stale_sequence", "test_id": "6.3", "time": 1700000000.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "accepted", "reason": "unchecked_baseline", "test_id": "6.4", "time": 1700000125.0, "vehicle_id": "veh01"}
+{"action": "vehicle_status", "component": "telemetry_validator", "outcome": "rejected", "reason": "expired_telemetry", "test_id": "6.4", "time": 1700000125.0, "vehicle_id": "veh01"}

@@ -1,0 +1,11 @@
+﻿cloud_api/app.py:26:    keys = {(v, 'cloud', 'v1'): secrets.token_bytes(32) for v in OWNERS}  # per-vehicle secrets
+cloud_api/app.py:29:    telemetry_keys = {vid: secrets.token_bytes(32) for vid in OWNERS}
+tcu-gateway/tests/test_gateway.py:15:        self.key = bytes(range(32))  # Public test fixture, never a deployment key.
+tcu-gateway/tests/test_gateway.py:16:        self.sms_key = bytes(range(32,64))
+tcu-gateway/tests/test_gateway.py:18:                     ('veh02','cloud','v1'):b'B'*32}
+tcu-gateway/tests/test_gateway.py:99:        self.assertTrue(self.g.handle(make_command('veh02',b'B'*32,1000,command_id='same')).accepted)
+tcu-gateway/tests/test_gateway.py:175:        k=b'C'*32; self.g.keys[('veh01','cloud','v2')]=k
+tcu-gateway/tests/test_sms.py:9:SMS_KEY = b'S' * 32      # public test fixtures, not real keys
+tcu-gateway/tests/test_sms.py:10:CLOUD_KEY = b'C' * 32
+tcu-gateway/tests/test_sms.py:51:        text = make_sms_text('veh01', b'X' * 32, NOW)  # attacker's own key
+tcu-gateway/tests/test_sms.py:64:        self.assertEqual(self.sms.send(OWNER, make_sms_text('veh01', b'X' * 32, NOW)).reason, 'bad_hmac')

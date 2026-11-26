@@ -1,0 +1,20 @@
+﻿GET_ROOT_STATUS: 200
+POST_LOGIN: {"expires_at":1795584049,"token":"dwM1NCigfXxi8hCb3z4dcgqQoyskByrOcIqHLcEOXIc"}
+GET_VEHICLES_ERR: 404
+GET_STATUS_BEFORE: {"battery":85,"door":"locked","sequence":1,"speed_kph":0,"timestamp":1795583148,"vehicle_id":"veh01"}
+POST_UNLOCK: {"accepted":true,"reason":null}
+GET_STATUS_AFTER: {"battery":85,"door":"unlocked","sequence":2,"speed_kph":0,"timestamp":1795583149,"vehicle_id":"veh01"}
+--- SERVER STDOUT ---
+Running in SECURED mode (token lifetime 900s)
+ * Serving Flask app 'cloud_api.app'
+ * Debug mode: off
+--- SERVER STDERR ---
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [25/Nov/2026 00:05:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 00:05:49] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 00:05:49] "GET /vehicles HTTP/1.1" 404 -
+127.0.0.1 - - [25/Nov/2026 00:05:49] "GET /vehicle/veh01/status HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 00:05:49] "POST /vehicle/veh01/command HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 00:05:49] "GET /vehicle/veh01/status HTTP/1.1" 200 -

@@ -1,0 +1,230 @@
+﻿attacks/rogue_node.py:1:from shared.can_frame import CanFrame, door_command, UNLOCK, ORIGIN_CLOUD
+attacks/rogue_node.py:2:from vehicle_net.node import CanNode
+cloud_api/app.py:1:import hmac
+cloud_api/app.py:2:import secrets
+cloud_api/app.py:3:import time
+cloud_api/app.py:4:from pathlib import Path
+cloud_api/app.py:6:from flask import Flask, jsonify, request, send_from_directory
+cloud_api/app.py:13:from .sessions import SessionStore
+cloud_api/app.py:14:from monitoring.dashboard import EventJournal
+cloud_api/app.py:15:from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidator
+cloud_api/app.py:16:from monitoring.telemetry_adapter import TelemetryTestAdapter
+cloud_api/app.py:17:from monitoring.vehicle_bridge import VehicleTelemetryBridge
+cloud_api/app.py:18:from monitoring.results_table import collect_results
+cloud_api/gateway_stub.py:2:import hashlib
+cloud_api/gateway_stub.py:3:import hmac
+cloud_api/gateway_stub.py:4:import json
+cloud_api/gateway_stub.py:5:import uuid
+cloud_api/sessions.py:2:import hashlib
+cloud_api/sessions.py:3:import secrets
+cloud_api/sessions.py:4:import threading
+cloud_api/sessions.py:5:import time
+monitoring/dashboard.py:2:from __future__ import annotations
+monitoring/dashboard.py:4:from collections import deque
+monitoring/dashboard.py:5:from dataclasses import asdict, is_dataclass
+monitoring/dashboard.py:6:from threading import Lock
+monitoring/results_table.py:2:from __future__ import annotations
+monitoring/results_table.py:4:import argparse
+monitoring/results_table.py:5:import csv
+monitoring/results_table.py:6:from pathlib import Path
+monitoring/telemetry_adapter.py:2:from __future__ import annotations
+monitoring/telemetry_adapter.py:4:from copy import deepcopy
+monitoring/telemetry_adapter.py:5:from typing import Callable
+monitoring/telemetry_adapter.py:7:from .telemetry_validator import TelemetryValidator, ValidationResult
+monitoring/telemetry_validator.py:6:from __future__ import annotations
+monitoring/telemetry_validator.py:8:import hashlib
+monitoring/telemetry_validator.py:9:import hmac
+monitoring/telemetry_validator.py:10:import json
+monitoring/telemetry_validator.py:11:import re
+monitoring/telemetry_validator.py:12:import threading
+monitoring/telemetry_validator.py:13:import time
+monitoring/telemetry_validator.py:14:from dataclasses import dataclass
+monitoring/telemetry_validator.py:15:from typing import Callable, Mapping
+monitoring/telemetry_validator.py:17:from shared.security_events import EventSink, SecurityEvent
+monitoring/vehicle_bridge.py:2:from __future__ import annotations
+monitoring/vehicle_bridge.py:4:from collections.abc import Mapping
+monitoring/vehicle_bridge.py:5:from typing import Callable
+monitoring/vehicle_bridge.py:7:from shared.can_frame import DOOR_STATUS_ID, LOCK, UNLOCK, ORIGIN_CLOUD, door_command
+monitoring/vehicle_bridge.py:8:from shared.security_events import EventSink
+monitoring/vehicle_bridge.py:9:from vehicle_net.modes import SecurityMode
+monitoring/vehicle_bridge.py:10:from vehicle_net.network import VehicleNetwork
+monitoring/vehicle_bridge.py:11:from vehicle_net.node import CanNode
+monitoring/vehicle_bridge.py:13:from .telemetry_adapter import TelemetryTestAdapter
+monitoring/vehicle_bridge.py:14:from .telemetry_validator import TelemetryPublisher
+run_member5_suite.py:1:import csv
+run_member5_suite.py:2:import sys
+run_member5_suite.py:3:import os
+run_member5_suite.py:4:from testing.scenarios import ALL_SCENARIOS, Scenario, Result, run
+run_member5_suite.py:5:from vehicle_net.modes import SecurityMode
+run_member5_suite.py:6:from shared.can_frame import DOOR_CMD_ID
+run_server.py:1:import argparse
+run_server.py:2:from cloud_api.app import create_app
+shared/can_frame.py:1:from dataclasses import dataclass, field, replace
+shared/security_events.py:1:from dataclasses import dataclass
+shared/security_events.py:2:from typing import Protocol
+tcu-gateway/tcu_gateway/__init__.py:2:from .gateway import Gateway, Result, Store, SimulatedECU
+tcu-gateway/tcu_gateway/__init__.py:3:from .protocol import make_command, sign, parse_wire
+tcu-gateway/tcu_gateway/demo.py:2:import csv
+tcu-gateway/tcu_gateway/demo.py:3:import json
+tcu-gateway/tcu_gateway/demo.py:4:import secrets
+tcu-gateway/tcu_gateway/demo.py:5:import tempfile
+tcu-gateway/tcu_gateway/demo.py:6:from dataclasses import asdict
+tcu-gateway/tcu_gateway/demo.py:7:from pathlib import Path
+tcu-gateway/tcu_gateway/demo.py:8:from . import Gateway, Store, SimulatedECU, make_command
+tcu-gateway/tcu_gateway/gateway.py:1:import hmac
+tcu-gateway/tcu_gateway/gateway.py:2:import json
+tcu-gateway/tcu_gateway/gateway.py:3:import sqlite3
+tcu-gateway/tcu_gateway/gateway.py:4:import threading
+tcu-gateway/tcu_gateway/gateway.py:5:import time
+tcu-gateway/tcu_gateway/gateway.py:6:from dataclasses import dataclass
+tcu-gateway/tcu_gateway/gateway.py:7:from .protocol import validate, sign, parse_wire
+tcu-gateway/tcu_gateway/protocol.py:2:import hashlib
+tcu-gateway/tcu_gateway/protocol.py:3:import hmac
+tcu-gateway/tcu_gateway/protocol.py:4:import json
+tcu-gateway/tcu_gateway/protocol.py:5:import re
+tcu-gateway/tcu_gateway/protocol.py:6:import uuid
+tcu-gateway/tcu_gateway/sms.py:10:import json
+tcu-gateway/tcu_gateway/sms.py:11:import re
+tcu-gateway/tcu_gateway/sms.py:12:import uuid
+tcu-gateway/tcu_gateway/sms.py:13:from dataclasses import dataclass
+tcu-gateway/tcu_gateway/sms.py:14:from .gateway import Result
+tcu-gateway/tcu_gateway/sms.py:15:from .protocol import make_command
+tcu-gateway/tcu_gateway/sms_demo.py:4:import csv
+tcu-gateway/tcu_gateway/sms_demo.py:5:import json
+tcu-gateway/tcu_gateway/sms_demo.py:6:import secrets
+tcu-gateway/tcu_gateway/sms_demo.py:7:import tempfile
+tcu-gateway/tcu_gateway/sms_demo.py:8:from pathlib import Path
+tcu-gateway/tcu_gateway/sms_demo.py:9:from . import Gateway, Store, SimulatedECU
+tcu-gateway/tcu_gateway/sms_demo.py:10:from .sms import SMSAdapter, SMSEmulator, make_sms_text
+tcu-gateway/tests/test_gateway.py:1:import json
+tcu-gateway/tests/test_gateway.py:2:import sqlite3
+tcu-gateway/tests/test_gateway.py:3:import tempfile
+tcu-gateway/tests/test_gateway.py:4:import unittest
+tcu-gateway/tests/test_gateway.py:5:from concurrent.futures import ThreadPoolExecutor
+tcu-gateway/tests/test_gateway.py:6:from pathlib import Path
+tcu-gateway/tests/test_gateway.py:7:from tcu_gateway import Gateway, Store, SimulatedECU, make_command, sign
+tcu-gateway/tests/test_sms.py:1:import gc
+tcu-gateway/tests/test_sms.py:2:import json
+tcu-gateway/tests/test_sms.py:3:import tempfile
+tcu-gateway/tests/test_sms.py:4:import unittest
+tcu-gateway/tests/test_sms.py:5:from pathlib import Path
+tcu-gateway/tests/test_sms.py:6:from tcu_gateway import Gateway, Store, SimulatedECU, make_command
+tcu-gateway/tests/test_sms.py:7:from tcu_gateway.sms import SMSAdapter, SMSEmulator, make_sms_text
+testing/scenarios.py:1:from dataclasses import dataclass
+testing/scenarios.py:2:from collections import Counter
+testing/scenarios.py:3:from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD
+testing/scenarios.py:4:from shared.security_events import ListSink, SecurityEvent
+testing/scenarios.py:5:from vehicle_net.modes import SecurityMode
+testing/scenarios.py:6:from vehicle_net.sim_clock import SimClock
+testing/scenarios.py:7:from vehicle_net.network import VehicleNetwork
+testing/scenarios.py:8:from attacks.rogue_node import RogueNode
+testing/stubs.py:1:from shared.can_frame import CanFrame, door_command, LOCK, UNLOCK, ORIGIN_CLOUD
+testing/stubs.py:2:from vehicle_net.node import CanNode
+testing/trace_scenario3.py:1:import sys
+testing/trace_scenario3.py:2:import os
+testing/trace_scenario3.py:6:from vehicle_net.network import VehicleNetwork
+testing/trace_scenario3.py:7:from vehicle_net.modes import SecurityMode
+testing/trace_scenario3.py:8:from vehicle_net.sim_clock import SimClock
+testing/trace_scenario3.py:9:from shared.security_events import ListSink
+testing/trace_scenario3.py:10:from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD
+tests/conftest.py:1:import pytest
+tests/conftest.py:2:from vehicle_net.sim_clock import SimClock
+tests/conftest.py:3:from shared.security_events import ListSink
+tests/conftest.py:4:from vehicle_net.modes import SecurityMode
+tests/conftest.py:5:from vehicle_net.network import VehicleNetwork
+tests/test_can_frame.py:1:import pytest
+tests/test_can_frame.py:2:from shared.can_frame import (
+tests/test_can_frame.py:17:from shared.security_events import SecurityEvent, ListSink
+tests/test_can_frame.py:154:from vehicle_net.sim_clock import SimClock
+tests/test_door_ecu.py:1:import pytest
+tests/test_door_ecu.py:2:from shared.can_frame import (
+tests/test_door_ecu.py:14:from shared.security_events import ListSink
+tests/test_door_ecu.py:15:from vehicle_net.sim_clock import SimClock
+tests/test_door_ecu.py:16:from vehicle_net.segment import CanSegment
+tests/test_door_ecu.py:17:from vehicle_net.modes import SecurityMode
+tests/test_door_ecu.py:18:from vehicle_net.door_ecu import DoorState, DoorLockECU
+tests/test_gateway.py:1:import pytest
+tests/test_gateway.py:2:from shared.can_frame import CanFrame, DOOR_CMD_ID, DOOR_STATUS_ID, speed_frame, door_command, UNLOCK, ORIGIN_CLOUD
+tests/test_gateway.py:3:from shared.security_events import ListSink
+tests/test_gateway.py:4:from vehicle_net.sim_clock import SimClock
+tests/test_gateway.py:5:from vehicle_net.segment import CanSegment
+tests/test_gateway.py:6:from vehicle_net.node import CanNode
+tests/test_gateway.py:7:from vehicle_net.gateway import CentralGateway, RoutingPolicy
+tests/test_gateway.py:8:from attacks.rogue_node import RogueNode
+tests/test_gateway.py:9:from vehicle_net.door_ecu import DoorState
+tests/test_injection.py:2:import pytest
+tests/test_injection.py:3:from testing.scenarios import ALL_SCENARIOS, run
+tests/test_injection.py:4:from vehicle_net.modes import SecurityMode
+tests/test_injection.py:5:from vehicle_net.network import VehicleNetwork
+tests/test_injection.py:6:from vehicle_net.sim_clock import SimClock
+tests/test_injection.py:7:from shared.security_events import ListSink
+tests/test_injection.py:8:from vehicle_net.door_ecu import DoorState
+tests/test_injection.py:9:from attacks.rogue_node import RogueNode
+tests/test_injection.py:10:from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD, DOOR_CMD_ID
+tests/test_injection.py:11:from testing.stubs import FakeTcu
+tests/test_routing_policy.py:1:import json
+tests/test_routing_policy.py:2:import pytest
+tests/test_routing_policy.py:3:from vehicle_net.gateway import RoutingPolicy
+tests/test_segment.py:1:import pytest
+tests/test_segment.py:2:from shared.can_frame import CanFrame
+tests/test_segment.py:3:from vehicle_net.node import CanNode
+tests/test_segment.py:4:from vehicle_net.segment import CanSegment
+tests/test_sessions.py:1:import tempfile
+tests/test_sessions.py:2:import unittest
+tests/test_sessions.py:3:from pathlib import Path
+tests/test_sessions.py:5:from cloud_api.app import create_app
+tests/test_speed_sender.py:1:import pytest
+tests/test_speed_sender.py:2:from shared.can_frame import SPEED_ID
+tests/test_speed_sender.py:3:from vehicle_net.sim_clock import SimClock
+tests/test_speed_sender.py:4:from vehicle_net.segment import CanSegment
+tests/test_speed_sender.py:5:from vehicle_net.speed_sender import SpeedSender
+tests/test_suite_runner.py:1:import json
+tests/test_suite_runner.py:2:import pytest
+tests/test_suite_runner.py:3:from testing.scenarios import ALL_SCENARIOS, Scenario, Result, run
+tests/test_suite_runner.py:4:from vehicle_net.modes import SecurityMode
+tests/test_suite_runner.py:5:from vehicle_net.sim_clock import SimClock
+tests/test_suite_runner.py:6:from shared.security_events import ListSink
+tests/test_suite_runner.py:7:from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD, DOOR_CMD_ID
+tests/test_suite_runner.py:8:from vehicle_net.network import VehicleNetwork
+tests/test_suite_runner.py:9:from attacks.rogue_node import RogueNode
+tests/test_suite_runner.py:10:from run_member5_suite import classify_outcome, format_observed_outcome, evaluate_result
+tests/test_tcu_integration.py:1:import pytest
+tests/test_tcu_integration.py:2:from shared.can_frame import door_command, UNLOCK, ORIGIN_CLOUD, DOOR_CMD_ID
+tests/test_tcu_integration.py:3:from shared.security_events import ListSink
+tests/test_tcu_integration.py:4:from vehicle_net.sim_clock import SimClock
+tests/test_tcu_integration.py:5:from vehicle_net.modes import SecurityMode
+tests/test_tcu_integration.py:6:from vehicle_net.network import VehicleNetwork
+tests/test_tcu_integration.py:7:from vehicle_net.door_ecu import DoorState
+tests/test_tcu_integration.py:8:from attacks.rogue_node import RogueNode
+tests/test_tcu_integration.py:9:from testing.stubs import FakeTcu, RecordingBus
+vehicle_net/door_ecu.py:1:from enum import Enum
+vehicle_net/door_ecu.py:2:from shared.can_frame import (
+vehicle_net/door_ecu.py:12:from shared.security_events import EventSink, SecurityEvent
+vehicle_net/door_ecu.py:13:from .modes import SecurityMode
+vehicle_net/door_ecu.py:14:from .node import CanNode
+vehicle_net/door_ecu.py:15:from .sim_clock import SimClock
+vehicle_net/gateway.py:1:import json
+vehicle_net/gateway.py:2:from dataclasses import dataclass
+vehicle_net/gateway.py:3:from collections import Counter
+vehicle_net/gateway.py:4:from typing import TYPE_CHECKING
+vehicle_net/gateway.py:5:from shared.can_frame import CanFrame
+vehicle_net/gateway.py:6:from shared.security_events import EventSink, SecurityEvent
+vehicle_net/gateway.py:7:from .node import CanNode
+vehicle_net/gateway.py:8:from .sim_clock import SimClock
+vehicle_net/modes.py:1:from enum import Enum
+vehicle_net/network.py:1:from shared.can_frame import CanFrame
+vehicle_net/network.py:2:from shared.security_events import EventSink
+vehicle_net/network.py:3:from .modes import SecurityMode
+vehicle_net/network.py:4:from .sim_clock import SimClock
+vehicle_net/network.py:5:from .segment import CanSegment
+vehicle_net/network.py:6:from .door_ecu import DoorLockECU
+vehicle_net/network.py:7:from .speed_sender import SpeedSender
+vehicle_net/network.py:8:from .gateway import CentralGateway, RoutingPolicy
+vehicle_net/node.py:1:from abc import ABC, abstractmethod
+vehicle_net/node.py:2:from typing import TYPE_CHECKING
+vehicle_net/node.py:3:from shared.can_frame import CanFrame
+vehicle_net/segment.py:1:from typing import TYPE_CHECKING
+vehicle_net/segment.py:2:from shared.can_frame import CanFrame
+vehicle_net/speed_sender.py:1:from shared.can_frame import CanFrame, speed_frame
+vehicle_net/speed_sender.py:2:from .node import CanNode
+vehicle_net/speed_sender.py:3:from .sim_clock import SimClock

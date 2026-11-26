@@ -1,0 +1,15 @@
+﻿======================================================================
+MEMBER 5: CAN Network Segmentation & Door Lock ECU Suite
+======================================================================
+[5.1] CAN injection (parked)   Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.1] CAN injection (parked)   Secured    -> Gateway DROP (no_route); Door: LOCKED; exec count: 0 [PASS]
+[5.2] CAN injection (moving)   Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.2] CAN injection (moving)   Secured    -> Gateway DROP (no_route); Door: LOCKED; exec count: 0 [PASS]
+[5.3] - (legitimate)           Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [-]
+[5.3] - (legitimate)           Secured    -> Executed (accepted); Door: UNLOCKED; exec count: 1 [PASS]
+[5.4] Interlock test           Vulnerable -> Executed (accepted); Door: UNLOCKED; exec count: 1 [(baseline)]
+[5.4] Interlock test           Secured    -> Interlock reject (speed_nonzero); Door: LOCKED; exec count: 0 [PASS]
+======================================================================
+Results written to results\member5.csv
+Overall suite result: ALL PASSED
+======================================================================

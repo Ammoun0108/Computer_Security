@@ -1,0 +1,4 @@
+﻿cloud_api/app.py:68:        if pw is None or not hmac.compare_digest(pw.encode(), str(b.get('password', '')).encode()):
+cloud_api/gateway_stub.py:47:        if not hmac.compare_digest(good, m['hmac']):
+monitoring/telemetry_validator.py:146:            if not hmac.compare_digest(expected, message["hmac"]):
+tcu-gateway/tcu_gateway/gateway.py:102:            if not hmac.compare_digest(sign(m, key), m['hmac']):

@@ -35,6 +35,8 @@ class DoorLockECU(CanNode):
         self._mode = mode
         self._clock = clock
         self._sink = sink
+        # Set by VehicleNetwork.build in secured mode when CAN auth is enabled.
+        self.secoc = None
 
     def on_frame(self, frame: CanFrame) -> None:
         """Dispatch on arb_id: speed -> _update_speed, door cmd -> handle_command."""
@@ -69,6 +71,20 @@ class DoorLockECU(CanNode):
         """Parse, check interlock (if secured), change state,
         increment execution_count, send status frame, emit event."""
         test_id = frame.trace.get("test_id", "") if isinstance(frame.trace, dict) else ""
+        if self.secoc is not None and self._mode == SecurityMode.SECURED:
+            verified, auth_reason = self.secoc.verify(frame)
+            if verified is None:
+                self._sink.emit(SecurityEvent(
+                    time=self._clock.now(),
+                    component="door_ecu",
+                    test_id=test_id,
+                    vehicle_id=self._vehicle_id,
+                    action="door_command",
+                    outcome="rejected",
+                    reason=auth_reason,
+                ))
+                return
+            frame = verified
         try:
             action, target, origin = parse_door_command(frame)
         except ValueError:

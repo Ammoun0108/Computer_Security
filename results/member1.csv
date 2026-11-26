@@ -1,0 +1,11 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+1.1,- (legitimate),M1,Vulnerable,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),-
+1.1,- (legitimate),M1,Secured,alaina valid login -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),PASS
+1.2,Forged bearer token,M1,Vulnerable,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),(baseline)
+1.2,Forged bearer token,M1,Secured,Authorization: Bearer forged-token -> POST /vehicle/veh01/command,TokenAuth (invalid_token; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.3,Expired token,M1,Vulnerable,login (ttl=60s) -> advance +61s -> POST /vehicle/veh01/command {unlock},N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),(baseline)
+1.3,Expired token,M1,Secured,login (ttl=60s) -> advance +61s -> POST /vehicle/veh01/command {unlock},TokenAuth (token_expired; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.4,Revoked token command,M1,Vulnerable,login -> POST /logout -> reuse token on POST /vehicle/veh01/command,N/A (Allowed) (accepted; HTTP 200; Door: UNLOCKED; exec count: 1),(baseline)
+1.4,Revoked token command,M1,Secured,login -> POST /logout -> reuse token on POST /vehicle/veh01/command,TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0),PASS
+1.5,Revoked token status,M1,Vulnerable,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,N/A (Allowed) (http_200; HTTP 200; Door: LOCKED; exec count: 0),(baseline)
+1.5,Revoked token status,M1,Secured,login -> POST /logout -> reuse token on GET /vehicle/veh01/status,TokenAuth (token_revoked; HTTP 401; Door: LOCKED; exec count: 0),PASS

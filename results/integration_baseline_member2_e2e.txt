@@ -1,0 +1,5 @@
+﻿LOGIN: {"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc5NTU4MjI5NiwiZXhwIjoxNzk1NTg1ODk2fQ.MLL-cgJZAFaxKENNEypOzVg5sUxSbcODlvPe9LbQiqY"}
+OWN_VEHICLES: {"id":101,"ownerId":1,"doorLocked":true}
+CMD_101: {"success":true,"message":"Command forwarded"}
+STATUS_101_AFTER_UNLOCK: {"vehicleId":101,"doorLocked":true}
+IDOR_102_ERROR: 403 {"message":"Forbidden"}

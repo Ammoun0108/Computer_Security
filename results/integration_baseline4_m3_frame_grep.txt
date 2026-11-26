@@ -1,0 +1,10 @@
+﻿tcu-gateway/tests/test_gateway.py:20:        self.events = []
+tcu-gateway/tests/test_gateway.py:22:        self.g = Gateway(self.store,self.keys,self.ecu,clock=lambda:self.now,event_sink=self.events.append)
+tcu-gateway/tests/test_gateway.py:38:        self.assertEqual([f['counter'] for f in self.ecu.frames],[1,2])
+tcu-gateway/tests/test_gateway.py:105:        self.assertEqual(g.handle(self.cmd()).frame['counter'],2)
+tcu-gateway/tests/test_gateway.py:169:        text=json.dumps(self.events)
+tcu-gateway/tests/test_gateway.py:181:        self.assertEqual(self.g.handle(self.cmd()).frame['counter'],1)
+tcu-gateway/tests/test_sms.py:22:        self.events = []
+tcu-gateway/tests/test_sms.py:26:        self.adapter = SMSAdapter(self.gw, trusted_numbers={OWNER}, event_sink=self.events.append)
+tcu-gateway/tests/test_sms.py:106:    def test_events_mask_sender_and_hold_no_secrets(self):
+tcu-gateway/tests/test_sms.py:110:        dump = json.dumps(self.events)

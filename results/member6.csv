@@ -1,0 +1,9 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+6.1,- (legitimate),M6,Vulnerable,Cloud unlock veh01 -> CAN 0x2A1 -> signed telemetry seq=2,N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked),-
+6.1,- (legitimate),M6,Secured,Cloud unlock veh01 -> CAN 0x2A1 -> signed telemetry seq=2,N/A (Allowed) (accepted; cloud=unlocked; ecu=unlocked),PASS
+6.2,Telemetry payload tamper,M6,Vulnerable,adapter.alter_next(door='unlocked') on locked veh01 telemetry,N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+6.2,Telemetry payload tamper,M6,Secured,adapter.alter_next(door='unlocked') on locked veh01 telemetry,Telemetry Validator (bad_hmac; cloud=locked; ecu=locked),PASS
+6.3,Telemetry replay (stale seq),M6,Vulnerable,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+6.3,Telemetry replay (stale seq),M6,Secured,Replay old valid seq=2 ('unlocked') when seq=3 is 'locked',Telemetry Validator (stale_sequence; cloud=locked; ecu=locked),PASS
+6.4,Expired telemetry,M6,Vulnerable,Valid signed telemetry delayed +125s (> max_age=120s),N/A (Allowed) (unchecked_baseline; cloud=unlocked; ecu=locked),(baseline)
+6.4,Expired telemetry,M6,Secured,Valid signed telemetry delayed +125s (> max_age=120s),Telemetry Validator (expired_telemetry; cloud=locked; ecu=locked),PASS

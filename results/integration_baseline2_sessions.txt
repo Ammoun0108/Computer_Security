@@ -1,0 +1,16 @@
+﻿.\.venv\Scripts\python.exe : test_expired_token (tests.test_sessions.SessionTests.test_expired_token) ... ok
+At line:1 char:247
++ ... oding utf8; .\.venv\Scripts\python.exe -m unittest tests.test_session ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_expired_to...d_token) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_logged_out_token_cannot_read_status (tests.test_sessions.SessionTests.test_logged_out_token_cannot_read_status) 
+... ok
+test_normal_operation (tests.test_sessions.SessionTests.test_normal_operation) ... ok
+test_revoked_token (tests.test_sessions.SessionTests.test_revoked_token) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.072s
+
+OK

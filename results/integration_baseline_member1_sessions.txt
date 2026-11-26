@@ -1,0 +1,26 @@
+﻿python : test_sessions (unittest.loader._FailedTest.test_sessions) ... ERROR
+At line:1 char:226
++ ... Encoding utf8; python -m unittest tests.test_sessions -v 2>&1 | Out-F ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_sessions (...ions) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+======================================================================
+ERROR: test_sessions (unittest.loader._FailedTest.test_sessions)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_sessions
+Traceback (most recent call last):
+  File "C:\Users\hualm\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\hualm\Documents\Computer_Security\tests\test_sessions.py", line 5, in <module>
+    from cloud_api.app import create_app
+  File "C:\Users\hualm\Documents\Computer_Security\cloud_api\app.py", line 6, in <module>
+    from flask import Flask, jsonify, request, send_from_directory
+ModuleNotFoundError: No module named 'flask'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

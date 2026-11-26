@@ -1,0 +1,12 @@
+﻿python : Traceback (most recent call last):
+At line:1 char:267
++ ... .txt -Encoding utf8; python run_server.py --mode secured 2>&1 | Out-F ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\hualm\Documents\Computer_Security\run_server.py", line 2, in <module>
+    from cloud_api.app import create_app
+  File "C:\Users\hualm\Documents\Computer_Security\cloud_api\app.py", line 6, in <module>
+    from flask import Flask, jsonify, request, send_from_directory
+ModuleNotFoundError: No module named 'flask'

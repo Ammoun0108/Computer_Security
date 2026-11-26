@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "connected-vehicle-testbed"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "Flask==3.1.3",
+    "cryptography>=42",
+]
+
+[tool.setuptools]
+py-modules = ["config", "repo_paths"]
+packages = [
+    "shared",
+    "vehicle_net",
+    "attacks",
+    "testing",
+    "cloud_api",
+    "monitoring",
+    "tcu_gateway",
+    "vehicle_trust",
+]
+
+[tool.setuptools.package-dir]
+tcu_gateway = "tcu-gateway/tcu_gateway"
+
+[tool.pytest.ini_options]
+# Let `pytest` find the repo packages (including tcu_gateway, which lives in the
+# hyphenated tcu-gateway/ folder) without needing `pip install -e .` or PYTHONPATH.
+pythonpath = [".", "tcu-gateway"]
+testpaths = ["tests"]

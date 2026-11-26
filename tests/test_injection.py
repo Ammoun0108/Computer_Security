@@ -23,7 +23,7 @@ def test_scenario(scenario, mode):
 def test_rogue_inject_on_flat_bus():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
     rogue = RogueNode("rogue")
     rogue.attach(net.segment("flat"))
 
@@ -39,7 +39,7 @@ def test_rogue_inject_on_flat_bus():
 def test_rogue_inject_moving_flat_bus():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
     rogue = RogueNode("rogue")
     rogue.attach(net.segment("flat"))
 
@@ -55,7 +55,7 @@ def test_rogue_inject_moving_flat_bus():
 def test_member3_integration_one_command_one_execution():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
     fake_tcu = FakeTcu()
     fake_tcu.attach(net.segment("telematics"))
 
@@ -80,7 +80,7 @@ def test_legitimate_use_after_all_defences():
     # Now verify a new legitimate TCU unlock in a fresh secured network still works
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
     net.speed_sender.set_speed(0)
     net.speed_sender.broadcast()
 
@@ -93,7 +93,7 @@ def test_legitimate_use_after_all_defences():
 def test_rogue_replay_captured_frame():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
     rogue = RogueNode("rogue")
     rogue.attach(net.segment("flat"))
 
@@ -107,4 +107,32 @@ def test_rogue_replay_captured_frame():
     rogue.replay(captured_cmds[0])
     assert net.ecu.state == DoorState.UNLOCKED
     assert net.ecu.execution_count == 2
+
+
+def test_two_vehicles_veh01_and_veh02_isolated():
+    tcu_parked = next(s for s in ALL_SCENARIOS if s.name == "tcu_parked")
+    res = run(tcu_parked, SecurityMode.SECURED)
+    assert res.events
+    assert all(e.vehicle_id == "veh01" for e in res.events)
+
+    clock = SimClock()
+    sink1 = ListSink()
+    sink2 = ListSink()
+    net1 = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink1)
+    net2 = VehicleNetwork.build("veh02", SecurityMode.SECURED, clock, sink2)
+
+    net1.speed_sender.set_speed(0)
+    net1.speed_sender.broadcast()
+    net2.speed_sender.set_speed(0)
+    net2.speed_sender.broadcast()
+
+    net1.tcu_send(door_command(UNLOCK, ORIGIN_CLOUD))
+
+    assert net1.ecu.state == DoorState.UNLOCKED
+    assert net1.ecu.execution_count == 1
+    assert all(e.vehicle_id == "veh01" for e in sink1.events)
+
+    assert net2.ecu.state == DoorState.LOCKED
+    assert net2.ecu.execution_count == 0
+    assert sink2.events == []
 

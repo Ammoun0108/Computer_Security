@@ -594,7 +594,7 @@ test_id,attack,owner,mode,input,observed_outcome,pass_fail
       time: float          # SimClock timestamp
       component: str       # "gateway" | "door_ecu"
       test_id: str         # Trace test ID string
-      vehicle_id: str      # Vehicle identifier (e.g. "V001")
+      vehicle_id: str      # Vehicle identifier (e.g. "veh01", "veh02")
       action: str          # "route_0x2a0", "door_unlock", etc.
       outcome: str         # "accepted" | "rejected"
       reason: str          # Standard vocabulary reason

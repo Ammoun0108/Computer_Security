@@ -18,7 +18,7 @@ Member 1 builds the user-facing application that drivers use to authenticate, se
 - Phone-style interface (web or desktop GUI) with login, logout, lock, unlock, and status views.
 - Session management on the client side: store the token returned by Member 2's login endpoint, attach it to every request, and clear it on logout.
 - Status display that shows the current door state and any error/rejection messages.
-- Files/endpoints: application UI code, a client-side HTTP wrapper that calls Member 2's API endpoints (`/login`, `/logout`, `/status`, `/command`).
+- Files/endpoints: `cloud_api/static/index.html` (phone UI with `/vehicles` selector and IDOR target override), `cloud_api/sessions.py` (`SessionStore`), `run_member1_suite.py`, `attacks/expired_token.py`, `tests/test_sessions.py`, `tests/test_cloud_ui.py`; calls `/login`, `/logout`, `/vehicles`, `/vehicle/<vid>/status`, and `/vehicle/<vid>/command`.
 
 ### Attack: expired or revoked token reuse
 
@@ -86,12 +86,12 @@ Member 2 builds the cloud-side API that authenticates users, enforces vehicle ow
 
 ### What to build
 
-- REST API with endpoints: `/login`, `/logout`, `/status/{vehicle_id}`, `/command/{vehicle_id}`.
-- Two user accounts and two vehicle records with distinct ownership.
-- Server-side session/token store with expiration and revocation support (shared with Member 1).
-- Ownership check middleware: on every `/status` and `/command` request, verify the authenticated user owns the requested vehicle.
-- Rate limiter: per-user request cap with a configurable window and burst limit.
-- Files: API server code, user/vehicle data store, rate-limiter module, test scripts.
+- REST API with endpoints: `/login`, `/logout`, `/vehicles`, `/vehicle/<vid>/status`, `/vehicle/<vid>/command`, `/vehicle/<vid>/speed` (`api/` Node prototype deprecated per `D-INT-1`; see `api/DEPRECATED.md`).
+- Two user accounts and two vehicle records with distinct ownership (`testing/lab_fixtures.py`: `alaina`/`veh01`, `chris`/`veh02`).
+- Server-side session/token store with expiration and revocation support (`cloud_api/sessions.py`, shared with Member 1).
+- Ownership check (`OWNER_CHECK`): on every `/vehicle/<vid>/*` request, verify the authenticated user owns the requested vehicle.
+- Rate limiter (`cloud_api/rate_limiter.py`): per-user request cap (`10 req/60s` on `/vehicle/*`, `/login` excluded).
+- Files: `cloud_api/app.py`, `cloud_api/rate_limiter.py`, `run_member2_suite.py`, `attacks/idor.py`, `attacks/api_abuse.py`, `tests/test_cloud_authorization.py`.
 
 ### Attack: unauthorized vehicle access (IDOR)
 
@@ -165,9 +165,9 @@ Member 3 builds the TCU gateway that receives validated commands from the cloud 
 - HMAC verification using a per-vehicle shared secret.
 - Timestamp window check (reject commands older than a configured window).
 - Atomic "command ID not seen" check (processed-command set).
-- CAN frame builder: after all checks pass, build a plain CAN frame (`CanFrame` from `shared/can_frame.py`) and call `VehicleNetwork.tcu_send` (Member 5's interface).
+- CAN frame handoff: after all checks pass, emits command frame (`tcu_gateway/gateway.py`) through Member 6's `monitoring/vehicle_bridge.py::VehicleTelemetryBridge` (sole live handoff per `D-INT-2`) which builds plain `CanFrame` (`0x2A0` via `shared/can_frame.py`) and calls `VehicleNetwork.tcu_send`.
 - No HMAC, command ID, or authentication data goes onto the CAN bus.
-- Files: TCU gateway module, HMAC verifier, replay-detection store, tests.
+- Files: `tcu-gateway/tcu_gateway/gateway.py` (`Gateway`, `Store`, `_verify_hmac`), `tcu-gateway/tcu_gateway/protocol.py`, `tcu-gateway/tcu_gateway/demo.py`, `tcu-gateway/docs/INTEGRATION.md`, `tcu-gateway/tests/`, `run_member3_suite.py`, `attacks/replay.py`, `tests/test_command_tap_and_trace.py`.
 
 ### Attack: cloud command replay
 
@@ -237,10 +237,10 @@ Member 4 builds the alternate SMS entry path into the TCU and demonstrates that 
 
 ### What to build
 
-- Local SMS emulator: accepts message text and sender metadata (phone number), parses the text into the same command schema used by the cloud path.
-- SMS-to-TCU bridge: forwards parsed commands to Member 3's TCU gateway validator.
-- Spoofed-sender test script: sends an SMS with a forged phone number.
-- Files: SMS emulator, parser, test scripts.
+- Local SMS emulator (`SMSEmulator`) & `SMSAdapter` in `tcu-gateway/tcu_gateway/sms.py`, wired into live Flask `POST /sms/send` (`cloud_api/app.py`).
+- SMS-to-TCU bridge: forwards structured/legacy commands into shared `tcu_gateway.Gateway` (`Store` + `VehicleTelemetryBridge` -> `VehicleNetwork.tcu_send`).
+- Spoofed-sender attack script: sends forged/unstructured and bad-HMAC SMS commands.
+- Files: `tcu-gateway/tcu_gateway/sms.py`, `tcu-gateway/tests/test_sms.py`, `run_member4_suite.py`, `attacks/sms_spoof.py`, `tests/test_sms_integration.py`.
 
 ### Attack: SMS sender spoofing
 
@@ -340,7 +340,8 @@ IDs stored as hex strings. The loader must fail on a rule referencing an undecla
 
 **Attack code:**
 
-- `attacks/rogue_node.py` — `RogueNode` with `inject_unlock(target_segment)`, `replay(frame)`, optional `flood(count, arb_id)`.
+- `attacks/rogue_node.py` — `RogueNode` with `inject_unlock()`, `replay(frame)`, optional `flood`.
+- `attacks/can_injection.py` — standalone CLI wrapper over `testing/scenarios.py` and `run_member5_suite.py`.
 
 **Testing infrastructure:**
 
@@ -450,12 +451,12 @@ Member 6 builds the status return path (vehicle → cloud → application) and t
 
 ### What to build
 
-- Telemetry validation module: verify HMAC and sequence counter on incoming telemetry records before accepting them.
-- Status return path: door state and optional battery level flow from Member 5's ECU through the gateway and cloud back to Member 1's application.
-- Shared event dashboard: collects `SecurityEvent` records from all components and displays them.
-- Consolidated before-and-after results table (aggregates all members' test results).
-- Telemetry test adapter: a controlled injection point where telemetry values can be modified in transit.
-- Files: telemetry validator, dashboard/monitoring view, results-table aggregator, test scripts.
+- Telemetry validation module (`monitoring/telemetry_validator.py`): `TelemetryPublisher` & `TelemetryValidator` verifying HMAC-SHA256, monotonic sequence, and timestamps (`max_age_s=120`).
+- Status & CAN bridge (`monitoring/vehicle_bridge.py`): connects `tcu_gateway.Gateway` to Member 5 `VehicleNetwork.tcu_send` and `0x2A1` door status back through `TelemetryTestAdapter`.
+- Shared event dashboard (`monitoring/dashboard.py`, `monitoring/static/dashboard.html`): collects 7-field `SecurityEvent` records and serves `/monitor`.
+- Consolidated before-and-after results table (`monitoring/results_table.py`, `run_all.py`).
+- Telemetry test adapter (`monitoring/telemetry_adapter.py`): `alter_next` and `replay_next` controlled injection hooks.
+- Files: `monitoring/*.py`, `config.py`, `run_all.py`, `run_member6_suite.py`, `attacks/telemetry_tamper.py`, `tests/test_member6_telemetry.py`, `tests/test_member6_api.py`, `tests/test_results_table.py`.
 
 ### Attack: telemetry tampering
 

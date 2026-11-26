@@ -1,0 +1,9 @@
+﻿test_id,attack,owner,mode,input,observed_outcome,pass_fail
+4.1,- (legitimate),M4,Vulnerable,"Signed SMS JSON (veh01, source=sms) via POST /sms/send",N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),-
+4.1,- (legitimate),M4,Secured,"Signed SMS JSON (veh01, source=sms) via POST /sms/send",N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),PASS
+4.2,SMS spoof (unstructured),M4,Vulnerable,Spoofed owner number +15550001111 sending 'UNLOCK veh01',N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+4.2,SMS spoof (unstructured),M4,Secured,Spoofed owner number +15550001111 sending 'UNLOCK veh01',SMS Parser (invalid_json; Door: LOCKED; exec count: 0),PASS
+4.3,SMS spoof (bad HMAC key),M4,Vulnerable,Signed JSON SMS w/ attacker key b'X'*32 via SMS -> TCU,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 1),(baseline)
+4.3,SMS spoof (bad HMAC key),M4,Secured,Signed JSON SMS w/ attacker key b'X'*32 via SMS -> TCU,TCU Validator (bad_hmac; Door: LOCKED; exec count: 0),PASS
+4.4,SMS replay,M4,Vulnerable,Resend captured legitimate SMS via SMSEmulator.resend,N/A (Allowed) (accepted; Door: UNLOCKED; exec count: 2),(baseline)
+4.4,SMS replay,M4,Secured,Resend captured legitimate SMS via SMSEmulator.resend,TCU Replay Store (duplicate_command; Door: UNLOCKED; exec count: 1),PASS

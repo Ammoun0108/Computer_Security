@@ -5,3 +5,7 @@ evidence/
 *.py[cod]
 .pytest_cache/
 results/*.csv
+node_modules/
+*.egg-info/
+build/
+dist/

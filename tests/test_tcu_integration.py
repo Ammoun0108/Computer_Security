@@ -12,7 +12,7 @@ from testing.stubs import FakeTcu, RecordingBus
 def test_vulnerable_tcu_unlock_parked():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
 
     assert net.speed_sender is not None
     assert net.ecu is not None
@@ -29,7 +29,7 @@ def test_vulnerable_tcu_unlock_parked():
 def test_secured_tcu_unlock_parked():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
 
     assert net.speed_sender is not None
     assert net.ecu is not None
@@ -47,7 +47,7 @@ def test_secured_tcu_unlock_parked():
 def test_secured_tcu_unlock_moving():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
 
     net.speed_sender.set_speed(60)
     net.speed_sender.broadcast()
@@ -61,7 +61,7 @@ def test_secured_tcu_unlock_moving():
 def test_secured_rogue_inject_blocked():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
 
     rogue = RogueNode("rogue")
     rogue.attach(net.segment("diagnostic"))
@@ -90,7 +90,7 @@ def test_recording_bus_captures_frame():
 def test_fake_tcu_sends_on_segment():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.VULNERABLE, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.VULNERABLE, clock, sink)
     fake_tcu = FakeTcu()
     fake_tcu.attach(net.segment("telematics"))
 
@@ -105,6 +105,6 @@ def test_fake_tcu_sends_on_segment():
 def test_tcu_send_returns_none_on_success():
     clock = SimClock()
     sink = ListSink()
-    net = VehicleNetwork.build("V001", SecurityMode.SECURED, clock, sink)
+    net = VehicleNetwork.build("veh01", SecurityMode.SECURED, clock, sink)
     ret = net.tcu_send(door_command(UNLOCK, ORIGIN_CLOUD))
     assert ret is None
