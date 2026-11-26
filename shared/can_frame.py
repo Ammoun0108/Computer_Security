@@ -74,3 +74,54 @@ def parse_speed(frame: CanFrame) -> int:
     if len(frame.data) < 1:
         raise ValueError("Speed frame data is empty")
     return int(frame.data[0])
+
+
+# ---------------------------------------------------------------------------
+# Extended vehicle features (body, engine, lighting) and secure-message transport.
+# Payloads reuse the 3-byte door-command layout [code, target, origin] so the
+# same SecOC protection (3 bytes + 1 freshness + 4 MAC = 8) applies to all.
+# ---------------------------------------------------------------------------
+BODY_CMD_ID, BODY_STATUS_ID = 0x2B0, 0x2B1
+ENGINE_CMD_ID, ENGINE_STATUS_ID = 0x2C0, 0x2C1
+LIGHTING_HEARTBEAT_ID = 0x3A0
+SECURE_MSG_TP_ID, VSM_RESPONSE_ID = 0x6A0, 0x6A1
+
+TRUNK_OPEN, HORN_LIGHTS, CLIMATE_ON, CLIMATE_OFF = 0x10, 0x11, 0x12, 0x13
+ENGINE_START, ENGINE_STOP = 0x20, 0x21
+ORIGIN_VSM, ORIGIN_LOCAL = 0x03, 0x04
+
+# action name -> (CAN ID, action code). The single source of truth for which
+# remote actions exist and which ECU performs them.
+ACTIONS: dict[str, tuple[int, int]] = {
+    "lock": (DOOR_CMD_ID, LOCK),
+    "unlock": (DOOR_CMD_ID, UNLOCK),
+    "trunk_open": (BODY_CMD_ID, TRUNK_OPEN),
+    "horn_lights": (BODY_CMD_ID, HORN_LIGHTS),
+    "climate_on": (BODY_CMD_ID, CLIMATE_ON),
+    "climate_off": (BODY_CMD_ID, CLIMATE_OFF),
+    "engine_start": (ENGINE_CMD_ID, ENGINE_START),
+    "engine_stop": (ENGINE_CMD_ID, ENGINE_STOP),
+}
+ACTUATOR_IDS = frozenset({DOOR_CMD_ID, BODY_CMD_ID, ENGINE_CMD_ID})
+# Actions a thief wants; guarded most strictly (tamper guard, IDS).
+SAFETY_CRITICAL_ACTIONS = frozenset({"unlock", "trunk_open", "engine_start"})
+_ORIGINS = (ORIGIN_CLOUD, ORIGIN_SMS, ORIGIN_VSM, ORIGIN_LOCAL)
+
+
+def action_frame(action: str, origin: int = ORIGIN_CLOUD, trace: dict | None = None) -> CanFrame:
+    if action not in ACTIONS:
+        raise ValueError(f"Unknown action: {action}")
+    if origin not in _ORIGINS:
+        raise ValueError(f"Invalid origin: {origin}")
+    arb_id, code = ACTIONS[action]
+    return CanFrame(arb_id=arb_id, data=bytes([code, 0x00, origin]), trace=trace or {})
+
+
+def action_of(frame: CanFrame) -> str | None:
+    """Map an actuator frame back to its action name (None if not an actuator frame)."""
+    if frame.arb_id not in ACTUATOR_IDS or not frame.data:
+        return None
+    for name, (arb_id, code) in ACTIONS.items():
+        if arb_id == frame.arb_id and code == frame.data[0]:
+            return name
+    return None

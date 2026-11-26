@@ -19,7 +19,9 @@ from monitoring.telemetry_validator import TelemetryPublisher, TelemetryValidato
 from monitoring.telemetry_adapter import TelemetryTestAdapter
 from monitoring.vehicle_bridge import VehicleTelemetryBridge
 from monitoring.results_table import collect_results
-from testing.lab_fixtures import LAB_OWNERS, LAB_TRUSTED_SMS, LAB_USERS
+from shared.can_frame import ACTIONS
+from testing.lab_fixtures import LAB_LOCATIONS, LAB_OWNERS, LAB_TRUSTED_SMS, LAB_USERS
+from vehicle_trust.provenance import ProvenanceMonitor
 
 USERS = LAB_USERS  # lab fixtures only
 OWNERS = LAB_OWNERS
@@ -33,13 +35,13 @@ class CommandTap:
         self.last_captured: dict[str, dict] = {}
         self.captured: list[dict] = []
 
-    def send(self, cmd: dict, ingress: str = 'cloud', test_id: str = ''):
+    def send(self, cmd: dict, ingress: str = 'cloud', test_id: str = '', attachment=None):
         snap = copy.deepcopy(cmd)
         vid = snap.get('vehicle_id', '')
         if vid:
             self.last_captured[vid] = snap
         self.captured.append(snap)
-        return self.gateway.handle(cmd, ingress=ingress, test_id=test_id)
+        return self.gateway.handle(cmd, ingress=ingress, test_id=test_id, attachment=attachment)
 
     def replay(self, cmd: dict | None = None, vehicle_id: str = 'veh01',
                ingress: str = 'cloud', test_id: str = ''):
@@ -87,9 +89,15 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
                   for vid, key in telemetry_keys.items()}
     # Real Member 5 ECU/CAN network is the command sink and telemetry source.
     can_keys = config.build_can_keys() if (secure and config.can_auth) else None
+    zero_trust = bool(secure and config.zero_trust)
+    provenance = (ProvenanceMonitor(journal, clock, zero_trust=zero_trust)
+                  if (secure and config.provenance) else None)
     ecu = VehicleTelemetryBridge(OWNERS, secure=secure, clock=clock, sink=journal,
                                  publishers=publishers, adapter=adapter,
-                                 can_keys=can_keys, ids=secure)
+                                 can_keys=can_keys, ids=secure, zero_trust=zero_trust,
+                                 tamper_guard=bool(secure and config.tamper_guard),
+                                 provenance=provenance,
+                                 vault_options=dict(cooling_off_s=config.cooling_off_s))
     gw = Gateway(
         Store(db_path),
         keys,
@@ -122,7 +130,8 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
                       SMS_KEYS=sms_keys, CLOUD_KEYS=cloud_keys, KEY_MANAGER=key_manager,
                       OWNER_CHECK=lambda user, vid: OWNERS.get(vid) == user,
                       TELEMETRY=validator, TELEMETRY_ADAPTER=adapter,
-                      TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks)
+                      TELEMETRY_PUBLISHERS=publishers, VEHICLES=ecu.networks,
+                      PROVENANCE=provenance, ZERO_TRUST=zero_trust, DEVICE_DIRECTORY={})
 
     def log(outcome, reason, vid=None, action=None):
         # Security event in the shared format. Never log tokens or secrets.
@@ -207,29 +216,243 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         rl_err = rate_limit_check(user, vid, 'command')
         if rl_err:
             return rl_err
-        action = (request.get_json(silent=True) or {}).get('action')
-        if action not in ('lock', 'unlock'):
+        b = request.get_json(silent=True) or {}
+        action = b.get('action')
+        if action not in ACTIONS:
             return jsonify(error='invalid_action'), 400
         if secure and not owned(user, vid):
             log('rejected', 'not_owner', vid, action)
             return jsonify(error='forbidden'), 403
+        intent = b.get('intent')
+        if zero_trust:
+            body = intent.get('body') if isinstance(intent, dict) else None
+            if not isinstance(body, dict) or body.get('action') != action or body.get('vehicle_id') != vid:
+                # The vehicle would refuse it anyway; fail early with a clear message.
+                log('rejected', 'owner_intent_required', vid, action)
+                return jsonify(error='owner_intent_required'), 400
+        else:
+            intent = None
         active = key_manager.active_key(vid, 'cloud')
         if active is None:
             return jsonify(error='unknown_vehicle'), 404
         key_id, key = active
         test_id = request.headers.get('X-Test-Id', 'session')
-        r = tap.send(make_command(vid, key, int(clock()), action=action, key_id=key_id),
-                     ingress='cloud', test_id=test_id)
-        log('accepted' if r.accepted else 'rejected', r.reason or 'ok', vid, action)
+        cmd = make_command(vid, key, int(clock()), action=action, key_id=key_id)
+        if provenance is not None:
+            provenance.record_intent(cmd['command_id'], vid, action, user, signed=intent is not None,
+                                     device_key_id=(intent or {}).get('body', {}).get('device_key_id', ''),
+                                     test_id=test_id)
+        n_events = len(journal.events)
+        r = tap.send(cmd, ingress='cloud', test_id=test_id, attachment=intent)
+        ecu_events = [e for e in journal.snapshot(1000)[:max(0, len(journal.events) - n_events)]
+                      if e['component'] in ('door_ecu', 'body_ecu', 'powertrain_ecu')][::-1]
+        vehicle_result = ecu.last_result.get(vid)
+        accepted = bool(r.accepted and (vehicle_result is None or vehicle_result.ok))
+        reason = (vehicle_result.reason if vehicle_result is not None else r.reason) if r.accepted else r.reason
+        if provenance is not None:
+            provenance.record_stage(cmd['command_id'], 'tcu', 'accepted' if r.accepted else 'rejected',
+                                    r.reason, position=1)
+            if vehicle_result is not None:
+                provenance.record_stage(cmd['command_id'], 'vsm', 'accepted' if vehicle_result.ok else 'rejected',
+                                        vehicle_result.reason, position=2)
+            for e in ecu_events:
+                provenance.record_ecu(cmd['command_id'], e['outcome'], f"{e['component']}: {e['reason']}")
+        log('accepted' if accepted else 'rejected', reason or 'ok', vid, action)
         net = ecu.networks.get(vid)
         door = net.ecu.state.value if net and net.ecu else None
         exec_count = net.ecu.execution_count if net and net.ecu else None
         return jsonify(
-            accepted=r.accepted,
-            reason=r.reason,
+            accepted=accepted,
+            reason=reason,
             door=door,
             execution_count=exec_count,
-        ), (200 if r.accepted else 409)
+            command_id=cmd['command_id'],
+            state=ecu.vehicle_state(vid) if net else None,
+        ), (200 if accepted else 409)
+
+    def owner_or_error(vid):
+        user, _, err = auth()
+        if err:
+            return None, err
+        if vid not in ecu.networks:
+            return None, (jsonify(error='unknown_vehicle'), 404)
+        if secure and not owned(user, vid):
+            log('rejected', 'not_owner', vid)
+            return None, (jsonify(error='forbidden'), 403)
+        return user, None
+
+    @app.get('/vehicle/<vid>/state')
+    def vehicle_state(vid):
+        user, err = owner_or_error(vid)
+        if err:
+            return err
+        rl_err = rate_limit_check(user, vid, 'state')
+        if rl_err:
+            return rl_err
+        st = ecu.vehicle_state(vid)
+        lat, lon = LAB_LOCATIONS.get(vid, (None, None))
+        st['location'] = dict(lat=lat, lon=lon, simulated=True)
+        st['verified_telemetry'] = validator.last_verified(vid)
+        return jsonify(st)
+
+    @app.get('/vehicle/<vid>/activity')
+    def vehicle_activity(vid):
+        user, err = owner_or_error(vid)
+        if err:
+            return err
+        if provenance is None:
+            return jsonify(commands=[], enabled=False)
+        return jsonify(commands=provenance.recent(vid), enabled=True,
+                       alerts=[e for e in journal.snapshot(200)
+                               if e['vehicle_id'] == vid and e['outcome'] == 'alert'][:20])
+
+    # --- Idea 1: the cloud as a courier for owner-signed messages -------------------
+    @app.post('/me/device')
+    def register_device():
+        """Publish this user's phone public key so an owner can share a key with them.
+        The owner must compare the fingerprint out of band; the directory is untrusted."""
+        user, _, err = auth()
+        if err:
+            return err
+        pub = (request.get_json(silent=True) or {}).get('public_b64')
+        try:
+            from vehicle_trust.crypto import fingerprint, key_id_of, load_public
+            load_public(pub)
+            kid = key_id_of(pub)
+        except (ValueError, TypeError):
+            return jsonify(error='invalid_public_key'), 400
+        app.config['DEVICE_DIRECTORY'][user] = dict(public_b64=pub, key_id=kid, fingerprint=fingerprint(kid))
+        return jsonify(app.config['DEVICE_DIRECTORY'][user])
+
+    @app.get('/directory/<username>')
+    def directory(username):
+        _user, _, err = auth()
+        if err:
+            return err
+        entry = app.config['DEVICE_DIRECTORY'].get(username)
+        return (jsonify(entry), 200) if entry else (jsonify(error='no_device'), 404)
+
+    @app.get('/vehicle/<vid>/keys')
+    def vehicle_keys(vid):
+        user, err = owner_or_error(vid)
+        if err:
+            return err
+        net = ecu.networks[vid]
+        if net.vault is None:
+            return jsonify(zero_trust=False)
+        return jsonify(zero_trust=True, **net.vault.state())
+
+    @app.post('/vehicle/<vid>/secure-message')
+    def secure_message(vid):
+        # Pairing must work before the user owns the car in the cloud's records, so
+        # only a login is required: the vehicle itself decides.
+        user, _, err = auth()
+        if err:
+            return err
+        if vid not in ecu.networks:
+            return jsonify(error='unknown_vehicle'), 404
+        msg = (request.get_json(silent=True) or {}).get('message')
+        if not zero_trust:
+            return jsonify(error='zero_trust_disabled'), 400
+        res, frames = ecu.deliver_secure_message(vid, msg, request.headers.get('X-Test-Id', 'session'))
+        if res is None:
+            return jsonify(error='vehicle_no_response', can_frames=frames), 502
+        return jsonify(ok=res.ok, reason=res.reason, type=res.msg_type, data=res.data,
+                       can_frames=frames), (200 if res.ok else 409)
+
+    @app.post('/admin/clear-lockdown')
+    def admin_clear_lockdown():
+        # Without zero-trust, the cloud admin clears a tamper lockdown. With zero-trust
+        # only an owner-signed clear_lockdown message (via /secure-message) can.
+        err = monitor_auth()
+        if err:
+            return err
+        vid = (request.get_json(silent=True) or {}).get('vehicle_id')
+        net = ecu.networks.get(vid)
+        if net is None or net.sentinel is None:
+            return jsonify(error='unknown_vehicle'), 404
+        if zero_trust:
+            return jsonify(error='owner_signature_required'), 403
+        net.sentinel.clear(by='cloud_admin')
+        return jsonify(ok=True)
+
+    # --- Lab controls: simulate PHYSICAL access to the car (not reachable by a
+    # remote attacker in the threat model). Disabled with lab_controls=False. ---
+    def lab_net(vid):
+        if not config.lab_controls:
+            return None, (jsonify(error='lab_controls_disabled'), 404)
+        _user, _, err = auth()
+        if err:
+            return None, err
+        net = ecu.networks.get(vid)
+        if net is None:
+            return None, (jsonify(error='unknown_vehicle'), 404)
+        net.tick()
+        return net, None
+
+    @app.get('/lab/vehicle/<vid>/cabin')
+    def lab_cabin(vid):
+        net, err = lab_net(vid)
+        if err:
+            return err
+        return jsonify(pending=net.vault.cabin_screen() if net.vault else [], zero_trust=net.vault is not None)
+
+    @app.post('/lab/vehicle/<vid>/cabin/approve')
+    def lab_cabin_approve(vid):
+        net, err = lab_net(vid)
+        if err:
+            return err
+        if net.vault is None:
+            return jsonify(error='zero_trust_disabled'), 400
+        res = net.vault.cabin_approve((request.get_json(silent=True) or {}).get('key_id', ''))
+        return jsonify(ok=res.ok, reason=res.reason, data=res.data), (200 if res.ok else 409)
+
+    @app.post('/lab/vehicle/<vid>/headlight')
+    def lab_headlight(vid):
+        net, err = lab_net(vid)
+        if err:
+            return err
+        plug = bool((request.get_json(silent=True) or {}).get('connected', False))
+        body = net.segment('body')
+        if plug and net.lighting.segment is None:
+            net.lighting.attach(body)
+        elif not plug and net.lighting.segment is not None:
+            body.detach(net.lighting)
+        return jsonify(ecu.vehicle_state(vid))
+
+    @app.post('/lab/vehicle/<vid>/inject')
+    def lab_inject(vid):
+        """A CAN injector wired into the body bus (headlight harness) sends an
+        unauthenticated actuator frame, like the RAV4 theft tool."""
+        net, err = lab_net(vid)
+        if err:
+            return err
+        from attacks.rogue_node import RogueNode
+        from shared.can_frame import ORIGIN_LOCAL, action_frame
+        action = (request.get_json(silent=True) or {}).get('action', 'unlock')
+        if action not in ACTIONS:
+            return jsonify(error='invalid_action'), 400
+        rogue = next((n for n in net.segment('body').nodes() if n.name == 'lab_injector'), None)
+        if rogue is None:
+            rogue = RogueNode('lab_injector')
+            rogue.attach(net.segment('body'))
+        net.speed_sender.broadcast()
+        rogue.send(action_frame(action, ORIGIN_LOCAL, trace={'test_id': 'lab_inject'}))
+        return jsonify(ecu.vehicle_state(vid))
+
+    @app.post('/lab/vehicle/<vid>/compromised-tcu')
+    def lab_compromised_tcu(vid):
+        """Compromised TCU firmware sends an actuator command directly, bypassing the cloud."""
+        net, err = lab_net(vid)
+        if err:
+            return err
+        from shared.can_frame import action_frame
+        action = (request.get_json(silent=True) or {}).get('action', 'unlock')
+        if action not in ACTIONS:
+            return jsonify(error='invalid_action'), 400
+        net.speed_sender.broadcast()
+        net.tcu_send(action_frame(action, trace={'test_id': 'lab_tcu'}))
+        return jsonify(ecu.vehicle_state(vid))
 
     @app.post('/vehicle/<vid>/speed')
     def set_speed(vid):

@@ -98,7 +98,10 @@ class Gateway:
         except ValueError as e:
             return self._result(False, str(e), test_id=test_id)
 
-    def handle(self, message, ingress='cloud', test_id=''):
+    def handle(self, message, ingress='cloud', test_id='', attachment=None):
+        """attachment: optional opaque owner-signed message (zero-trust mode). The TCU
+        does not interpret or authenticate it; it only carries it to the vehicle,
+        where the Vehicle Security Module verifies it."""
         try:
             validate(message)
         except ValueError as e:
@@ -135,6 +138,8 @@ class Gateway:
                      action=m['action'], source=m['source'], counter=counter,
                      can_id=0x101, data_hex='01' if m['action']=='unlock' else '00',
                      trace={'command_id': m['command_id'], 'test_id': test_id})
+        if attachment is not None:
+            frame['attachment'] = attachment
         try:
             self.sink(frame)
         except Exception:
