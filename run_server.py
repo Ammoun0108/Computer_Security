@@ -16,6 +16,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=5001)
     p.add_argument("--db", type=Path, default=None, help="optional SQLite path (defaults to fresh temp dir)")
     p.add_argument("--rate-limit-max", type=int, default=10)
+    r = p.add_argument_group("research defences (secured mode)")
+    r.add_argument("--zero-trust", action="store_true",
+                   help="vehicle-anchored ownership: phone-signed commands verified in the car")
+    r.add_argument("--no-tamper-guard", action="store_true", help="disable the physical-tamper bus guard")
+    r.add_argument("--no-provenance", action="store_true", help="disable the cross-layer provenance monitor")
+    r.add_argument("--legacy-can", action="store_true",
+                   help="no SecOC on the CAN bus (models the existing fleet)")
     tls = p.add_argument_group("HTTPS (protects tokens and passwords on the network)")
     tls.add_argument("--tls-cert", type=Path, help="PEM certificate file")
     tls.add_argument("--tls-key", type=Path, help="PEM private key file")
@@ -49,6 +56,10 @@ def main() -> None:
         token_ttl_s=a.ttl,
         rate_limit_max=a.rate_limit_max,
         db_path=a.db,
+        zero_trust=a.zero_trust,
+        tamper_guard=not a.no_tamper_guard,
+        provenance=not a.no_provenance,
+        can_auth=not a.legacy_can,
     )
     app = create_app(config=cfg)
     ssl_context = build_ssl_context(a.tls_cert, a.tls_key, a.tls_adhoc)
@@ -57,6 +68,9 @@ def main() -> None:
         f"Running in {a.mode.upper()} mode on {scheme}://{cfg.host}:{cfg.port}/ "
         f"(token TTL {cfg.token_ttl_s}s, DB {app.config['DB_PATH']})"
     )
+    if cfg.secure:
+        print(f"  zero-trust={cfg.zero_trust} tamper-guard={cfg.tamper_guard} "
+              f"provenance={cfg.provenance} CAN-auth={cfg.can_auth}")
     tmp_dir = app.config.get("_TEMP_DIR")
     try:
         app.run(host=cfg.host, port=cfg.port, ssl_context=ssl_context)

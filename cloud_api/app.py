@@ -116,6 +116,8 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
     sessions = SessionStore(ttl=ttl, clock=clock, secure=secure)
     limiter = RateLimiter(max_requests=rate_limit_max, window_s=rate_limit_window_s,
                           clock=clock, secure=secure)
+    read_limiter = RateLimiter(max_requests=config.read_rate_limit_max, window_s=rate_limit_window_s,
+                               clock=clock, secure=secure)
     credentials = CredentialStore(USERS, secure=secure)
     login_guard = LoginGuard(max_failures=config.login_max_failures,
                              window_s=config.login_window_s,
@@ -148,8 +150,16 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
             return None, token, (jsonify(error=reason), 401)
         return user, token, None
 
+    def car_trusts(user, vid):
+        # Zero-trust: a user whose published phone key the *vehicle* trusts (e.g. a
+        # shared driver key) may reach the car; the car still checks every signature.
+        net = ecu.networks.get(vid)
+        entry = app.config['DEVICE_DIRECTORY'].get(user)
+        return bool(net is not None and net.vault is not None and entry
+                    and entry['key_id'] in net.vault.devices)
+
     def owned(user, vid):
-        return app.config['OWNER_CHECK'](user, vid)
+        return app.config['OWNER_CHECK'](user, vid) or car_trusts(user, vid)
 
     def rate_limit_check(user, vid=None, action=None):
         if not limiter.allow(user):
@@ -189,7 +199,8 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         user, _, err = auth()
         if err:
             return err
-        return jsonify(vehicles=[vid for vid, owner in OWNERS.items() if owner == user])
+        return jsonify(vehicles=[vid for vid, owner in OWNERS.items()
+                                 if owner == user or car_trusts(user, vid)])
 
     @app.get('/vehicle/<vid>/status')
     def status(vid):
@@ -286,9 +297,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         user, err = owner_or_error(vid)
         if err:
             return err
-        rl_err = rate_limit_check(user, vid, 'state')
-        if rl_err:
-            return rl_err
+        if not read_limiter.allow(user):
+            log('rejected', 'rate_limited', vid, 'state')
+            return jsonify(error='rate_limited'), 429
         st = ecu.vehicle_state(vid)
         lat, lon = LAB_LOCATIONS.get(vid, (None, None))
         st['location'] = dict(lat=lat, lon=lon, simulated=True)

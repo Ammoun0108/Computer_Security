@@ -22,6 +22,7 @@ class TestbedConfig:
     token_ttl_s: int = 900
     rate_limit_max: int = 10
     rate_limit_window_s: float = 60.0
+    read_rate_limit_max: int = 120  # separate budget for the app's /state polling
     tcu_max_age_s: int = 30
     tcu_future_skew_s: int = 5
     telemetry_max_age_s: int = 120
