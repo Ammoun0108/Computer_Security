@@ -93,3 +93,17 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout lab.key -out lab.crt -days 30 
 ```
 
 In zero-trust mode: open the Security tab, press *Pair with car*, then approve the fingerprint on the lab bench's in-car screen.
+
+## Run it online (no local install)
+
+The repo includes a Render blueprint (`render.yaml`) and a hosting entry point (`wsgi.py`).
+
+1. Sign in at https://render.com with GitHub and allow it to access this repository.
+2. **New** -> **Blueprint** -> choose this repository -> **Apply**.
+3. When asked, set `OWNER_PASSWORD` and `CHRIS_PASSWORD` (the link is public, so do not keep the demo passwords).
+4. Open the `https://...onrender.com` address Render shows.
+
+Notes: the free plan sleeps after about 15 minutes without visitors, and the first visit after that takes
+about a minute. All state is in memory, so pairing, keys and history reset whenever the service restarts or redeploys.
+Settings (`ZERO_TRUST`, `LEGACY_CAN`, `TAMPER_GUARD`, `PROVENANCE`, `TESTBED_MODE`) are environment variables
+on the service; see `wsgi.py`.

@@ -1,0 +1,26 @@
+# Render blueprint: https://render.com -> New -> Blueprint -> pick this repo.
+# Builds the driver app + monitor and serves it over HTTPS (needed for the
+# phone keys, which use WebCrypto).
+services:
+  - type: web
+    name: connected-vehicle-testbed
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt gunicorn
+    # One worker: all state is in memory (see wsgi.py).
+    startCommand: gunicorn wsgi:app --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: TESTBED_MODE
+        value: secured
+      - key: ZERO_TRUST
+        value: "1"
+      - key: LEGACY_CAN
+        value: "0"
+      - key: OWNER_PASSWORD
+        sync: false   # Render asks you to type it when you create the service
+      - key: CHRIS_PASSWORD
+        sync: false
