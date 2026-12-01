@@ -436,6 +436,22 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
             body.detach(net.lighting)
         return jsonify(ecu.vehicle_state(vid))
 
+    def attack_outcome(start):
+        """What the car actually did with an attacker's frame, from the events it caused."""
+        new = journal.snapshot(1000)[:max(0, len(journal.events) - start)][::-1]
+        for e in new:
+            if e['component'] == 'tamper_sentinel' and e['reason'] == 'tamper_guard_blocked':
+                return dict(result='blocked', by='tamper_guard', reason=e['reason'])
+        for e in new:
+            if e['component'] in ('door_ecu', 'body_ecu', 'powertrain_ecu'):
+                if e['outcome'] == 'accepted':
+                    return dict(result='executed', by=e['component'], reason=e['reason'])
+                return dict(result='blocked', by=e['component'], reason=e['reason'])
+        for e in new:
+            if e['component'] == 'gateway' and e['outcome'] == 'rejected':
+                return dict(result='blocked', by='gateway', reason=e['reason'])
+        return dict(result='no_effect', by='', reason='')
+
     @app.post('/lab/vehicle/<vid>/inject')
     def lab_inject(vid):
         """A CAN injector wired into the body bus (headlight harness) sends an
@@ -453,8 +469,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
             rogue = RogueNode('lab_injector')
             rogue.attach(net.segment('body'))
         net.speed_sender.broadcast()
+        start = len(journal.events)
         rogue.send(action_frame(action, ORIGIN_LOCAL, trace={'test_id': 'lab_inject'}))
-        return jsonify(ecu.vehicle_state(vid))
+        return jsonify(dict(ecu.vehicle_state(vid), attack=attack_outcome(start)))
 
     @app.post('/lab/vehicle/<vid>/compromised-tcu')
     def lab_compromised_tcu(vid):
@@ -467,8 +484,9 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         if action not in ACTIONS:
             return jsonify(error='invalid_action'), 400
         net.speed_sender.broadcast()
+        start = len(journal.events)
         net.tcu_send(action_frame(action, trace={'test_id': 'lab_tcu'}))
-        return jsonify(ecu.vehicle_state(vid))
+        return jsonify(dict(ecu.vehicle_state(vid), attack=attack_outcome(start)))
 
     @app.post('/vehicle/<vid>/speed')
     def set_speed(vid):

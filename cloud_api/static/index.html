@@ -609,17 +609,23 @@
     $('benchMsg').textContent = r.ok ? `Door ${j.door}, engine ${j.engine}${j.tamper?.lockdown ? ', LOCKDOWN' : ''}` : (j.error || r.status);
     if (r.ok) {
       tab('car');
-      const got = (body.action === 'unlock' && before.door === 'locked' && j.door === 'unlocked')
-               || (body.action === 'engine_start' && before.engine !== 'running' && j.engine === 'running');
-      const blockedNow = (j.tamper?.blocked_frames || 0) > (before.tamper?.blocked_frames || 0);
+      // The server reports what the car actually did with the attacker's frame,
+      // so this is right even if the door was already unlocked beforehand.
+      const a = j.attack || {};
+      const who = what === 'compromised-tcu' ? 'hacked TCU' : 'thief';
+      const BY = { tamper_guard: 'the tamper guard (car locked down)', gateway: 'the gateway (not an allowed route)',
+                   door_ecu: 'the door module', body_ecu: 'the body module', powertrain_ecu: 'the engine module' };
+      const REASON = { can_auth_missing: 'message not signed', can_auth_bad_mac: 'bad signature', can_auth_replay: 'replayed message',
+                       no_route: 'not an allowed route', speed_nonzero: 'car is moving', doors_unlocked: 'doors unlocked',
+                       already_running: 'engine already running', tamper_guard_blocked: 'injection after a module went silent' };
       if (what === 'headlight') {
         showOutcome(body.connected ? '💡 Headlight module reconnected' : '⚠ Headlight unplugged: the car noticed', 'warn');
-      } else if (got) {
-        showOutcome('⚠ ATTACK WORKED: thief ' + (body.action === 'unlock' ? 'unlocked the car' : 'started the engine'), 'bad');
-      } else if (blockedNow) {
-        showOutcome('🛡 Attack blocked by the tamper guard. Car locked down.', 'ok');
+      } else if (a.result === 'executed') {
+        showOutcome('⚠ ATTACK WORKED: the car obeyed the ' + who + "'s " + (LABELS[body.action] || body.action).toLowerCase() + ' command', 'bad');
+      } else if (a.result === 'blocked') {
+        showOutcome('🛡 Attack blocked by ' + (BY[a.by] || a.by) + (REASON[a.reason] && a.by !== 'tamper_guard' ? ': ' + REASON[a.reason] : ''), 'ok');
       } else {
-        showOutcome('🛡 Attack failed: the car rejected the forged message', 'ok');
+        showOutcome('🛡 Attack had no effect on the car', 'ok');
       }
     }
     renderState(Object.assign({}, lastState || {}, j));
