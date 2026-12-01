@@ -11,7 +11,7 @@ TAG = re.compile(r'[0-9a-f]{64}\Z')
 MAX_BYTES = 4096
 # Remote actions the TCU accepts (mirrors shared.can_frame.ACTIONS; kept here so
 # tcu_gateway stays importable on its own).
-ACTIONS = ('lock', 'unlock', 'trunk_open', 'horn_lights', 'climate_on', 'climate_off',
+ACTIONS = ('lock', 'unlock', 'trunk_open', 'trunk_close', 'horn_lights', 'climate_on', 'climate_off',
            'engine_start', 'engine_stop')
 
 def validate(message):

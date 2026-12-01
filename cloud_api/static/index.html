@@ -171,7 +171,7 @@
       <div class="grid">
         <button onclick="sendCmd('lock')"><span class="ico">🔒</span>Lock</button>
         <button onclick="sendCmd('unlock')"><span class="ico">🔓</span>Unlock</button>
-        <button onclick="sendCmd('trunk_open')"><span class="ico">🧳</span>Trunk</button>
+        <button id="trunkBtn" onclick="sendCmd(lastState && lastState.trunk === 'open' ? 'trunk_close' : 'trunk_open')"><span class="ico">🧳</span><span id="trunkLabel">Open trunk</span></button>
         <button onclick="sendCmd('horn_lights')"><span class="ico">📣</span>Horn</button>
         <button onclick="sendCmd('engine_start')"><span class="ico">🔑</span>Start</button>
         <button onclick="sendCmd('engine_stop')"><span class="ico">⏹</span>Stop</button>
@@ -268,8 +268,8 @@
   let me = null;                 // username
   let zeroTrust = false;
   let lastState = null;
-  const ACTIONS = ['lock','unlock','trunk_open','horn_lights','climate_on','climate_off','engine_start','engine_stop'];
-  const LABELS = {lock:'Lock',unlock:'Unlock',trunk_open:'Trunk',horn_lights:'Horn/lights',climate_on:'Climate on',
+  const ACTIONS = ['lock','unlock','trunk_open','trunk_close','horn_lights','climate_on','climate_off','engine_start','engine_stop'];
+  const LABELS = {lock:'Lock',unlock:'Unlock',trunk_open:'Open trunk',trunk_close:'Close trunk',horn_lights:'Horn/lights',climate_on:'Climate on',
                   climate_off:'Climate off',engine_start:'Engine start',engine_stop:'Engine stop'};
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,7 +364,7 @@
     replayed_message: 'replayed message', bad_signature: 'bad signature', rate_limited: 'too many requests',
     forbidden: 'not your car', duplicate_command: 'duplicate command', can_auth_missing: 'unsigned CAN message',
   };
-  const ICON = { lock: '🔒 Locked', unlock: '🔓 Unlocked', trunk_open: '🧳 Trunk opened', horn_lights: '📣 Honk & flash',
+  const ICON = { lock: '🔒 Locked', unlock: '🔓 Unlocked', trunk_open: '🧳 Trunk opened', trunk_close: '🧳 Trunk closed', horn_lights: '📣 Honk & flash',
                  climate_on: '❄️ Climate on', climate_off: '🌡 Climate off', engine_start: '🔑 Engine started', engine_stop: '⏹ Engine stopped' };
   let outcomeTimer = null;
   function showOutcome(text, kind) {
@@ -455,6 +455,7 @@
     if (st.speed_kph != null) $('speed').textContent = 'Speed: ' + st.speed_kph + ' km/h';
     if (st.verified_telemetry) $('battery').textContent = 'Battery: ' + st.verified_telemetry.battery + '% (sim)';
     $('engine').textContent = st.engine; $('trunk').textContent = st.trunk;
+    $('trunkLabel').textContent = st.trunk === 'open' ? 'Close trunk' : 'Open trunk';
     $('climate').textContent = st.climate; $('horn').textContent = st.horn_lights_count;
     const loc = st.location || {};
     $('location').textContent = loc.lat != null ? `Location: ${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} (simulated GPS)` : 'Location: unknown';
@@ -484,7 +485,7 @@
     const after = j.state;
     // A 200 can still mean "the car's safety check said no" (e.g. engine start while unlocked).
     const changed = after && before && ['door', 'trunk', 'climate', 'engine', 'horn_lights_count'].some(k => after[k] !== before[k]);
-    if (r.ok && (changed || !before || ['lock', 'climate_off', 'engine_stop'].includes(action))) {
+    if (r.ok && (changed || !before || ['lock', 'climate_off', 'engine_stop', 'trunk_close'].includes(action))) {
       say(LABELS[action] + ': done', true); showOutcome('✓ ' + ICON[action], 'ok');
       if (action === 'horn_lights') flashLights();
     } else if (r.ok) {

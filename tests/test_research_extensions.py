@@ -370,3 +370,23 @@ def test_zero_trust_api_requires_owner_intent_and_reassigned_cloud_owner_fails()
     assert r.status_code == 409 and r.get_json()["reason"] == "unknown_device"
     keys = c.get("/vehicle/veh01/keys", headers=h).get_json()
     assert keys["zero_trust"] and keys["log_ok"] and len(keys["devices"]) == 1
+
+
+def test_trunk_close_works_even_while_moving():
+    app, c, h, clock = _client()
+    assert c.post("/vehicle/veh01/command", json={"action": "trunk_open"}, headers=h).get_json()["state"]["trunk"] == "open"
+    c.post("/vehicle/veh01/speed", json={"speed_kph": 40}, headers=h)
+    r = c.post("/vehicle/veh01/command", json={"action": "trunk_close"}, headers=h)
+    assert r.status_code == 200 and r.get_json()["state"]["trunk"] == "closed"
+    clock.t += 61  # stay under the 10/min command limit
+    assert c.post("/vehicle/veh01/command", json={"action": "trunk_open"}, headers=h).get_json()["state"]["trunk"] == "closed"
+
+
+def test_trunk_close_in_zero_trust_and_delegation():
+    net, clock, *_ = zt_net()
+    owner, friend = PhoneWallet("o"), PhoneWallet("f")
+    enroll(net, clock, owner)
+    assert send(net, clock, owner, "trunk_open").reason == "actuated" and net.body_ecu.trunk_open
+    deliver(net, owner.delegate("veh01", friend.public_b64, clock.now(), actions=["trunk_close"]))
+    assert send(net, clock, friend, "trunk_close").reason == "actuated" and not net.body_ecu.trunk_open
+    assert send(net, clock, friend, "trunk_open").reason == "action_not_permitted"

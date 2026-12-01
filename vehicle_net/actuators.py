@@ -8,6 +8,7 @@ All actuator ECUs share the same safety/security pipeline as Member 5's door ECU
 
 Interlocks (secured mode):
   trunk_open    vehicle parked (fresh speed reading of 0)
+  trunk_close   always allowed (closing is the safe direction)
   engine_start  parked AND doors locked AND engine off; remote run time is capped
                 (auto shut-off after max_remote_run_s), as production remote-start does
   everything else (horn/lights, climate, engine_stop) is always allowed
@@ -135,6 +136,8 @@ class BodyControlECU(ActuatorECU):
     def apply(self, action):
         if action == "trunk_open":
             self.trunk_open = True
+        elif action == "trunk_close":
+            self.trunk_open = False
         elif action == "horn_lights":
             self.horn_lights_count += 1
         elif action == "climate_on":
