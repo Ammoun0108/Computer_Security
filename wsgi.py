@@ -32,8 +32,11 @@ def _flag(name: str, default: bool) -> bool:
 
 
 for _user, _var in (("owner", "OWNER_PASSWORD"), ("chris", "CHRIS_PASSWORD")):
-    if os.environ.get(_var):
-        LAB_USERS[_user] = os.environ[_var]
+    # Hosting dashboards often save a trailing space or newline with the value.
+    _pw = os.environ.get(_var, "").strip()
+    if _pw:
+        LAB_USERS[_user] = _pw
+    print(f"[testbed] {_user} password: {'from ' + _var if _pw else 'default (' + _user + '-pass)'}", flush=True)
 
 config = TestbedConfig.from_mode(
     os.environ.get("TESTBED_MODE", "secured"),
