@@ -11,7 +11,9 @@ Interlocks (secured mode):
   trunk_close   always allowed (closing is the safe direction)
   engine_start  parked AND doors locked AND engine off; remote run time is capped
                 (auto shut-off after max_remote_run_s), as production remote-start does
-  everything else (horn/lights, climate, engine_stop) is always allowed
+  engine_stop   parked only: cutting the engine while driving removes power steering
+                and brake assist, so a remote stop is refused while the car is moving
+  everything else (horn/lights, climate) is always allowed
 """
 from __future__ import annotations
 
@@ -160,6 +162,8 @@ class PowertrainECU(ActuatorECU):
         self.max_remote_run_s = max_remote_run_s
 
     def interlock(self, action):
+        if action == "engine_stop":
+            return self.parked()
         if action == "engine_start":
             if self.running:
                 return False, "already_running"
@@ -180,7 +184,8 @@ class PowertrainECU(ActuatorECU):
         return CanFrame(ENGINE_STATUS_ID, bytes([int(self.running)]))
 
     def tick(self, now: float) -> None:
-        if self.running and self.started_at is not None and now - self.started_at >= self.max_remote_run_s:
+        if (self.running and self.started_at is not None and now - self.started_at >= self.max_remote_run_s
+                and (self._speed_kph or 0) == 0):
             self.running, self.started_at = False, None
             self.sink.emit(SecurityEvent(time=now, component=self.name, test_id="",
                                          vehicle_id=self.vehicle_id, action="engine_stop",

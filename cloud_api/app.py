@@ -272,9 +272,14 @@ def create_app(secure=True, ttl=900, clock=time.time, db=None,
         net = ecu.networks.get(vid)
         door = net.ecu.state.value if net and net.ecu else None
         exec_count = net.ecu.execution_count if net and net.ecu else None
+        # What the target ECU itself decided (its safety interlocks run after the TCU
+        # accepts, so a 200 alone does not mean the car acted).
+        last_ecu = ecu_events[-1] if ecu_events else None
         return jsonify(
             accepted=accepted,
             reason=reason,
+            ecu_outcome=last_ecu['outcome'] if last_ecu else None,
+            ecu_reason=last_ecu['reason'] if last_ecu else None,
             door=door,
             execution_count=exec_count,
             command_id=cmd['command_id'],

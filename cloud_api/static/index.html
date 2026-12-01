@@ -485,7 +485,11 @@
     const after = j.state;
     // A 200 can still mean "the car's safety check said no" (e.g. engine start while unlocked).
     const changed = after && before && ['door', 'trunk', 'climate', 'engine', 'horn_lights_count'].some(k => after[k] !== before[k]);
-    if (r.ok && (changed || !before || ['lock', 'climate_off', 'engine_stop', 'trunk_close'].includes(action))) {
+    if (r.ok && j.ecu_outcome === 'rejected') {
+      // The TCU delivered it, but the car's own safety check refused it.
+      say(LABELS[action] + ' refused by the car: ' + (WHY[j.ecu_reason] || j.ecu_reason));
+      showOutcome('✗ Car refused ' + LABELS[action] + ': ' + (WHY[j.ecu_reason] || j.ecu_reason), 'bad');
+    } else if (r.ok && (changed || !before || j.ecu_outcome === 'accepted' || ['lock', 'climate_off', 'engine_stop', 'trunk_close'].includes(action))) {
       say(LABELS[action] + ': done', true); showOutcome('✓ ' + ICON[action], 'ok');
       if (action === 'horn_lights') flashLights();
     } else if (r.ok) {

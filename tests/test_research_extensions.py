@@ -390,3 +390,17 @@ def test_trunk_close_in_zero_trust_and_delegation():
     deliver(net, owner.delegate("veh01", friend.public_b64, clock.now(), actions=["trunk_close"]))
     assert send(net, clock, friend, "trunk_close").reason == "actuated" and not net.body_ecu.trunk_open
     assert send(net, clock, friend, "trunk_open").reason == "action_not_permitted"
+
+
+def test_remote_engine_stop_refused_while_driving():
+    app, c, h, clock = _client()
+    c.post("/vehicle/veh01/command", json={"action": "engine_start"}, headers=h)
+    assert app.config["VEHICLES"]["veh01"].powertrain.running
+    c.post("/vehicle/veh01/speed", json={"speed_kph": 46}, headers=h)
+    r = c.post("/vehicle/veh01/command", json={"action": "engine_stop"}, headers=h).get_json()
+    assert (r["ecu_outcome"], r["ecu_reason"], r["state"]["engine"]) == ("rejected", "speed_nonzero", "running")
+    clock.t += 700  # past the remote-run limit, but still driving: no auto shut-off
+    assert c.get("/vehicle/veh01/state", headers=h).get_json()["engine"] == "running"
+    c.post("/vehicle/veh01/speed", json={"speed_kph": 0}, headers=h)
+    r = c.post("/vehicle/veh01/command", json={"action": "engine_stop"}, headers=h).get_json()
+    assert (r["ecu_outcome"], r["state"]["engine"]) == ("accepted", "off")
